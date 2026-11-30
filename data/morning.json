@@ -1,39 +1,39 @@
 {
   "paper": true,
-  "day": "2026-11-29",
-  "generatedAt": "2026-11-29T00:13:15.055Z",
-  "trades": 28,
-  "net": -1.9599999999999993,
+  "day": "2026-11-30",
+  "generatedAt": "2026-11-30T00:09:25.192Z",
+  "trades": 60,
+  "net": 3.28,
   "best": {
-    "id": "mom-settle",
-    "n": 8,
-    "pnl": 5.170000000000002,
-    "mean": 0.6462500000000002
+    "id": "mom-strict",
+    "n": 9,
+    "pnl": 5.258,
+    "mean": 0.5842222222222222
   },
   "worst": {
-    "id": "mom-strict",
-    "n": 6,
-    "pnl": -2.94,
-    "mean": -0.49
+    "id": "flip",
+    "n": 27,
+    "pnl": -13.5,
+    "mean": -0.5
   },
   "lessons": [
-    "mom-settle: last 100 trades -$0.14 a trade after fees, win rate 67%, vs +$0.02 on the 6102 trades before. All-time +$0.02 a trade on 6202. Flagged as decaying.",
-    "scalp-guard: last 100 trades -$0.07 a trade after fees, win rate 83%, vs +$0.03 on the 1367 trades before. All-time +$0.03 a trade on 1467. Flagged as decaying.",
     "pairs-lag: last 100 trades -$0.32 a trade after fees, win rate 49%, vs +$0.04 on the 293 trades before. All-time -$0.06 a trade on 393. Flagged as decaying.",
-    "All settled lines: n 50808, win rate 65%, net −$3707.97 after fees, mean −$0.07, 90% interval −$0.10 to −$0.04.",
+    "mom-strict: last 100 trades +$0.10 a trade after fees, win rate 93%, vs -$0.01 on the 6226 trades before. All-time -$0.01 a trade on 6326. Flagged as improving.",
+    "late-loose: last 100 trades +$0.02 a trade after fees, win rate 95%, vs -$0.01 on the 4211 trades before. All-time -$0.01 a trade on 4311. Flagged as improving.",
+    "All settled lines: n 54328, win rate 66%, net −$3696.30 after fees, mean −$0.07, 90% interval −$0.10 to −$0.04.",
     "Allocated $2 picks: n 376, net −$39.33, mean −$0.10, 90% interval −$0.32 to +$0.10. uncertain. Shadows are logged and are not a second bet.",
     "Mean revert: n 4811, win rate 34%, mean −$0.07, 90% interval −$0.20 to +$0.07. uncertain."
   ],
   "recentForm": [
-    "mom-settle: last 100 trades -$0.14 a trade after fees, win rate 67%, vs +$0.02 on the 6102 trades before. All-time +$0.02 a trade on 6202. Flagged as decaying.",
-    "scalp-guard: last 100 trades -$0.07 a trade after fees, win rate 83%, vs +$0.03 on the 1367 trades before. All-time +$0.03 a trade on 1467. Flagged as decaying.",
-    "pairs-lag: last 100 trades -$0.32 a trade after fees, win rate 49%, vs +$0.04 on the 293 trades before. All-time -$0.06 a trade on 393. Flagged as decaying."
+    "pairs-lag: last 100 trades -$0.32 a trade after fees, win rate 49%, vs +$0.04 on the 293 trades before. All-time -$0.06 a trade on 393. Flagged as decaying.",
+    "mom-strict: last 100 trades +$0.10 a trade after fees, win rate 93%, vs -$0.01 on the 6226 trades before. All-time -$0.01 a trade on 6326. Flagged as improving.",
+    "late-loose: last 100 trades +$0.02 a trade after fees, win rate 95%, vs -$0.01 on the 4211 trades before. All-time -$0.01 a trade on 4311. Flagged as improving."
   ],
   "changed": [
-    "Late favorite keeps late-tight. The 2026-11-28 holdout did not clear n 20 for both bots with a higher after-fee mean.",
-    "Momentum vs target keeps mom-settle. The 2026-11-28 holdout did not clear n 20 for both bots with a higher after-fee mean.",
-    "Mean revert keeps revert. The 2026-11-28 holdout did not clear n 20 for both bots with a higher after-fee mean.",
-    "Intra-window scalp keeps scalp. The 2026-11-28 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Late favorite keeps late-tight. The 2026-11-29 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Momentum vs target keeps mom-settle. The 2026-11-29 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Mean revert keeps revert. The 2026-11-29 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Intra-window scalp keeps scalp. The 2026-11-29 holdout did not clear n 20 for both bots with a higher after-fee mean.",
     "Resting maker has no champion. A challenger stays at the starter weight until the holdout can compare it.",
     "late is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day."
   ],
@@ -58,12 +58,12 @@
     "pairs-lag",
     "fair-spot",
     "fair-spot-v2",
+    "fair-guard",
+    "maker-guard",
     "late-fee",
     "scalp-fee",
     "late-fair",
-    "scalp-guard",
-    "fair-guard",
-    "maker-guard"
+    "scalp-guard"
   ],
   "modelVsMarket": [
     "fair-guard's prices were less accurate than Kalshi's own (Brier 0.187 vs 0.181). It expected 48.6 wins, Kalshi's asks implied 42.6, and it won 43 of 84. Mean -$0.24 per $2 line after fees. Lower Brier is better.",
