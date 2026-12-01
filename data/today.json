@@ -2,18 +2,18 @@
   "paper": true,
   "liveExecution": false,
   "day": "2026-12-01",
-  "generatedAt": "2026-12-01T18:18:20.893Z",
-  "kalshiFetchedAt": "2026-12-01T18:14:35.063Z",
-  "memeFetchedAt": "2026-12-01T18:14:37.989Z",
+  "generatedAt": "2026-12-01T18:19:11.887Z",
+  "kalshiFetchedAt": "2026-12-01T18:19:08.570Z",
+  "memeFetchedAt": "2026-12-01T18:19:11.887Z",
   "allocated": {
     "n": 0,
     "pnl": 0,
     "fees": 0
   },
   "shadow": {
-    "n": 3036,
-    "pnl": -311.99,
-    "fees": 127.47
+    "n": 3045,
+    "pnl": -309.5,
+    "fees": 127.78
   },
   "repair": {
     "pass": false,
@@ -107,49 +107,8 @@
       "text": "pairs-lag's prices were less accurate than Kalshi's own (Brier 0.248 vs 0.202). It expected 286.4 wins, Kalshi's asks implied 205.3, and it won 211 of 393. Mean -$0.06 per $2 line after fees. Lower Brier is better."
     }
   ],
-  "calibrationAt": "2026-12-01T18:18:20.893Z",
+  "calibrationAt": "2026-12-01T18:19:11.887Z",
   "decay": [
-    {
-      "id": "mom-settle",
-      "book": "kalshi",
-      "family": "mom",
-      "n": 8539,
-      "net": 178.91,
-      "mean": 0.02,
-      "recentN": 100,
-      "recentNet": -4.8,
-      "recentMean": -0.05,
-      "recentWinRate": 0.72,
-      "recentFrom": "2026-12-01T15:08:24.632Z",
-      "beforeN": 8439,
-      "beforeMean": 0.02,
-      "small": false,
-      "brier": null,
-      "spark": [
-        2.63,
-        -5.24,
-        -9.53,
-        -4.84,
-        -4.07,
-        -7.08,
-        -4.92,
-        -4.1,
-        -6.66,
-        -7.38,
-        -7.81,
-        -3.56,
-        -2.83,
-        -7.24,
-        -9.59,
-        -7.7,
-        -8.89,
-        -8.53,
-        -7.33,
-        -4.8
-      ],
-      "flag": "decaying",
-      "text": "mom-settle: last 100 trades -$0.05 a trade after fees, win rate 72%, vs +$0.02 on the 8439 trades before. All-time +$0.02 a trade on 8539. Flagged as decaying."
-    },
     {
       "id": "scalp-guard",
       "book": "kalshi",
@@ -272,6 +231,47 @@
       ],
       "flag": null,
       "text": "flip: last 100 trades -$0.27 a trade after fees, win rate 49%, vs -$0.13 on the 19633 trades before. All-time -$0.13 a trade on 19733."
+    },
+    {
+      "id": "mom-settle",
+      "book": "kalshi",
+      "family": "mom",
+      "n": 8548,
+      "net": 181.4,
+      "mean": 0.02,
+      "recentN": 100,
+      "recentNet": 1.02,
+      "recentMean": 0.01,
+      "recentWinRate": 0.75,
+      "recentFrom": "2026-12-01T15:23:18.131Z",
+      "beforeN": 8448,
+      "beforeMean": 0.02,
+      "small": false,
+      "brier": null,
+      "spark": [
+        -4.58,
+        -3.44,
+        0.91,
+        -1.8,
+        -2.76,
+        -1.77,
+        -1.65,
+        -4.23,
+        -4.99,
+        -0.74,
+        2.3,
+        -4.17,
+        -6.65,
+        -4.61,
+        -6.53,
+        -5.5,
+        -4.2,
+        -1.67,
+        0.3,
+        1.02
+      ],
+      "flag": null,
+      "text": "mom-settle: last 100 trades +$0.01 a trade after fees, win rate 75%, vs +$0.02 on the 8448 trades before. All-time +$0.02 a trade on 8548."
     },
     {
       "id": "mom-strict",
@@ -1434,5 +1434,5 @@
       "text": "late-fair: all 16 trades +$0.19 a trade after fees, win rate 100%. No earlier trades to compare yet. Recent Brier 0.004 vs Kalshi's ask 0.012, lower is better. Small sample."
     }
   ],
-  "decayAt": "2026-12-01T18:18:20.893Z"
+  "decayAt": "2026-12-01T18:19:11.887Z"
 }
