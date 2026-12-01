@@ -45,6 +45,10 @@ import { dayKey, localOffset, dayTotals, calendarHtml, daySheetHtml, calendarSha
 import { windowOf, candlePoints, coinbaseUrl, lineMarks, coinMarks, replayFrame, REPLAY_STEPS } from './engine/replay.js';
 import { ALERT_TYPES, DEFAULT_RULES, cleanRule, cleanRules, ruleText, emptyMemory, evaluateAlerts, addToInbox, unreadCount } from './engine/user-alerts.js';
 import { callItHtml, pickCallMarket } from './engine/callit-view.js';
+import { officeRoster, officeHtml, ladderHtml, officeBotSheetHtml } from './engine/office.js';
+import { draftBet, draftSheetHtml } from './engine/draft.js';
+import { loadFollows, saveFollows, toggleBot, toggleCoin, followEvents } from './engine/follow.js';
+import { trustHtml, statusHtml, dataFeeds, ageText } from './engine/trust-view.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -761,7 +765,7 @@ function loadBets(force) {
     ui.runnerSettings = conf ? readSettingsText(conf) : null;
     ui.betsState = ui.betsDoc ? 'ready' : 'error';
     if (isSim(ui.bets) || ui.calWanted) loadLines(force && ui.betsDoc?.generatedAt !== ui.linesAt);
-    if (['bets', 'home', 'brain', 'hub'].includes(ui.tab)) softRender();
+    if (['bets', 'home', 'brain', 'hub', ...R8_TABS].includes(ui.tab)) softRender();
     if (ui.sheetKey === 'controls') refreshControls();
   });
 }
@@ -876,7 +880,7 @@ function loadDesk() {
     ui.journalOpen = open;
     ui.alerts = alerts;
     ui.deskState = 'ready';
-    if (ui.tab === 'home' || ui.tab === 'brain') render();
+    if (ui.tab === 'home' || ui.tab === 'brain' || R8_TABS.includes(ui.tab)) render();
   });
 }
 // While-you-were-away: compare this visit with the last one saved on this
@@ -1147,7 +1151,7 @@ function loadFocus() {
   ui.focusState = 'loading';
   fetch('data/focus.json?v=' + Date.now(), { cache: 'no-store' })
     .then((r) => { if (!r.ok) throw new Error('focus ' + r.status); return r.json(); })
-    .then((doc) => { ui.focus = doc; ui.focusState = 'ready'; setRollingBench(doc.rolled || []); if (ui.tab === 'home' || ui.tab === 'brain' || ui.tab === 'score' || ui.arena === 'score') render(); })
+    .then((doc) => { ui.focus = doc; ui.focusState = 'ready'; setRollingBench(doc.rolled || []); if (ui.tab === 'home' || ui.tab === 'brain' || ui.tab === 'score' || ui.arena === 'score' || R8_TABS.includes(ui.tab)) render(); })
     .catch(() => { ui.focusState = 'error'; if (ui.tab === 'home' || ui.tab === 'brain' || ui.tab === 'score') render(); });
 }
 function focusCard() {
@@ -1175,7 +1179,7 @@ function loadMorning() {
     ui.memeUpdatedAt = openDoc?.updatedAt || null;
     noteMemeWatch(openDoc, watchDoc);
     ui.morningState = 'ready';
-    if (ui.tab === 'home' || ui.tab === 'brain') softRender();
+    if (ui.tab === 'home' || ui.tab === 'brain' || ui.tab === 'status') softRender();
   }).catch(() => { ui.morningState = ui.today ? 'ready' : 'error'; if (ui.tab === 'home') softRender(); });
 }
 function allocCard() {
@@ -1707,7 +1711,7 @@ function render() {
   if (!knownTab(ui.tab)) ui.tab = 'hub';
   const grp = groupOf(ui.tab);
   if (grp === 'desk') ui.deskLast = ui.tab;
-  v.innerHTML = grp === 'hub' ? hubView() : grp === 'grow' ? growView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? meView(state) : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
+  v.innerHTML = grp === 'hub' ? hubView() : grp === 'grow' ? growView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? (ui.tab === 'trust' ? trustView() : ui.tab === 'status' ? statusView() : meView(state)) : ui.tab === 'office' ? officeView() : ui.tab === 'ladder' ? ladderView() : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
   if (tabChanged) {
     ui.paintedTab = ui.tab;
     if (ui.didPaint) {
@@ -1873,7 +1877,7 @@ async function shareCard(kind, id, btn) {
 }
 function openBotSheet(id) {
   const s = sheetDecay().find((x) => x && x.id === id);
-  if (s) { openSheet(botSheetHtml(s, { focus: ui.focus }) + chartCard('bot:' + id) + shareBtn('bot', id) + (s.sim ? '<p class="sh-note">The share card shows the recorded $2 result, not the sim.</p>' : ''), 'bot:' + id); bindCharts($('#sheetBody')); }
+  if (s) { openSheet(botSheetHtml(s, { focus: ui.focus }) + followBotBtn(id) + chartCard('bot:' + id) + shareBtn('bot', id) + (s.sim ? '<p class="sh-note">The share card shows the recorded $2 result, not the sim.</p>' : ''), 'bot:' + id); bindCharts($('#sheetBody')); bindFollow($('#sheetBody')); }
 }
 // Practice buy-in on a coin pick: the forward record of past picks
 // (net after 1.25% each way and slippage) times the owner's practice amount.
@@ -1887,7 +1891,7 @@ function practiceHtml(p) {
 function openPickSheet(ca) {
   const picks = (ui.coinWatch?.picks || []).filter((p) => p?.ca);
   const i = picks.findIndex((p) => p.ca === ca);
-  if (i >= 0) { openSheet(pickSheetHtml(picks[i], i + 1) + chartCard('coin:' + ca) + practiceHtml(picks[i]) + shareBtn('pick', ca), 'pick:' + ca); bindCharts($('#sheetBody')); }
+  if (i >= 0) { openSheet(pickSheetHtml(picks[i], i + 1) + followCoinBtn(ca, picks[i].symbol) + chartCard('coin:' + ca) + practiceHtml(picks[i]) + shareBtn('pick', ca), 'pick:' + ca); bindCharts($('#sheetBody')); bindFollow($('#sheetBody')); }
   const set = $('#sheetBody [data-ctl-coin]');
   if (set) set.onclick = () => openControls();
 }
@@ -2370,6 +2374,7 @@ function bind() {
   document.querySelectorAll('[data-close-sheet]').forEach((b) => (b.onclick = () => { ui.coinOpen = null; render(); }));
   bindR6(document.getElementById('view'));
   bindR7(document.getElementById('view'));
+  bindR8(document.getElementById('view'));
   runCounts();
   document.querySelectorAll('img.logo').forEach((img) => {
     img.onerror = () => {
@@ -3132,14 +3137,14 @@ function alertsHtml() {
   const ns = notifyState();
   const nsLine = ns === 'granted' ? 'System notifications are on for this browser while Grok Desk is open.' : ns === 'denied' ? 'This browser blocked notifications. Alerts still land in this inbox.' : ns === 'unsupported' ? 'This browser has no notifications. Alerts land in this inbox.' : '<button type="button" class="btn" data-al-perm>Allow notifications</button> Only while Grok Desk is open.';
   const picks = (ui.coinWatch?.picks || []).filter((p) => p?.ca).slice(0, 12);
-  const inboxHtml = list.length ? `<ul class="al-list">${list.map((e) => `<li class="${e.read ? '' : 'is-new'}"><b>${esc(e.title)}</b><p>${esc(e.body)}</p><time>${esc(new Date(e.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</time></li>`).join('')}</ul><div class="ctl-act"><button type="button" class="btn" data-al-read>Mark all read</button><button type="button" class="btn dng" data-al-clear>Clear inbox</button></div>` : '<p class="note">No alerts yet. Turn on a rule and alerts land here.</p>';
+  const inboxHtml = list.length ? `<ul class="al-list">${list.map((e) => `<li class="${e.read ? '' : 'is-new'}"><b>${esc(e.title)}</b><p>${esc(e.body)}</p><time>${esc(new Date(e.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</time></li>`).join('')}</ul><div class="ctl-act"><button type="button" class="btn" data-al-read>Mark all read</button><button type="button" class="btn dng" data-al-clear>Clear inbox</button></div>` : '<div class="empty-state" role="status"><span class="es-ic" aria-hidden="true">🔔</span><b>No alerts yet</b><p>Turn on a rule, or follow a paper bot, and alerts land here. Alerts never place or size a bet.</p></div>';
   const rulesHtml = `<ul class="al-rules">${rules.map((r) => `<li><span><b>${esc(ALERT_TYPES[r.type])}</b><small>${esc(ruleText(r))}</small></span>${r.type === 'price' ? `<button type="button" class="linkbtn" data-al-del="${esc(r.id)}" aria-label="Delete ${esc(ruleText(r))}">Delete</button>` : ''}<label class="sw"><input type="checkbox" role="switch" data-al-on="${esc(r.id)}" ${r.on ? 'checked' : ''}${DEMO ? ' disabled' : ''}><span class="sr">${esc(ruleText(r))}</span><i aria-hidden="true"></i></label></li>`).join('')}</ul>
     <form class="al-add" data-al-add><h3>Add a price alert</h3><div class="al-row"><select name="target" aria-label="What"><option value="BTC">BTC</option><option value="ETH">ETH</option><option value="SOL">SOL</option>${picks.map((p) => `<option value="coin:${esc(p.ca)}">$${esc(p.symbol)}</option>`).join('')}</select><select name="op" aria-label="Direction"><option value="above">goes above</option><option value="below">goes below</option></select><input name="level" type="number" step="any" min="0" inputmode="decimal" placeholder="price in $" aria-label="Price level" required><button class="btn pri"${DEMO ? ' disabled' : ''}>Add</button></div></form>
     <section class="al-tune"><h3>Tune</h3><label>Window warning <select data-al-tune="closing-btc:secs">${[...new Set([60, 120, 180, 300, rules.find((r) => r.id === 'closing-btc')?.secs].filter(Boolean))].sort((a, b) => a - b).map((s) => `<option value="${s}" ${rules.find((r) => r.id === 'closing-btc')?.secs === s ? 'selected' : ''}>${Math.round(s / 60)} min before</option>`).join('')}</select></label><label>Coin pick score <select data-al-tune="pick-60:minScore">${[50, 60, 70, 80].map((s) => `<option value="${s}" ${rules.find((r) => r.id === 'pick-60')?.minScore === s ? 'selected' : ''}>${s}+</option>`).join('')}</select></label><label>Recap time <select data-al-tune="recap:hour">${[...new Set([18, 20, 21, 22, 23, rules.find((r) => r.id === 'recap')?.hour].filter((h) => Number.isFinite(h)))].sort((a, b) => a - b).map((h) => `<option value="${h}" ${rules.find((r) => r.id === 'recap')?.hour === h ? 'selected' : ''}>${((h + 11) % 12) + 1}${h < 12 ? 'am' : 'pm'}</option>`).join('')}</select></label></section>`;
   return `<div class="alsh"><h2 id="sheetTitle" class="ctl-h">Alerts</h2>
-  <div class="seg al-seg"><button type="button" data-al-tab="inbox" class="${tab === 'inbox' ? 'on' : ''}">Inbox${unreadCount(list) ? ` (${unreadCount(list)})` : ''}</button><button type="button" data-al-tab="rules" class="${tab === 'rules' ? 'on' : ''}">Rules</button></div>
+  <div class="seg al-seg"><button type="button" data-al-tab="inbox" class="${tab === 'inbox' ? 'on' : ''}">Inbox${unreadCount(list) ? ` (${unreadCount(list)})` : ''}</button><button type="button" data-al-tab="follow" class="${tab === 'follow' ? 'on' : ''}">Following</button><button type="button" data-al-tab="rules" class="${tab === 'rules' ? 'on' : ''}">Rules</button></div>
   <p class="note al-ns">${nsLine}</p>
-  ${tab === 'inbox' ? inboxHtml : rulesHtml}
+  ${tab === 'inbox' ? inboxHtml : tab === 'follow' ? followingHtml(list) : rulesHtml}
   <p class="sh-note">Checked in this browser every 15 seconds while the app is open. Alerts never place or size a bet. Push with the app closed needs a runner change; see docs/ALERTS.md.</p></div>`;
 }
 function openAlerts() {
@@ -3179,6 +3184,8 @@ function bindAlerts() {
   if (perm) perm.onclick = async () => { try { await Notification.requestPermission(); } catch { /* none */ } refreshAlerts(); };
   const rd = body.querySelector('[data-al-read]');
   if (rd) rd.onclick = () => { ui.inbox = inbox().map((e) => ({ ...e, read: true })); saveAlerts(); paintBell(); refreshAlerts(); };
+  bindFollow(body);
+  body.querySelectorAll('[data-tabjump]').forEach((b) => (b.onclick = () => { closeSheet(); ui.tab = b.dataset.tabjump; render(); window.scrollTo(0, 0); }));
   const cl = body.querySelector('[data-al-clear]');
   if (cl) cl.onclick = () => { ui.inbox = []; saveAlerts(); paintBell(); refreshAlerts(); };
 }
@@ -3295,8 +3302,8 @@ function rateRows() { const r = ui.rates || {}; return boardRows({ curve: r.curv
 
 function deskSwitchHtml() {
   const seg = segHtml(DESK_SEGS.map((t) => [t, DESK_LABELS[t]]), ui.tab, 'data-desk-seg');
-  const extra = [['train', 'Call it'], ['arena', 'Arena'], ['calendar', 'Calendar'], ['predict', 'Predict'], ['score', 'Scoreboard'], ['more', 'More']];
-  return `<nav class="desk-sw" aria-label="Desk pages">${seg}<div class="chips desk-x">${extra.map(([t, l]) => `<button type="button" class="chip ${ui.tab === t ? 'on' : ''}" data-tabjump="${t}">${l}</button>`).join('')}</div></nav>`;
+  const extra = [['ladder', 'Bot ladder'], ['train', 'Call it'], ['arena', 'Arena'], ['calendar', 'Calendar'], ['predict', 'Predict'], ['score', 'Scoreboard'], ['more', 'More']];
+  return `<nav class="desk-sw" aria-label="Desk pages">${seg}<div class="chips desk-x"><button type="button" class="chip is-draft" data-draft>✎ Draft a bet</button>${extra.map(([t, l]) => `<button type="button" class="chip ${ui.tab === t ? 'on' : ''}" data-tabjump="${t}">${l}</button>`).join('')}</div></nav>`;
 }
 
 function hubView() {
@@ -3325,7 +3332,7 @@ function hubView() {
     deskLine = `Desk: <b>${t.open}</b> open paper bets${t.todayNet != null ? `, <b class="${t.todayNet >= 0 ? 'g' : 'r'}">${betMoney(t.todayNet, true)}</b> today` : ''}. <button type="button" class="linkish" data-mh-desk="bets">Bets ›</button>`;
   } else deskCard = `<section class="bmini" aria-busy="true">${skelHtml('table', 2)}</section>`;
   const debt = priciestDebt(accts);
-  return hubHtml({ nw, accounts: accts, goals: goalRows(), brief: { chips, desk: deskLine, date: new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }, deskCard, callIt: callItCard(), debtTip: debt });
+  return hubHtml({ nw, accounts: accts, goals: goalRows(), brief: { chips, desk: deskLine, date: new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }, deskCard, callIt: callItCard(), debtTip: debt }) + trustStripHtml();
 }
 
 function growView() {
@@ -3345,7 +3352,7 @@ function learnView() {
 
 function meView(st) {
   const on = alertRules().filter((r) => r.on).length;
-  return meTopHtml({ alertsOn: on, buyIn: betMoney(ui.bets.defaultBuyIn), mode: resolveMode('live').mode.toUpperCase() }) + settingsView(st);
+  return meTopHtml({ alertsOn: on, buyIn: betMoney(ui.bets.defaultBuyIn), mode: resolveMode('live').mode.toUpperCase() }) + r8MeTiles() + settingsView(st);
 }
 
 // ---- sheets ----
@@ -3434,4 +3441,177 @@ function bindR7(root) {
     if (lbl) { const tmp = document.createElement('div'); tmp.innerHTML = tmControlsHtml(p, ui.returns); const fresh = tmp.querySelector(`[data-tm-v="${el.dataset.tm}"]`); if (fresh) lbl.textContent = fresh.textContent; }
     clearTimeout(ui.tmSave); ui.tmSave = setTimeout(() => localStorage.setItem('gd.tm', JSON.stringify(p)), 400);
   }));
+}
+
+// ---- Round 8: AI Desk office, bot ladder, Draft a bet, follow, trust, data status ----
+// Display and paper practice only. Statuses and stages come from bets.json,
+// focus.json and settings; the draft only fills a ticket until Confirm, which
+// logs a $2 paper practice call through the trainer.
+const R8_TABS = ['office', 'ladder', 'trust', 'status'];
+function follows() { if (!ui.follows) ui.follows = loadFollows(localStorage); return ui.follows; }
+function setFollows(f) { ui.follows = saveFollows(localStorage, f); }
+function deskSettings() {
+  const a = ui.bets || {};
+  const b = ui.runnerSettings || {};
+  return { ...b, ...a, killSwitch: a.killSwitch === true || b.killSwitch === true, paused: [...new Set([...(a.paused || []), ...(b.paused || [])])], dailyLossCap: a.dailyLossCap ?? b.dailyLossCap ?? null };
+}
+function roster() {
+  return officeRoster({ betsDoc: ui.betsDoc, focus: ui.focus, settings: deskSettings(), follows: follows(), since: ui.brainDoc?.experimentSince || null, now: Date.now() });
+}
+function r8Load() { loadBets(); loadFocus(); loadDesk(); }
+function updatedText() { const at = Date.parse(ui.betsDoc?.generatedAt || ''); return Number.isFinite(at) ? `records ${ageText(Date.now() - at)}` : ''; }
+function officeView() {
+  r8Load();
+  const list = ui.betsDoc ? roster() : [];
+  return deskSwitchHtml() + officeHtml({ roster: list, filter: ui.officeFilter || 'all', updated: updatedText() });
+}
+function ladderView() {
+  r8Load();
+  return deskSwitchHtml() + ladderHtml({ roster: ui.betsDoc ? roster() : [], open: ui.ladderOpen || '', updated: updatedText() });
+}
+function meBack() { return '<button type="button" class="linkish me-back" data-mh-desk="me">‹ Me</button>'; }
+function trustView() {
+  r8Load();
+  return meBack() + trustHtml({ liveCount: 0, botCount: ui.betsDoc ? Object.keys(ui.betsDoc.bots || {}).length : null });
+}
+function statusView() {
+  r8Load(); loadRates(); loadMorning();
+  const r = ui.rates || {};
+  const feeds = dataFeeds({
+    kalshi: ui.today?.kalshiFetchedAt || ui.betsDoc?.generatedAt,
+    kalshiLive: live?.kalshiBoard?.fetchedAt,
+    coins: ui.coinWatch?.updatedAt || ui.today?.memeFetchedAt,
+    bets: ui.betsDoc?.generatedAt,
+    focus: ui.focus?.generatedAt,
+    curve: r.curve?.date,
+    cpi: r.cpi?.month ? `${r.cpi.month}-01` : null,
+    curated: r.curated?.asOf,
+    yields: r.yields?.fetchedAt,
+  });
+  return meBack() + statusHtml(feeds);
+}
+function r8MeTiles() {
+  return `<section class="more-grid mh-me-tiles r8-tiles"><button type="button" class="tile" data-tabjump="trust" style="--ac:#3dff9a;--i:4"><span class="tile-ic" aria-hidden="true">✓</span><b>How it works</b><small>Why you can trust it</small></button><button type="button" class="tile" data-tabjump="status" style="--ac:#38e1ff;--i:5"><span class="tile-ic" aria-hidden="true">◷</span><b>Data status</b><small>Every feed's freshness</small></button><button type="button" class="tile" data-tabjump="office" style="--ac:#b98cff;--i:6"><span class="tile-ic" aria-hidden="true">▣</span><b>AI Desk office</b><small>Paper bots at work</small></button><button type="button" class="tile" data-tabjump="ladder" style="--ac:#ffc94d;--i:7"><span class="tile-ic" aria-hidden="true">🔒</span><b>Bot ladder</b><small>What live would take</small></button></section>`;
+}
+function trustStripHtml() {
+  return `<section class="trust-strip" aria-label="Our promises"><span><i aria-hidden="true">◎</i>Paper money only</span><span><i aria-hidden="true">⌂</i>We hold no money</span><span><i aria-hidden="true">⚖</i>No leverage</span><span><i aria-hidden="true">▣</i>No fake traders</span><button type="button" class="linkish" data-tabjump="trust">How it works ›</button></section>`;
+}
+function followBotBtn(id) {
+  const on = follows().bots.includes(id);
+  return `<button type="button" class="btn ${on ? 'ghost' : ''} follow-btn" data-follow-bot="${esc(id)}" aria-pressed="${on}">${on ? 'Following ✓' : 'Follow this paper bot'}</button>`;
+}
+function followCoinBtn(ca, symbol) {
+  const on = follows().coins.some((c) => c.ca === ca);
+  return `<button type="button" class="btn ${on ? 'ghost' : ''} follow-btn" data-follow-coin="${esc(ca)}" data-follow-sym="${esc(symbol || '')}" aria-pressed="${on}">${on ? 'Following ✓' : 'Follow this pick'}</button>`;
+}
+function bindFollow(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-follow-bot]').forEach((b) => (b.onclick = (e) => {
+    e.stopPropagation();
+    const id = b.dataset.followBot;
+    const was = follows().bots.includes(id);
+    setFollows(toggleBot(follows(), id));
+    haptic(8);
+    toast({ text: was ? `Unfollowed ${id}.` : `Following ${id}. Its settled paper lines land in Alerts › Following.`, key: 'follow' });
+    refreshFollowUi(b);
+    checkFollows(true);
+  }));
+  root.querySelectorAll('[data-follow-coin]').forEach((b) => (b.onclick = (e) => {
+    e.stopPropagation();
+    const ca = b.dataset.followCoin;
+    const was = follows().coins.some((c) => c.ca === ca);
+    setFollows(toggleCoin(follows(), ca, b.dataset.followSym));
+    haptic(8);
+    toast({ text: was ? 'Unfollowed the pick.' : 'Following this pick. Its 15 min, 1 hr and 4 hr results after fees land in Alerts › Following.', key: 'follow' });
+    refreshFollowUi(b);
+    checkFollows(true);
+  }));
+}
+function refreshFollowUi(btn) {
+  if (ui.sheetKey?.startsWith('office:')) { openOfficeBot(ui.sheetKey.slice(7)); }
+  else if (btn) {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = btn.dataset.followBot ? followBotBtn(btn.dataset.followBot) : followCoinBtn(btn.dataset.followCoin, btn.dataset.followSym);
+    const fresh = tmp.firstElementChild; btn.replaceWith(fresh); bindFollow(fresh.parentElement);
+  }
+  if (ui.sheetKey === 'alerts') refreshAlerts();
+  if (R8_TABS.includes(ui.tab)) softRender();
+}
+async function checkFollows(force = false) {
+  const f = follows();
+  if (DEMO || ui.shotLock || (!f.bots.length && !f.coins.length)) return;
+  if (!force && Date.now() - (ui.followAt || 0) < 90e3) return;
+  ui.followAt = Date.now();
+  const get = (p) => fetch(`data/${p}?v=` + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const [betsDoc, coinWatch] = await Promise.all([f.bots.length ? get('bets.json') : null, f.coins.length ? get('coin-watch.json') : null]);
+  if (!ui.followMem) { try { ui.followMem = JSON.parse(localStorage.getItem('gd.followMem') || 'null') || {}; } catch { ui.followMem = {}; } }
+  const res = followEvents(f, { betsDoc: betsDoc?.paper === true ? betsDoc : null, coinWatch: coinWatch?.paper === true ? coinWatch : null }, ui.followMem, Date.now());
+  ui.followMem = res.memory;
+  try { localStorage.setItem('gd.followMem', JSON.stringify(res.memory)); } catch {}
+  if (res.events.length) {
+    ui.inbox = addToInbox(inbox(), res.events);
+    saveAlerts(); paintBell();
+    if (ui.sheetKey === 'alerts') refreshAlerts();
+  }
+}
+setInterval(() => checkFollows(), 30e3);
+setTimeout(() => checkFollows(), 6000);
+function followingHtml(list) {
+  const f = follows();
+  const feed = list.filter((e) => e.type === 'follow');
+  const who = [...f.bots.map((id) => `<li><span><b>${esc(id)}</b><small>Paper bot · real record</small></span><button type="button" class="linkbtn" data-follow-bot="${esc(id)}">Unfollow</button></li>`), ...f.coins.map((c) => `<li><span><b>$${esc(c.symbol || c.ca.slice(0, 4))}</b><small>Coin pick · after-fee marks</small></span><button type="button" class="linkbtn" data-follow-coin="${esc(c.ca)}" data-follow-sym="${esc(c.symbol)}">Unfollow</button></li>`)].join('');
+  const feedHtml = feed.length ? `<ul class="al-list">${feed.map((e) => `<li class="${e.read ? '' : 'is-new'}"><b>${esc(e.title)}</b><p>${esc(e.body)}</p><time>${esc(new Date(e.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</time></li>`).join('')}</ul>` : `<div class="empty-state" role="status"><span class="es-ic" aria-hidden="true">◌</span><b>${who ? 'Nothing new yet' : 'Follow a paper bot or a coin pick'}</b><p>${who ? 'New settled lines and pick results show up here, checked every couple of minutes while the app is open.' : 'Open a bot in the AI Desk office, or a coin pick, and tap Follow. Every bot is a labeled paper bot with its real record.'}</p>${who ? '' : '<button type="button" class="btn" data-tabjump="office">Open the office</button>'}</div>`;
+  return `${feedHtml}${who ? `<h3>You follow</h3><ul class="al-rules">${who}</ul>` : ''}`;
+}
+function openOfficeBot(id) {
+  const r = roster().find((x) => x.id === id);
+  if (!r) return;
+  openSheet(officeBotSheetHtml(r), 'office:' + id);
+  const body = $('#sheetBody');
+  bindFollow(body);
+  body.querySelectorAll('[data-ladder-go]').forEach((b) => (b.onclick = () => { ui.ladderOpen = b.dataset.ladderGo; closeSheet(); ui.tab = 'ladder'; render(); window.scrollTo(0, 0); }));
+  body.querySelectorAll('[data-ladder-open]').forEach((b) => (b.disabled = true));
+}
+function openDraft() {
+  const board = live?.kalshiBoard || state?.kalshiBoard || null;
+  const age = board ? quoteAge(board.fetchedAt, Date.now()) : { stale: true };
+  let d;
+  if (!board) { d = { ok: false, text: 'Market prices are still loading. Try again in a few seconds.' }; refreshKalshi(); }
+  else if (age.stale) { d = { ok: false, text: 'The market snapshot is older than 15 minutes, so there is no live window to draft.' }; refreshKalshi(); }
+  else d = draftBet({ markets: board.markets, now: Date.now(), spots: live?.spots || {}, prev: live?.arenaQuotes || {}, betsDoc: ui.betsDoc, focus: ui.focus, settings: deskSettings() });
+  ui.draft = d;
+  paintDraft(false);
+}
+function paintDraft(confirmed) {
+  const d = ui.draft;
+  if (ui.sheetKey === 'draft') { $('#sheetBody').innerHTML = draftSheetHtml(d, { confirmed }); } else openSheet(draftSheetHtml(d, { confirmed }), 'draft');
+  const body = $('#sheetBody');
+  body.querySelector('[data-draft-again]')?.addEventListener('click', openDraft);
+  body.querySelector('[data-draft-cancel]')?.addEventListener('click', () => { closeSheet(); toast({ text: 'Skipped. Nothing was recorded.' }); });
+  const ok = body.querySelector('[data-draft-confirm]');
+  if (ok) ok.onclick = () => {
+    const board = live?.kalshiBoard || state?.kalshiBoard;
+    const market = (board?.markets || []).find((m) => m.ticker === ok.dataset.draftConfirm);
+    if (!market) return toast({ text: 'That window left the snapshot. Nothing was recorded.' });
+    const book = loadTrainer();
+    const res = placeTrainerCall(book, market, ok.dataset.draftSide, Number(ok.dataset.draftConf), Date.now(), { fetchedAt: board.fetchedAt, spots: live?.spots || {}, prev: live?.arenaQuotes || {} });
+    if (!res.ok) return toast({ text: `${res.reason} Nothing was recorded.` });
+    saveTrainer();
+    haptic([10, 20, 10]);
+    toast({ text: 'Paper practice call logged at $2. It settles on the real result.' });
+    paintDraft(true);
+    if (['hub', 'home', 'train', 'office'].includes(ui.tab)) softRender();
+  };
+}
+function bindR8(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-office-bot]').forEach((el) => {
+    el.onclick = () => openOfficeBot(el.dataset.officeBot);
+    el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openOfficeBot(el.dataset.officeBot); } };
+  });
+  root.querySelectorAll('[data-office-filter]').forEach((b) => (b.onclick = () => { ui.officeFilter = b.dataset.officeFilter; haptic(6); render(); }));
+  root.querySelectorAll('[data-office-retry]').forEach((b) => (b.onclick = () => { loadBets(true); toast({ text: 'Checking for bot records…' }); }));
+  root.querySelectorAll('[data-ladder-open]').forEach((b) => (b.onclick = () => { const k = b.dataset.ladderOpen; ui.ladderOpen = ui.ladderOpen === k ? '' : k; haptic(6); render(); }));
+  root.querySelectorAll('[data-draft]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); haptic(8); openDraft(); }));
+  bindFollow(root);
 }

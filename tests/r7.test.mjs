@@ -111,7 +111,9 @@ test('nav: five tabs, old ids keep their group, Desk returns to the last page', 
   assert.equal(groupOf('settings'), 'me');
   assert.equal(groupOf('nope'), 'hub'); assert.equal(knownTab('nope'), false);
   assert.equal(tabFor('desk', 'bets'), 'bets'); assert.equal(tabFor('desk', 'hub'), 'home'); assert.equal(tabFor('grow'), 'grow');
-  assert.deepEqual([...DESK_SEGS], ['home', 'bets', 'coins', 'brain']);
+  assert.deepEqual([...DESK_SEGS], ['home', 'office', 'bets', 'coins', 'brain']);
+  for (const t of ['office', 'ladder']) assert.equal(groupOf(t), 'desk', t);
+  for (const t of ['trust', 'status']) assert.equal(groupOf(t), 'me', t);
   assert.deepEqual(shortcutFor({ key: '3' }), { type: 'tab', tab: 'desk' });
   assert.deepEqual(shortcutFor({ key: 'b' }), { type: 'tab', tab: 'bets' });
   const app = fs.readFileSync('app.js', 'utf8');

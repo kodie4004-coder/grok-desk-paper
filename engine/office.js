@@ -11,6 +11,19 @@ import { FAMILY, familyOf, usd, tone } from './home-view.js';
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const finite = (n) => typeof n === 'number' && Number.isFinite(n);
 const DAY = 86400000;
+// The bot art is mint (hue ~155°). Each card rotates it to the bot family's
+// accent so one small set of images covers every bot.
+export function hueShift(hex) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ''));
+  if (!m) return 0;
+  const n = parseInt(m[1], 16);
+  const r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  if (!d) return 0;
+  let h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  h = (h * 60 + 360) % 360;
+  return Math.round(((h - 155 + 540) % 360) - 180);
+}
 export const WORKING_MS = 60 * 60e3; // a line in the last hour counts as working
 
 export const STAGES = Object.freeze([
@@ -128,7 +141,7 @@ const ART = { working: 'office/bot-working.webp', idle: 'office/bot-working.webp
 const stageDots = (l) => `<ol class="lad-mini" aria-label="Stage: ${esc(STAGES.find((s) => s.id === l.stage)?.label)}">${STAGES.map((s) => `<li class="${s.id === l.stage ? 'on' : STAGES.findIndex((x) => x.id === s.id) < STAGES.findIndex((x) => x.id === l.stage) ? 'done' : ''}${s.id === 'live' ? ' is-lock' : ''}">${s.id === 'live' ? '🔒 ' : ''}${esc(s.label)}</li>`).join('')}</ol>`;
 
 export function officeCardHtml(r) {
-  return `<li class="ofc is-${r.state.id}" style="--ac:${esc(r.accent)}" data-office-bot="${esc(r.id)}" role="button" tabindex="0" aria-label="${esc(r.id)}: ${esc(r.state.label)}, today ${esc(usd(r.todayNet))}">
+  return `<li class="ofc is-${r.state.id}" style="--ac:${esc(r.accent)};--hue:${hueShift(r.accent)}deg" data-office-bot="${esc(r.id)}" role="button" tabindex="0" aria-label="${esc(r.id)}: ${esc(r.state.label)}, today ${esc(usd(r.todayNet))}">
     <div class="ofc-art"><img src="${ART[r.state.id]}" alt="" width="112" height="112" loading="lazy" decoding="async"><span class="ofc-state">${esc(r.state.label)}</span></div>
     <div class="ofc-body"><b class="ofc-name">${esc(r.id)}</b><small class="ofc-kind">Paper bot · ${esc(r.famName)}${r.book === 'coin' ? ' · coins' : ''}</small>
     <span class="ofc-today is-${tone(r.todayNet)}">${r.todayN ? usd(r.todayNet) : '$0.00'}<small> today · ${r.todayN.toLocaleString('en-US')} line${r.todayN === 1 ? '' : 's'}</small></span>
@@ -196,7 +209,7 @@ export function ladderHtml({ roster = [], open = '', updated = '' } = {}) {
 export function officeBotSheetHtml(r) {
   if (!r) return '';
   const winRate = r.n ? r.wins / r.n : null;
-  return `<div class="mhs ofs"><div class="ofs-head" style="--ac:${esc(r.accent)}"><img src="${ART[r.state.id]}" alt="" width="88" height="88"><div><h2 id="sheetTitle" class="ctl-h">${esc(r.id)}</h2><p class="ofs-tag">Paper bot · ${esc(r.famName)} · rule-based, not a person</p><p class="ofs-state is-${r.state.id}">${esc(r.state.label)} · ${esc(r.state.why)}</p></div></div>
+  return `<div class="mhs ofs"><div class="ofs-head" style="--ac:${esc(r.accent)};--hue:${hueShift(r.accent)}deg"><img src="${ART[r.state.id]}" alt="" width="88" height="88"><div><h2 id="sheetTitle" class="ctl-h">${esc(r.id)}</h2><p class="ofs-tag">Paper bot · ${esc(r.famName)} · rule-based, not a person</p><p class="ofs-state is-${r.state.id}">${esc(r.state.label)} · ${esc(r.state.why)}</p></div></div>
     <div class="ofs-stats"><div><small>Today</small><b class="is-${tone(r.todayNet)}">${usd(r.todayNet)}</b><em>${r.todayN} lines</em></div><div><small>All time</small><b class="is-${tone(r.net)}">${usd(r.net)}</b><em>${r.n.toLocaleString('en-US')} lines</em></div><div><small>Win rate</small><b>${winRate == null ? '—' : `${(winRate * 100).toFixed(1)}%`}</b><em>after fees</em></div></div>
     <p class="note">Paper money, after real fees, at the recorded $2 size. Losses are shown, not hidden.</p>
     <div class="ofs-acts"><button type="button" class="btn ${r.following ? 'ghost' : ''}" data-follow-bot="${esc(r.id)}" aria-pressed="${r.following}">${r.following ? 'Following ✓' : 'Follow'}</button><button type="button" class="btn ghost" data-tabjump="ladder" data-ladder-go="${esc(r.id)}">See its ladder</button></div>
