@@ -80,6 +80,7 @@ function curveSvg(curve) {
   return `<svg class="mh-curve" viewBox="0 0 ${W} ${H}" role="img" aria-label="Treasury yield curve"><path d="${d} L${x(pts.length - 1)} ${H - 18} L8 ${H - 18} Z" class="mh-curve-fill"/><path d="${d}" class="mh-curve-line"/>${pts.map((p, i) => (show.has(p.term) ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p.rate).toFixed(1)}" r="2.6"/><text x="${x(i).toFixed(1)}" y="${H - 5}" text-anchor="middle">${p.term}</text><text x="${x(i).toFixed(1)}" y="${(y(p.rate) - 6).toFixed(1)}" text-anchor="middle" class="v">${p.rate.toFixed(2)}</text>` : '')).join('')}</svg>`;
 }
 export function rateBoardHtml({ rows = [], curve = null, cpi = null, auctions = [], curated = null, yields = null, status = {}, now = Date.now(), open = '' }) {
+  if (!Number.isFinite(cpi?.yoy)) cpi = null;
   const cash = rows.filter((r) => r.kind === 'cash').sort((a, b) => (b.rateHigh ?? b.rate) - (a.rateHigh ?? a.rate));
   const best = cash[0];
   const real = best && cpi ? realRate(best.rateHigh ?? best.rate, cpi.yoy) : null;

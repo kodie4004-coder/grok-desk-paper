@@ -1693,7 +1693,12 @@ async function downloadCallCard(row) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast({ text: 'Saved a paper result card on this phone.' });
 }
+function syncNav() {
+  const top = groupOf(knownTab(ui.tab) ? ui.tab : 'hub');
+  document.querySelectorAll('nav.tabs button[data-tab]').forEach((x) => { const on = x.dataset.tab === top; x.classList.toggle('on', on); if (on) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+}
 function render() {
+  syncNav();
   if (!state) return;
   const v = $('#view');
   const tabChanged = ui.paintedTab !== ui.tab;
@@ -3267,8 +3272,14 @@ function loadRates(force) {
   const now = new Date();
   const prevMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15));
   const curve = text(CURVE_URL(yyyymm(now))).then((x) => parseCurveXml(x) || text(CURVE_URL(yyyymm(prevMonth))).then(parseCurveXml));
-  Promise.all([curve, json(IBOND_URL), json(AUCTIONS_URL), json(CPI_URL), local('rates-curated.json'), local('yields.json')]).then(([c, ib, au, cpi, cur, y]) => {
-    const next = { at: Date.now(), curve: c || r.curve || null, ibond: parseIbond(ib) || r.ibond || null, auctions: au ? parseAuctions(au) : r.auctions || [], cpi: parseCpi(cpi) || r.cpi || null, curated: cur || r.curated || null, yields: y || r.yields || null };
+  // The repo's own files paint first; the public APIs fill in as they land.
+  Promise.all([local('rates-curated.json'), local('yields.json')]).then(([cur, y]) => {
+    ui.rates = { ...(ui.rates || {}), curated: cur || r.curated || null, yields: y || r.yields || null };
+    if (['hub', 'grow'].includes(ui.tab)) softRender();
+  });
+  Promise.all([curve, json(IBOND_URL), json(AUCTIONS_URL), json(CPI_URL)]).then(([c, ib, au, cpi]) => {
+    const cur = ui.rates || {};
+    const next = { ...cur, at: Date.now(), curve: c || r.curve || null, ibond: parseIbond(ib) || r.ibond || null, auctions: au ? parseAuctions(au) : r.auctions || [], cpi: parseCpi(cpi) || (Number.isFinite(r.cpi?.yoy) ? r.cpi : null) };
     next.live = c || ib ? 'ok' : 'error';
     if (!c && !ib && !cpi) next.at = Date.now() - RATES_TTL + 2 * 60e3; // retry in 2 minutes
     ui.rates = next;
@@ -3300,7 +3311,7 @@ function hubView() {
   const t3 = curveRate(r.curve, '3M');
   if (t3 != null) chips.push({ k: '3-mo T-bill', v: `${t3.toFixed(2)}%` });
   if (best && best.id !== 't3m') chips.push({ k: 'Best cash', v: `${(best.rateHigh ?? best.rate).toFixed(2)}%` });
-  if (r.cpi) chips.push({ k: 'Inflation', v: `${r.cpi.yoy.toFixed(1)}%` });
+  if (Number.isFinite(r.cpi?.yoy)) chips.push({ k: 'Inflation', v: `${r.cpi.yoy.toFixed(1)}%` });
   const t10 = curveRate(r.curve, '10Y');
   if (t10 != null) chips.push({ k: '10-yr', v: `${t10.toFixed(2)}%` });
   const d = betsDocView();

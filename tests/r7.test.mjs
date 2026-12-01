@@ -139,6 +139,11 @@ test('rate parsers: Treasury curve, I bond, auctions, CPI', () => {
   near(cpi.yoy, (337.511 / 327 - 1) * 100, 1e-9);
   assert.equal(cpi.label, 'October 2026');
   assert.equal(parseCpi({}), null);
+  // BLS prints "-" for a month it never published (October 2025): fall back to
+  // the newest month with a year-ago value instead of returning NaN or nothing.
+  const gap = parseCpi({ Results: { series: [{ data: [{ year: '2026', period: 'M10', periodName: 'October', value: '337.511' }, { year: '2026', period: 'M09', periodName: 'September', value: '336.940' }, { year: '2025', period: 'M10', value: '-' }, { year: '2025', period: 'M09', value: '324.800' }] }] } });
+  assert.equal(gap.label, 'September 2026');
+  near(gap.yoy, (336.94 / 324.8 - 1) * 100, 1e-9);
   near(realRate(4.4, 3), (1.044 / 1.03 - 1) * 100, 1e-9);
 });
 

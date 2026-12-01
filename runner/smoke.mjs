@@ -25,7 +25,7 @@ const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] }
 const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 const fails = [];
 const logs = [];
-page.on('pageerror', (e) => logs.push('pageerror ' + e.message));
+page.on('pageerror', (e) => logs.push('pageerror ' + e.message + ' ' + (e.stack || '').split('\n').slice(1, 4).join(' | ')));
 page.on('console', (m) => { if (m.type() === 'error') logs.push('console ' + m.text()); });
 try {
   await page.goto(`http://127.0.0.1:${port}/`, { waitUntil: 'domcontentloaded' });
@@ -38,7 +38,8 @@ try {
   await page.locator('nav.tabs button[data-tab="grow"]').click();
   await page.waitForSelector('.mh-rates', { timeout: 6000 }).catch((e) => logs.push(e.message));
   const grow = await page.locator('#view').innerText();
-  if (!/where cash sits/i.test(grow) || !/hand-kept/i.test(grow)) fails.push('rate board\n' + grow.slice(0, 400));
+  await page.waitForSelector('.mh-hk', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  if (!/where cash sits/i.test(grow) || !/hand-kept/i.test(await page.locator('#view').innerText())) fails.push('rate board\n' + grow.slice(0, 400));
   await page.locator('button[data-grow-seg="time"]').click();
   await page.waitForSelector('.tm-big', { timeout: 6000 }).catch((e) => logs.push(e.message));
   if (!/not a forecast/i.test(await page.locator('#view').innerText())) fails.push('time machine');
@@ -103,7 +104,7 @@ try {
   await page.locator('nav.tabs button[data-tab="hub"]').click();
   await page.goto(`http://127.0.0.1:${port}/?tab=bets`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.bhero', { timeout: 8000 }).catch((e) => logs.push(e.message));
-  if (!(await page.locator('nav.tabs button[data-tab="desk"].on').count())) fails.push('old ?tab=bets link should land on Desk > Bets');
+  if (!(await page.locator('nav.tabs button[data-tab="desk"].on').count())) fails.push('old ?tab=bets link should land on Desk > Bets ' + JSON.stringify(await page.evaluate(() => [location.href, document.querySelector('#view')?.dataset.tab, [...document.querySelectorAll('nav.tabs button')].map((b) => b.dataset.tab + (b.classList.contains('on') ? '*' : ''))])));
   const tab = await page.locator('nav.tabs button').first().evaluate((el) => el.getBoundingClientRect().height);
   if (tab < 44) fails.push('tab target ' + tab);
 } finally {
@@ -112,6 +113,7 @@ try {
 }
 if (fails.length) {
   console.error(fails.join('\n'));
+  if (logs.length) console.error('logs:\n' + logs.slice(-12).join('\n'));
   process.exit(1);
 }
 console.log('smoke ok');

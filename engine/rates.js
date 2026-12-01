@@ -63,13 +63,15 @@ export function parseAuctions(body) {
 // CPI-U year over year from the BLS v2 series (newest month vs 12 months before).
 export function parseCpi(body) {
   const rows = body?.Results?.series?.[0]?.data || [];
-  const by = new Map(rows.filter((r) => /^M(0[1-9]|1[0-2])$/.test(r.period)).map((r) => [`${r.year}-${r.period.slice(1)}`, Number(r.value)]));
+  const by = new Map(rows.filter((r) => /^M(0[1-9]|1[0-2])$/.test(r.period) && Number.isFinite(Number(r.value)) && Number(r.value) > 0).map((r) => [`${r.year}-${r.period.slice(1)}`, Number(r.value)]));
   const keys = [...by.keys()].sort();
-  const last = keys[keys.length - 1];
+  // BLS marks a missing month with "-" (October 2025 was never published), so
+  // use the newest month that has a year-ago value.
+  const yearAgo = (k) => { const [yy, mm] = k.split('-'); return `${Number(yy) - 1}-${mm}`; };
+  const last = [...keys].reverse().find((k) => by.has(yearAgo(k)));
   if (!last) return null;
   const [y, m] = last.split('-');
-  const prev = `${Number(y) - 1}-${m}`;
-  if (!by.has(prev)) return null;
+  const prev = yearAgo(last);
   const name = rows.find((r) => `${r.year}-${r.period.slice(1)}` === last)?.periodName || m;
   return { yoy: (by.get(last) / by.get(prev) - 1) * 100, month: last, label: `${name} ${y}`, index: by.get(last) };
 }
