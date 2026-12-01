@@ -112,13 +112,63 @@ export function challengerHtml(doc) {
 <p class="cw-ch-k">Since ${esc(dayText(pr.startedAt))} · promotes at ${need} picks if 1h is better and 4h is not worse</p></details>`;
 }
 
+// v2 challenger weights from scoreChallenger2() in coin-watch.js.
+export const CH2_SCORE_PARTS = [['calm', 'Calm 1h move', 30], ['cooled', 'Cooled 6h', 20], ['depth', 'Liquidity depth', 20], ['age', 'Pool age', 15], ['turnover', 'Low turnover', 15]];
+
+const HS = [['m15', '15m'], ['h1', '1h'], ['h4', '4h']];
+
+// Three bars, one per horizon, height from the after-fee mean. Real values
+// only; a horizon with no marks draws an empty slot.
+export function recBarsSvg(rec, { w = 54, h = 26 } = {}) {
+  const vals = HS.map(([k]) => (finite(rec?.[k]?.avgNet) && rec[k].n > 0 ? rec[k].avgNet : null));
+  const top = Math.max(0.05, ...vals.filter((v) => v != null).map((v) => Math.abs(v)));
+  const mid = h / 2; const bw = (w - 8) / 3;
+  const bars = vals.map((v, i) => {
+    const x = r1(i * (bw + 4));
+    if (v == null) return `<rect class="vs-bar is-none" x="${x}" y="${mid - 0.5}" width="${r1(bw)}" height="1"/>`;
+    const bh = Math.max(1, r1((Math.abs(v) / top) * (mid - 1)));
+    return `<rect class="vs-bar ${v > 0 ? 'is-up' : v < 0 ? 'is-dn' : ''}" x="${x}" y="${v > 0 ? r1(mid - bh) : mid}" width="${r1(bw)}" height="${bh}"/>`;
+  }).join('');
+  return `<svg class="vs-bars" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="After-fee mean at 15m, 1h, 4h" focusable="false"><line x1="0" x2="${w}" y1="${mid}" y2="${mid}" class="vs-zero"/>${bars}</svg>`;
+}
+
+// Live model vs the v2 challenger on v2's window. Big number: 1h after-fee
+// mean. Every number is read from promotion2 / challenger2 as the runner wrote
+// them. Details (per-horizon table, the bar, no-pick count) sit behind a tap.
+export function versusHtml(doc) {
+  const pr = doc?.promotion2;
+  const c2 = doc?.challenger2;
+  if (!pr || !c2?.startedAt) return '';
+  const need = finite(pr.need) ? pr.need : 30;
+  const n = finite(pr.n) ? pr.n : 0;
+  const promoted = pr.status === 'promoted';
+  const liveName = pr.against === 'champion' ? 'Champion' : (pr.against || 'Live');
+  const side = (cls, tag, name, rec, extra = '') => {
+    const h1 = rec?.h1 || {};
+    const has = h1.n > 0 && finite(h1.avgNet);
+    const t = has ? (h1.avgNet > 0 ? 'is-up' : h1.avgNet < 0 ? 'is-dn' : '') : '';
+    return `<div class="vs-side ${cls}"><small>${tag}</small><b class="vs-big ${t}">${has ? pct(h1.avgNet) : '—'}</b><em>${has ? `${h1.hits}/${h1.n} up · 1h` : 'waiting'}</em>${recBarsSvg(rec)}<span class="vs-name">${esc(name)}</span>${extra}</div>`;
+  };
+  const noPick = c2.noPick === true ? '<span class="vs-nopick">No pick now</span>' : '';
+  const pill = promoted ? 'Challenger · promoted' : `Challenger · ${n}/${need} picks`;
+  const cell = (r) => (r?.n ? `${pct(r.avgNet)} <small>${r.hits}/${r.n}</small>` : '—');
+  const rows = HS.map(([k, label]) => `<tr><th scope="row">${label}</th><td>${cell(pr.champion?.[k])}</td><td>${cell(pr.challenger?.[k])}</td></tr>`).join('');
+  const sc = c2.scan || {};
+  const miss = Object.entries(sc.missed || {}).filter(([, v]) => finite(v) && v > 0).map(([k, v]) => `${esc(k)} ${v}`).join(', ');
+  const tally = c2.tally && finite(c2.tally.scans) ? `<p class="cw-ch-k">No pick in ${c2.tally.noPick} of ${c2.tally.scans} scans since ${esc(dayText(c2.startedAt))}${finite(sc.safe) ? ` · last scan: ${sc.cleared || 0} of ${sc.safe} safe cleared${miss ? ` (missed: ${miss})` : ''}` : ''}</p>` : '';
+  return `<section class="cw-vs${promoted ? ' is-promoted' : ''}" aria-label="Live model vs challenger"><div class="vs-grid">${side('is-live', promoted ? 'Old live' : 'Live', liveName, pr.champion)}<span class="vs-x" aria-hidden="true">vs</span>${side('is-chall', promoted ? 'Live now' : 'Challenger', c2.version || 'v2', pr.challenger, noPick)}</div>
+<details class="cw-ch${promoted ? ' is-promoted' : ''}" data-fold="cw-challenger2"><summary class="cw-ch-pill"><i aria-hidden="true"></i>${pill}</summary>
+<table class="cw-ch-cmp"><thead><tr><th scope="col">After fees</th><th scope="col">${esc(liveName)}</th><th scope="col">${esc(c2.version || 'v2')}</th></tr></thead><tbody>${rows}</tbody></table>
+<p class="cw-ch-k">Same window, since ${esc(dayText(pr.startedAt))} · promotes at ${need} picks if 1h is better and 4h is not worse · picks only coins with turnover ≤4x, age ≥6h, liquidity ≥$50k, 1h move ≤+30%</p>${tally}${challengerHtml(doc) ? `<p class="cw-ch-k">Earlier test: calm-depth-v1 vs the first champion</p>${challengerHtml(doc)}` : ''}</details></section>`;
+}
+
 export function pickSheetHtml(p, rank) {
   if (!p) return '';
   const ca = esc(p.ca);
   const flags = (p.flags || []).map((f) => `<span class="cw-flag${f.warn ? ' is-warn' : ''}">${esc(f.label)}</span>`).join('');
   const stat = (k, v) => `<div class="sh-stat"><small>${k}</small><b>${v}</b></div>`;
   const h1 = finite(p.h1) ? `<span class="${p.h1 > 0 ? 'is-up' : p.h1 < 0 ? 'is-dn' : ''}">${p.h1 > 0 ? '+' : ''}${p.h1.toFixed(1)}%</span>` : '—';
-  const partList = p.model === 'challenger' ? CH_SCORE_PARTS : SCORE_PARTS;
+  const partList = p.model === 'challenger2' ? CH2_SCORE_PARTS : p.model === 'challenger' ? CH_SCORE_PARTS : SCORE_PARTS;
   const parts = p.parts ? partList.map(([k, label, max]) => {
     const v = finite(p.parts[k]) ? Math.max(0, Math.min(max, p.parts[k])) : 0;
     return `<li><span>${label}</span><i style="--w:${Math.round((v / max) * 100)}%" aria-hidden="true"></i><b>${Math.round(v)}/${max}</b></li>`;
@@ -142,8 +192,13 @@ export function coinWatchHtml(doc, now = Date.now()) {
   const at = Date.parse(doc.updatedAt || '');
   const ago = Number.isFinite(at) ? `${Math.max(0, Math.round((now - at) / 60000))}m ago` : '';
   const picks = (doc.picks || []).filter((p) => p?.ca);
+  const sc = doc.challenger2?.scan;
+  const barMiss = doc.active === 'challenger2' && finite(sc?.safe) && sc.safe > 0;
   const body = picks.length
     ? `<ol class="cw-list">${picks.map((p, i) => pickHtml(p, i + 1)).join('')}</ol>`
-    : `<p class="cw-empty">Nothing safe right now. ${doc.scanned || 0} checked${doc.blocked ? `, ${doc.blocked} blocked by safety` : ''}.</p>`;
-  return `<section class="cw" aria-label="Coins to watch"><div class="sec-row"><h2 class="sec">Coins to watch</h2><span class="sec-note">${esc(ago)}${doc.pushOn ? ' · push on' : ''}</span></div>${recordHtml(doc.record)}${challengerHtml(doc)}${body}${note}</section>`;
+    : barMiss
+      ? `<p class="cw-empty cw-nopick"><b>No pick.</b> Nothing cleared the bar: ${sc.safe} safe coin${sc.safe === 1 ? '' : 's'} checked, 0 passed.</p>`
+      : `<p class="cw-empty">Nothing safe right now. ${doc.scanned || 0} checked${doc.blocked ? `, ${doc.blocked} blocked by safety` : ''}.</p>`;
+  const compare = versusHtml(doc) || challengerHtml(doc);
+  return `<section class="cw" aria-label="Coins to watch"><div class="sec-row"><h2 class="sec">Coins to watch</h2><span class="sec-note">${esc(ago)}${doc.pushOn ? ' · push on' : ''}</span></div>${recordHtml(doc.record)}${compare}${body}${note}</section>`;
 }

@@ -401,3 +401,110 @@ export function promotionCheck({ championLog, challengerLog, startedAt, prev = n
   if (!(chall.h4.avgNet >= champ.h4.avgNet)) return { ...base, why: '4h mean worse' };
   return { ...base, status: 'promoted', promotedAt: new Date(now).toISOString(), atPromotion: { champion: champ, challenger: chall }, why: 'higher 1h mean, 4h not worse' };
 }
+
+// Second challenger, calm-depth-v2. A shadow beside the active model: its picks
+// go to `challenger2.log`, are marked at 15m, 1h and 4h with the same fee and
+// slip model, and only picks at or after `challenger2.startedAt` count.
+// Study cutoff: CH2_CUTOFF. The bar and weights below come from the 170 joined
+// picks (champion and calm-depth-v1 logs) made before it, via
+// `node runner/study-coin-watch-v2.mjs --before 2026-11-29T00:00:00Z --table`.
+// Nothing after the cutoff was used to set them. At 1h after costs:
+//   turnover > 4x  n 66, 24% up, mean -33.2%   vs <= 1x n 79, mean -2.4%
+//   age < 6h       n 83, 28% up, mean -28.0%   vs 6-24h -2.0%, >= 24h -4.3%
+//   liq < $50k     n 108, 24% up, mean -22.9%  vs $50k-$150k n 59, mean -2.3%
+//   1h move > +30% n 62, 27% up, mean -29.9%   vs -20%..+30% n 98, mean -8.2%
+//   all four bars  n 33, 33% up, mean +0.7%    vs the rest n 137, mean -19.6%
+// In-sample, so it says nothing about the forward record. A one-time look at
+// the 85 joined picks after the cutoff (not used to tune) was weaker: bar
+// cleared n 27, 1h mean -7.0%, against -11.9% for the rest. Still a loss.
+// So v2 picks nothing unless a coin clears every bar ("no pick" is an outcome),
+// then ranks the ones that do. Safety checks are the same as every model.
+//   calm 30: 1h move -20%..+10% is full, fading to 0 at +30% and at -60%.
+//   cooled 20: 6h move <= 0 is full, fading to 0 at +100%.
+//   depth 20: liquidity, log scale $20k to $100k.
+//   age 15: pool age, log scale 6h to 48h.
+//   turnover 15: 1h volume / liquidity <= 1x is full, 0 at 4x.
+export const CH2_VERSION = 'calm-depth-v2';
+export const CH2_CUTOFF = '2026-11-29T00:00:00Z';
+export const CH2_BAR = Object.freeze({ maxTurnover: 4, minAgeMin: 360, minLiq: 50000, maxH1: 30 });
+export const CH2_WEIGHTS = Object.freeze({ calm: 30, cooled: 20, depth: 20, age: 15, turnover: 15 });
+
+// Which bars a pair misses. An unknown value misses its bar.
+export function ch2Misses(pair, now = Date.now()) {
+  const volH1 = num(pair?.volume?.h1);
+  const liq = num(pair?.liquidity?.usd);
+  const h1 = num(pair?.priceChange?.h1);
+  const created = num(pair?.pairCreatedAt);
+  const ageMin = created ? (now - created) / 60000 : null;
+  const turn = volH1 != null && liq > 0 ? volH1 / liq : null;
+  const out = [];
+  if (turn == null || turn > CH2_BAR.maxTurnover) out.push('turnover');
+  if (ageMin == null || ageMin < CH2_BAR.minAgeMin) out.push('age');
+  if (liq == null || liq < CH2_BAR.minLiq) out.push('liquidity');
+  if (h1 == null || h1 > CH2_BAR.maxH1) out.push('1h move');
+  return out;
+}
+
+export function scoreChallenger2(pair, now = Date.now()) {
+  const volH1 = num(pair?.volume?.h1);
+  const volH24 = num(pair?.volume?.h24);
+  const liq = num(pair?.liquidity?.usd);
+  const h1 = num(pair?.priceChange?.h1);
+  const h6 = num(pair?.priceChange?.h6);
+  const buys = num(pair?.txns?.h1?.buys);
+  const sells = num(pair?.txns?.h1?.sells);
+  const created = num(pair?.pairCreatedAt);
+  const ageMin = created ? (now - created) / 60000 : null;
+  const hours = created ? clamp((now - created) / 3600000, 1, 24) : 24;
+  const surge = volH1 != null && volH24 > 0 ? volH1 / (volH24 / hours) : null;
+  const buyShare = buys != null && sells != null && buys + sells >= 10 ? buys / (buys + sells) : null;
+  const turn = volH1 != null && liq > 0 ? volH1 / liq : null;
+  const W = CH2_WEIGHTS;
+  const parts = {
+    calm: h1 == null ? 0 : h1 < -60 ? 0 : h1 < -20 ? W.calm * (h1 + 60) / 40 : h1 <= 10 ? W.calm : h1 <= 30 ? W.calm * (30 - h1) / 20 : 0,
+    cooled: h6 == null ? 0 : h6 <= 0 ? W.cooled : h6 >= 100 ? 0 : W.cooled * (100 - h6) / 100,
+    depth: liq > 0 ? clamp(W.depth * (Math.log10(liq / 20000) / Math.log10(5)), 0, W.depth) : 0,
+    age: ageMin == null ? 0 : clamp(W.age * (Math.log2(Math.max(ageMin, 1) / 360) / Math.log2(8)), 0, W.age),
+    turnover: turn == null ? 0 : turn <= 1 ? W.turnover : turn >= 4 ? 0 : W.turnover * (4 - turn) / 3,
+  };
+  const score = Math.round(clamp(Object.values(parts).reduce((a, b) => a + b, 0), 0, 100));
+  const misses = ch2Misses(pair, now);
+  return { score, parts, surge, buyShare, volH1, liq, h1, skip: misses.length > 0, misses, model: 'challenger2' };
+}
+
+export const rankChallenger2 = (cands, now, top = CW_TOP) => rankWatch(cands, now, top, scoreChallenger2);
+
+// Why v2 has nothing this scan: safe coins checked and how many missed each bar.
+export function ch2Scan(cands, now = Date.now()) {
+  let safe = 0; let cleared = 0;
+  const missed = {};
+  for (const c of cands || []) {
+    if (!(num(c?.pair?.priceUsd) > 0) || !watchSafety(c.coin, c.rug).ok) continue;
+    safe += 1;
+    const m = ch2Misses(c.pair, now);
+    if (!m.length) cleared += 1;
+    for (const k of m) missed[k] = (missed[k] || 0) + 1;
+  }
+  return { at: new Date(now).toISOString(), checked: (cands || []).length, safe, cleared, missed };
+}
+
+// Scans since start and how many ended with no pick. Real counts, kept on disk.
+export function ch2Tally(prev, scan) {
+  const scans = (num(prev?.scans) || 0) + 1;
+  const noPick = (num(prev?.noPick) || 0) + (scan.cleared ? 0 : 1);
+  return { scans, noPick };
+}
+
+// Same log rules as the other challenger, tagged challenger2, with the
+// pick-time features stored on each new row for later studies.
+export function logChallenger2(log, top, now, startedAt) {
+  const res = logPicks(forwardOnly(log, startedAt), top, now);
+  const byCa = new Map((top || []).map((p) => [p.ca, p]));
+  const fresh = new Set(res.added.map((r) => r.id));
+  const add = (row) => {
+    const p = byCa.get(row.ca);
+    return p ? { ...row, model: 'challenger2', h1: p.h1 ?? null, ageMin: p.ageMin ?? null, volH1: p.volH1 ?? null, holders: p.holders ?? null } : row;
+  };
+  const rows = res.log.map((row) => (fresh.has(row.id) ? add(row) : row));
+  return { log: rows, added: rows.filter((r) => fresh.has(r.id)) };
+}
