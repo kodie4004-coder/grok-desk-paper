@@ -113,7 +113,7 @@ test('bot cards and the home hero follow the sim; at $2 they are unchanged', () 
 test('the app saves buy-ins as you type, re-renders every money tab, and offers an update reload', () => {
   const app = fs.readFileSync('app.js', 'utf8');
   assert.match(app, /el\.oninput = \(\) => \{ clearTimeout\(ui\.ctlTyping\)/);
-  assert.match(app, /\['bets', 'home', 'brain'\]\.includes\(ui\.tab\)\) render\(\)/);
+  assert.match(app, /\['bets', 'home', 'brain', 'hub'\]\.includes\(ui\.tab\)\) render\(\)/);
   assert.match(app, /controllerchange/);
   assert.match(app, /New version ready/);
   assert.match(app, /data\/lines\.json/);

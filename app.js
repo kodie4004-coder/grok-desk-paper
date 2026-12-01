@@ -32,7 +32,12 @@ import { betsViewHtml, betSheetHtml, controlsSheetHtml, viewRows, betTotals, ske
 import { chartSvg, chartCardHtml, inRange, nearestPoint, fmtValue, freshHtml, freshness, RANGE_KEYS } from './engine/chart.js';
 import { pnlSeries } from './engine/bets.js';
 import { isSim, simLabel, decodeLines, simBook, simDoc, simDecay, simCurve } from './engine/sim.js';
-import { layoutFor, isDesk, shortcutFor, sheetMode, SHORTCUTS, NAV_TABS } from './engine/layout.js';
+import { layoutFor, isDesk, shortcutFor, sheetMode, SHORTCUTS, NAV_TABS, groupOf, knownTab, tabFor, DESK_SEGS, DESK_LABELS } from './engine/layout.js';
+import { cleanAccount, netWorth, priciestDebt, cleanGoal, goalProgress, STARTER_GOALS } from './engine/money.js';
+import { CURVE_URL, IBOND_URL, AUCTIONS_URL, CPI_URL, yyyymm, parseCurveXml, parseIbond, parseAuctions, parseCpi, boardRows, curveRate } from './engine/rates.js';
+import { fitResult, FIT_QUESTIONS } from './engine/fit-quiz.js';
+import { lessonById, answerLesson, learnProgress } from './engine/lessons.js';
+import { hubHtml, deskPnlHtml, accountsSheetHtml, goalsSheetHtml, rateBoardHtml, timeMachineHtml, tmOutHtml, tmControlsHtml, TM_DEFAULT, avenuesHtml, fitSheetHtml, learnHtml, lessonSheetHtml, meTopHtml, segHtml, dayLabel } from './engine/money-views.js';
 import { emptyTrainer, placeTrainerCall, settleTrainer, trainerStats, trainerTips, brierVerdict, lessonText, feeBreakEvenTable, feeAskNote, TRAINER_STAKE, callStreak } from './engine/trainer.js';
 import { resolveMode, liveReadiness } from './engine/mode.js';
 import { preTradeCheck, preTradeCoin, ticketHtml } from './engine/ticket.js';
@@ -107,7 +112,7 @@ const idb = {
 const loadSettings = () => { try { return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('gd.settings') || '{}') }; } catch { return { ...DEFAULT_SETTINGS }; } };
 const saveSettings = (s) => localStorage.setItem('gd.settings', JSON.stringify(s));
 
-const ui = { tab: 'home', tf: 'all', market: 'all', logFilter: 'all', replay: null, busy: false, notify: localStorage.getItem('gd.notify') === '1', arena: 'feed', sound: localStorage.getItem('gd.sound') === '1', coinAlerts: localStorage.getItem('gd.coinAlerts') === '1', memeJournal: [], train: 'call', haptics: localStorage.getItem('gd.haptics') !== '0', motion: localStorage.getItem('gd.motion') !== '0', remind: localStorage.getItem('gd.remind') === '1', coinFilter: 'all', trainSide: '', trainConf: '60' };
+const ui = { tab: 'hub', deskLast: 'home', tf: 'all', market: 'all', logFilter: 'all', replay: null, busy: false, notify: localStorage.getItem('gd.notify') === '1', arena: 'feed', sound: localStorage.getItem('gd.sound') === '1', coinAlerts: localStorage.getItem('gd.coinAlerts') === '1', memeJournal: [], train: 'call', haptics: localStorage.getItem('gd.haptics') !== '0', motion: localStorage.getItem('gd.motion') !== '0', remind: localStorage.getItem('gd.remind') === '1', coinFilter: 'all', trainSide: '', trainConf: '60' };
 if (localStorage.getItem('gd.motion') === '0') document.documentElement.classList.add('motion-off');
 // Public demo mode (?demo=1): the same public paper data, nothing saved,
 // controls read-only, no personal fields. For the promo link.
@@ -756,7 +761,7 @@ function loadBets(force) {
     ui.runnerSettings = conf ? readSettingsText(conf) : null;
     ui.betsState = ui.betsDoc ? 'ready' : 'error';
     if (isSim(ui.bets) || ui.calWanted) loadLines(force && ui.betsDoc?.generatedAt !== ui.linesAt);
-    if (['bets', 'home', 'brain'].includes(ui.tab)) softRender();
+    if (['bets', 'home', 'brain', 'hub'].includes(ui.tab)) softRender();
     if (ui.sheetKey === 'controls') refreshControls();
   });
 }
@@ -1007,7 +1012,6 @@ function scoreTop() {
   if (!ui.focusState) loadFocus();
   return `${gateMeterHtml(ui.focus)}${gateListHtml(ui.focus)}`;
 }
-const MORE_TABS = ['calendar', 'arena', 'score', 'predict', 'train', 'settings', 'agents', 'activity'];
 function moreView() {
   if (!ui.focusState) loadFocus();
   const g = gateSummary(ui.focus);
@@ -1695,7 +1699,10 @@ function render() {
   const tabChanged = ui.paintedTab !== ui.tab;
   if (!ui.folds) ui.folds = new Set();
   v.querySelectorAll('details[data-fold]').forEach((d) => { if (d.open) ui.folds.add(d.dataset.fold); else ui.folds.delete(d.dataset.fold); });
-  v.innerHTML = ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : settingsView(state);
+  if (!knownTab(ui.tab)) ui.tab = 'hub';
+  const grp = groupOf(ui.tab);
+  if (grp === 'desk') ui.deskLast = ui.tab;
+  v.innerHTML = grp === 'hub' ? hubView() : grp === 'grow' ? growView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? meView(state) : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
   if (tabChanged) {
     ui.paintedTab = ui.tab;
     if (ui.didPaint) {
@@ -1717,7 +1724,7 @@ function render() {
   if (badge && state.mode !== 'replay') badge.className = 'badge paper' + (state.running ? ' live' : '');
   paintTicker(state);
   if (ui.tab === 'home') { drawChart($('#chart'), state); drawAlloc($('#allocChart')); updateTimer(); }
-  const navTab = MORE_TABS.includes(ui.tab) ? 'more' : ui.tab;
+  const navTab = grp;
   document.querySelectorAll('.tabs button[data-tab]').forEach((b) => {
     const on = b.dataset.tab === navTab;
     b.classList.toggle('on', on);
@@ -2139,7 +2146,7 @@ function setBets(patch, quiet, { typing = false } = {}) {
   saveBetSettings();
   if (isSim(ui.bets)) loadLines();
   if (typing) syncControlsLight(); else refreshControls();
-  if (['bets', 'home', 'brain'].includes(ui.tab)) render();
+  if (['bets', 'home', 'brain', 'hub'].includes(ui.tab)) render();
   else if (ui.tab === 'coins') softRender();
   const label = simLabel(ui.bets);
   if (!quiet) {
@@ -2357,6 +2364,7 @@ function bind() {
   document.querySelectorAll('[data-open-coin]').forEach((b) => (b.onclick = () => { ui.coinOpen = b.dataset.openCoin; render(); }));
   document.querySelectorAll('[data-close-sheet]').forEach((b) => (b.onclick = () => { ui.coinOpen = null; render(); }));
   bindR6(document.getElementById('view'));
+  bindR7(document.getElementById('view'));
   runCounts();
   document.querySelectorAll('img.logo').forEach((img) => {
     img.onerror = () => {
@@ -2458,7 +2466,7 @@ async function refreshKalshi() {
     live.kalshiBoard = board;
     live.quoteError = '';
     reviewKalshi(live, board, now);
-    const show = () => { if (state === live && ['predict', 'arena', 'score', 'home', 'train'].includes(ui.tab)) render(); };
+    const show = () => { if (state === live && ['predict', 'arena', 'score', 'home', 'train', 'hub'].includes(ui.tab)) render(); };
     show();
     const [spots, book] = await Promise.all([loadSpots(fetch), loadBook(fetch)]);
     live.spots = spots;
@@ -2494,18 +2502,18 @@ async function refreshKalshi() {
     if (kind) burst(kind);
     if (state === live) {
       await persist();
-      if (['predict', 'arena', 'score', 'home', 'train'].includes(ui.tab)) render();
+      if (['predict', 'arena', 'score', 'home', 'train', 'hub'].includes(ui.tab)) render();
     }
   }
 }
 document.getElementById('navControls')?.addEventListener('click', () => openControls());
 document.querySelectorAll('.tabs button[data-tab]').forEach((b) => (b.onclick = () => {
   haptic();
-  ui.tab = b.dataset.tab;
+  ui.tab = tabFor(b.dataset.tab, ui.deskLast);
   document.querySelectorAll('.tabs button[data-tab]').forEach((x) => x.classList.toggle('on', x === b));
   render();
   window.scrollTo(0, 0);
-  if (b.dataset.tab === 'predict' || b.dataset.tab === 'train') refreshKalshi();
+  if (ui.tab === 'predict' || ui.tab === 'train') refreshKalshi();
 }));
 window.addEventListener('resize', () => {
   const next = layoutFor(window.innerWidth);
@@ -2519,7 +2527,7 @@ window.addEventListener('resize', () => {
   if (ui.tab === 'home' && state) drawChart($('#chart'), state);
 });
 function goTab(tab) {
-  const btn = document.querySelector(`.tabs [data-tab="${tab}"]`);
+  const btn = NAV_TABS.includes(tab) ? document.querySelector(`.tabs [data-tab="${tab}"]`) : null;
   if (btn) btn.click(); else { ui.tab = tab; render(); window.scrollTo(0, 0); }
 }
 document.addEventListener('keydown', (e) => {
@@ -2611,7 +2619,7 @@ function dismissSplash() {
     }).catch(() => {});
   }
   if (q.get('replay') === '1') startReplay();
-  if (q.get('tab')) { const btn = document.querySelector(`.tabs [data-tab="${q.get('tab')}"]`); if (btn) btn.click(); else { ui.tab = q.get('tab'); render(); } }
+  if (q.get('tab')) { const want = q.get('tab'); const btn = NAV_TABS.includes(want) ? document.querySelector(`.tabs [data-tab="${want}"]`) : null; if (btn) btn.click(); else { ui.tab = knownTab(want) ? want : 'hub'; render(); } }
   if (q.get('shot')) applyShot(q.get('shot'));
   else if (!DEMO) showIntro();
   if (q.get('controls') === '1') { const tryOpen = (n) => { if (ui.betsDoc) openControls(); else if (n > 0) setTimeout(() => tryOpen(n - 1), 300); }; loadBets(); tryOpen(20); }
@@ -3236,3 +3244,183 @@ function liveReadyHtml() {
 setInterval(checkAlerts, 15e3);
 setTimeout(() => { paintBell(); checkAlerts(); }, 4000);
 document.getElementById('bellBtn')?.addEventListener('click', () => openAlerts());
+
+// ===================== Grok Desk 2.0: Home, Grow, Learn, Me =====================
+// Money hub data stays on this device (localStorage). Rates are fetched from
+// keyless public APIs and cached for 30 minutes; nothing here moves money.
+function readJson(key, fb) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fb; } catch { return fb; } }
+function accounts() { if (!ui.accounts) ui.accounts = readJson('gd.accounts', []).map((a) => cleanAccount(a)); return ui.accounts; }
+function saveAccounts() { localStorage.setItem('gd.accounts', JSON.stringify(ui.accounts || [])); }
+function goals() { if (!ui.goals) ui.goals = readJson('gd.goals', []).map((g) => cleanGoal(g)); return ui.goals; }
+function saveGoals() { localStorage.setItem('gd.goals', JSON.stringify(ui.goals || [])); }
+function goalRows() { const accts = accounts(); return goals().map((g) => ({ ...g, p: goalProgress(g, accts) })); }
+
+const RATES_TTL = 30 * 60e3;
+function loadRates(force) {
+  if (!ui.rates) ui.rates = readJson('gd.rates', null) || {};
+  const r = ui.rates;
+  if (ui.ratesBusy || (!force && r.at && Date.now() - r.at < RATES_TTL)) return;
+  ui.ratesBusy = true;
+  const json = (u) => fetch(u, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+  const text = (u) => fetch(u, { cache: 'no-store' }).then((x) => (x.ok ? x.text() : '')).catch(() => '');
+  const local = (f) => json(`data/${f}?v=${Math.floor(Date.now() / 600e3)}`);
+  const now = new Date();
+  const prevMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 15));
+  const curve = text(CURVE_URL(yyyymm(now))).then((x) => parseCurveXml(x) || text(CURVE_URL(yyyymm(prevMonth))).then(parseCurveXml));
+  Promise.all([curve, json(IBOND_URL), json(AUCTIONS_URL), json(CPI_URL), local('rates-curated.json'), local('yields.json')]).then(([c, ib, au, cpi, cur, y]) => {
+    const next = { at: Date.now(), curve: c || r.curve || null, ibond: parseIbond(ib) || r.ibond || null, auctions: au ? parseAuctions(au) : r.auctions || [], cpi: parseCpi(cpi) || r.cpi || null, curated: cur || r.curated || null, yields: y || r.yields || null };
+    next.live = c || ib ? 'ok' : 'error';
+    if (!c && !ib && !cpi) next.at = Date.now() - RATES_TTL + 2 * 60e3; // retry in 2 minutes
+    ui.rates = next;
+    try { localStorage.setItem('gd.rates', JSON.stringify(next)); } catch { /* full */ }
+  }).finally(() => { ui.ratesBusy = false; if (['hub', 'grow'].includes(ui.tab)) softRender(); });
+}
+function loadReturns() {
+  if (ui.returns || ui.returnsBusy) return;
+  ui.returnsBusy = true;
+  fetch('data/returns.json').then((x) => (x.ok ? x.json() : null)).then((d) => { ui.returns = d; }).catch(() => {}).finally(() => { ui.returnsBusy = false; if (ui.tab === 'grow') render(); });
+}
+function rateRows() { const r = ui.rates || {}; return boardRows({ curve: r.curve, ibond: r.ibond, curated: r.curated, yields: r.yields }); }
+
+function deskSwitchHtml() {
+  const seg = segHtml(DESK_SEGS.map((t) => [t, DESK_LABELS[t]]), ui.tab, 'data-desk-seg');
+  const extra = [['train', 'Call it'], ['arena', 'Arena'], ['calendar', 'Calendar'], ['predict', 'Predict'], ['score', 'Scoreboard'], ['more', 'More']];
+  return `<nav class="desk-sw" aria-label="Desk pages">${seg}<div class="chips desk-x">${extra.map(([t, l]) => `<button type="button" class="chip ${ui.tab === t ? 'on' : ''}" data-tabjump="${t}">${l}</button>`).join('')}</div></nav>`;
+}
+
+function hubView() {
+  loadRates();
+  loadBets();
+  const accts = accounts();
+  const nw = netWorth(accts);
+  const rows = rateRows();
+  const r = ui.rates || {};
+  const chips = [];
+  const best = rows.filter((x) => x.kind === 'cash').sort((a, b) => (b.rateHigh ?? b.rate) - (a.rateHigh ?? a.rate))[0];
+  const t3 = curveRate(r.curve, '3M');
+  if (t3 != null) chips.push({ k: '3-mo T-bill', v: `${t3.toFixed(2)}%` });
+  if (best && best.id !== 't3m') chips.push({ k: 'Best cash', v: `${(best.rateHigh ?? best.rate).toFixed(2)}%` });
+  if (r.cpi) chips.push({ k: 'Inflation', v: `${r.cpi.yoy.toFixed(1)}%` });
+  const t10 = curveRate(r.curve, '10Y');
+  if (t10 != null) chips.push({ k: '10-yr', v: `${t10.toFixed(2)}%` });
+  const d = betsDocView();
+  let deskLine = '';
+  let deskCard = '';
+  if (d) {
+    const rowsB = viewRows(d, ui.bets, betsLive());
+    const t = betTotals(rowsB, d);
+    const sess = state ? equityNow(state) - state.startBank : null;
+    deskCard = deskPnlHtml({ betsNet: t.net, betsToday: d.simPending ? null : t.todayNet, open: t.open, sessionNet: sess, fresh: freshHtml(d.generatedAt, { liveMs: 6 * 60e3, staleMs: 20 * 60e3 }, 'Runner snapshot') });
+    deskLine = `Desk: <b>${t.open}</b> open paper bets${t.todayNet != null ? `, <b class="${t.todayNet >= 0 ? 'g' : 'r'}">${betMoney(t.todayNet, true)}</b> today` : ''}. <button type="button" class="linkish" data-mh-desk="bets">Bets ›</button>`;
+  } else deskCard = `<section class="bmini" aria-busy="true">${skelHtml('table', 2)}</section>`;
+  const debt = priciestDebt(accts);
+  return hubHtml({ nw, accounts: accts, goals: goalRows(), brief: { chips, desk: deskLine, date: new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }, deskCard, callIt: callItCard(), debtTip: debt });
+}
+
+function growView() {
+  const seg = ui.grow || 'rates';
+  const top = segHtml([['rates', 'Rate board'], ['time', 'Time Machine'], ['avenues', 'Avenues']], seg, 'data-grow-seg');
+  if (seg === 'rates') { loadRates(); const r = ui.rates || {}; return top + rateBoardHtml({ rows: rateRows(), curve: r.curve, cpi: r.cpi, auctions: r.auctions || [], curated: r.curated, yields: r.yields, status: { live: r.live }, open: ui.mhOpen || '' }); }
+  if (seg === 'time') { loadReturns(); return top + timeMachineHtml(tmParams(), ui.returns); }
+  return top + avenuesHtml({ group: ui.avGroup || 'all', open: ui.mhOpen || '' });
+}
+function tmParams() { if (!ui.tm) ui.tm = { ...TM_DEFAULT, ...readJson('gd.tm', {}) }; return ui.tm; }
+
+function learnView() {
+  const book = loadTrainer();
+  const s = callStreak(book, Date.now(), localOffset());
+  return learnHtml({ progress: learnProgress(book), streak: s, xp: book.xp || 0, level: levelOf(book.xp || 0) });
+}
+
+function meView(st) {
+  const on = alertRules().filter((r) => r.on).length;
+  return meTopHtml({ alertsOn: on, buyIn: betMoney(ui.bets.defaultBuyIn), mode: resolveMode('live').mode.toUpperCase() }) + settingsView(st);
+}
+
+// ---- sheets ----
+function openAccounts() { openSheet(accountsSheetHtml(accounts(), netWorth(accounts())), 'accounts'); bindMoneySheet(); }
+function openGoals() { openSheet(goalsSheetHtml(goalRows()), 'goals'); bindMoneySheet(); }
+function refreshMoneySheet() { if (ui.sheetKey === 'accounts') openAccounts(); else if (ui.sheetKey === 'goals') openGoals(); render(); }
+function bindMoneySheet() {
+  const b = $('#sheetBody');
+  const add = b.querySelector('[data-mh-add]');
+  if (add) add.onsubmit = (e) => {
+    e.preventDefault();
+    if (DEMO) return toast({ text: 'Demo view. Changes are off.' });
+    const a = cleanAccount({ kind: add.kind.value, name: add.name.value.trim(), balance: add.balance.value, rate: add.rate.value });
+    ui.accounts = [...accounts(), a]; saveAccounts(); haptic(10);
+    toast({ text: `Added ${a.name}. Saved on this device only.` });
+    refreshMoneySheet();
+  };
+  b.querySelectorAll('[data-mh-del]').forEach((x) => (x.onclick = () => { ui.accounts = accounts().filter((a) => a.id !== x.dataset.mhDel); saveAccounts(); refreshMoneySheet(); }));
+  const gadd = b.querySelector('[data-mh-gadd]');
+  if (gadd) gadd.onsubmit = (e) => {
+    e.preventDefault();
+    if (DEMO) return toast({ text: 'Demo view. Changes are off.' });
+    const g = cleanGoal({ name: gadd.name.value.trim(), target: gadd.target.value, source: gadd.source.value, startDebt: netWorth(accounts()).debts });
+    ui.goals = [...goals(), g]; saveGoals(); haptic(10); refreshMoneySheet();
+  };
+  const st = b.querySelector('[data-mh-starter]');
+  if (st) st.onclick = () => { const debts = netWorth(accounts()).debts; ui.goals = STARTER_GOALS.map((g) => cleanGoal({ ...g, target: g.source === 'debtfree' ? Math.max(1, debts) : g.target, startDebt: debts })); saveGoals(); refreshMoneySheet(); };
+  b.querySelectorAll('[data-mh-gdel]').forEach((x) => (x.onclick = () => { ui.goals = goals().filter((g) => g.id !== x.dataset.mhGdel); saveGoals(); refreshMoneySheet(); }));
+  b.querySelectorAll('[data-mh-saved]').forEach((x) => (x.onchange = () => { ui.goals = goals().map((g) => (g.id === x.dataset.mhSaved ? cleanGoal({ ...g, saved: x.value }) : g)); saveGoals(); refreshMoneySheet(); }));
+}
+function openFit() { ui.fitAns ||= readJson('gd.fit', {}); paintFit(); }
+function paintFit() {
+  const ans = ui.fitAns || {};
+  const done = FIT_QUESTIONS.every((q) => ans[q.id] != null);
+  openSheet(fitSheetHtml(ans, done ? fitResult(ans) : null), 'fit');
+  const b = $('#sheetBody');
+  b.querySelectorAll('[data-fit]').forEach((x) => (x.onclick = () => { const [k, v] = x.dataset.fit.split(':'); ui.fitAns = { ...ans, [k]: v }; localStorage.setItem('gd.fit', JSON.stringify(ui.fitAns)); haptic(6); paintFit(); }));
+  const back = b.querySelector('[data-fit-back]');
+  if (back) back.onclick = () => { const last = [...FIT_QUESTIONS].reverse().find((q) => ans[q.id] != null); if (last) { const n = { ...ans }; delete n[last.id]; ui.fitAns = n; } paintFit(); };
+  const reset = b.querySelector('[data-fit-reset]');
+  if (reset) reset.onclick = () => { ui.fitAns = {}; localStorage.removeItem('gd.fit'); paintFit(); };
+  b.querySelectorAll('[data-fit-av]').forEach((x) => (x.onclick = () => { closeSheet(); ui.tab = 'grow'; ui.grow = 'avenues'; ui.avGroup = 'all'; ui.mhOpen = `av:${x.dataset.fitAv}`; render(); requestAnimationFrame(() => document.querySelector(`[data-av="${x.dataset.fitAv}"]`)?.scrollIntoView({ block: 'center' })); }));
+  b.querySelectorAll('[data-fit-lesson]').forEach((x) => (x.onclick = () => openLesson(x.dataset.fitLesson)));
+}
+function openLesson(id, picked = null, right = null) {
+  const l = lessonById(id);
+  if (!l) return;
+  openSheet(lessonSheetHtml(l, { picked, right }), 'lesson');
+  $('#sheetBody').querySelectorAll('[data-ls-pick]').forEach((x) => (x.onclick = () => {
+    const book = loadTrainer();
+    const res = answerLesson(book, id, Number(x.dataset.lsPick), Date.now());
+    if (res.right) { saveTrainer(); haptic([10, 20, 10]); toast({ text: res.xp ? `Right. +${res.xp} XP, and today counts toward your streak.` : 'Right. Today counts toward your streak.' }); if (res.xp) burst('level'); }
+    else haptic(20);
+    openLesson(id, Number(x.dataset.lsPick), res.right);
+    if (ui.tab === 'learn') render();
+  }));
+}
+
+function bindR7(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-desk-seg]').forEach((b) => (b.onclick = () => { haptic(6); ui.tab = b.dataset.deskSeg; render(); }));
+  root.querySelectorAll('[data-grow-seg]').forEach((b) => (b.onclick = () => { haptic(6); ui.grow = b.dataset.growSeg; ui.mhOpen = ''; render(); window.scrollTo(0, 0); }));
+  root.querySelectorAll('[data-mh="accounts"]').forEach((b) => (b.onclick = openAccounts));
+  root.querySelectorAll('[data-mh="goals"], [data-mh-goal]').forEach((b) => (b.onclick = openGoals));
+  root.querySelectorAll('[data-mh="fit"]').forEach((b) => (b.onclick = openFit));
+  root.querySelectorAll('[data-mh-jump]').forEach((b) => (b.onclick = () => { ui.tab = 'grow'; ui.grow = b.dataset.mhJump; render(); window.scrollTo(0, 0); }));
+  root.querySelectorAll('[data-mh-desk]').forEach((b) => (b.onclick = (e) => { e.stopPropagation(); ui.tab = b.dataset.mhDesk; render(); window.scrollTo(0, 0); }));
+  root.querySelectorAll('[data-mh-open]').forEach((b) => (b.onclick = () => { const k = b.dataset.mhOpen; ui.mhOpen = ui.mhOpen === k ? '' : k; haptic(6); render(); }));
+  root.querySelectorAll('[data-av-group]').forEach((b) => (b.onclick = () => { ui.avGroup = b.dataset.avGroup; ui.mhOpen = ''; render(); }));
+  root.querySelectorAll('[data-lesson]').forEach((b) => (b.onclick = () => openLesson(b.dataset.lesson)));
+  root.querySelectorAll('[data-mh-me]').forEach((b) => (b.onclick = () => {
+    const k = b.dataset.mhMe;
+    if (k === 'controls') openControls();
+    else if (k === 'alerts') openAlerts();
+    else if (k === 'live') document.querySelector('.live-ready')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    else { ui.tab = 'more'; render(); window.scrollTo(0, 0); }
+  }));
+  // Time Machine: sliders repaint only the result so a drag never resets.
+  root.querySelectorAll('[data-tm-mode]').forEach((b) => (b.onclick = () => { tmParams().mode = b.dataset.tmMode; localStorage.setItem('gd.tm', JSON.stringify(ui.tm)); render(); }));
+  root.querySelectorAll('[data-tm-asset]').forEach((b) => (b.onclick = () => { tmParams().asset = b.dataset.tmAsset; localStorage.setItem('gd.tm', JSON.stringify(ui.tm)); render(); }));
+  root.querySelectorAll('[data-tm]').forEach((el) => (el.oninput = () => {
+    const p = tmParams();
+    p[el.dataset.tm] = Number(el.value);
+    const out = $('#tmOut'); if (out && ui.returns) out.innerHTML = tmOutHtml(p, ui.returns);
+    const lbl = root.querySelector(`[data-tm-v="${el.dataset.tm}"]`);
+    if (lbl) { const tmp = document.createElement('div'); tmp.innerHTML = tmControlsHtml(p, ui.returns); const fresh = tmp.querySelector(`[data-tm-v="${el.dataset.tm}"]`); if (fresh) lbl.textContent = fresh.textContent; }
+    clearTimeout(ui.tmSave); ui.tmSave = setTimeout(() => localStorage.setItem('gd.tm', JSON.stringify(p)), 400);
+  }));
+}

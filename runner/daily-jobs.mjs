@@ -30,3 +30,15 @@ else {
   const run = spawnSync(process.execPath, ['runner/collect-filings.mjs'], { stdio: 'inherit' });
   if (run.status) console.log('filings failed and the Kalshi chain continues', run.status);
 }
+
+// Rate board yields (DefiLlama, trimmed): every 6 hours from the snapshot
+// chain. Read only; a failure never stops the Kalshi chain.
+let yieldsAt = 0;
+if (fs.existsSync('data/yields.json')) {
+  try { yieldsAt = Date.parse(JSON.parse(fs.readFileSync('data/yields.json', 'utf8')).fetchedAt) || 0; } catch { yieldsAt = 0; }
+}
+if (Date.now() - yieldsAt < 6 * 3600e3) console.log('yields fresh');
+else {
+  const run = spawnSync(process.execPath, ['runner/yields-snapshot.mjs'], { stdio: 'inherit', timeout: 60e3 });
+  if (run.status) console.log('yields snapshot failed and the Kalshi chain continues', run.status);
+}
