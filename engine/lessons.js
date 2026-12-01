@@ -3,10 +3,10 @@
 
 export const LESSON_XP = 10;
 export const LESSONS = Object.freeze([
-  { id: 'emergency', title: 'Emergency fund first', icon: '▤', points: ['Keep 3-6 months of bills in cash before taking risk.', 'Top savings paid 4.40% APY and 3-month T-bills 4.34% on Nov 26, 2026.', 'The buffer means a bad month never forces a sale at a loss.'],
-    q: 'Why hold cash before investing?', options: ['It earns the most', 'So you never have to sell in a drop', 'Banks require it'], answer: 1, source: { name: 'WSJ Buy Side; Treasury yield curve', url: 'https://www.wsj.com/buyside/personal-finance/banking/high-yield-savings-rates-today-11-26-2026', asOf: '2026-11-26' } },
+  { id: 'emergency', title: 'Emergency fund first', icon: '▤', points: ['Keep 3-6 months of bills in cash before taking risk.', 'Top savings paid 4.40% APY and 3-month T-bills 4.32% around Dec 1, 2026.', 'The buffer means a bad month never forces a sale at a loss.'],
+    q: 'Why hold cash before investing?', options: ['It earns the most', 'So you never have to sell in a drop', 'Banks require it'], answer: 1, source: { name: 'Bankrate; Treasury yield curve (Nov 30)', url: 'https://www.bankrate.com/banking/savings/best-high-yield-interests-savings-accounts/', asOf: '2026-12-01' } },
   { id: 'debt', title: 'Debt first', icon: '✂', points: ['Cards charging interest averaged 22.36% APR in Q3 2026.', 'Paying one off is a guaranteed 22% "return".', 'No avenue in this app reliably beats that.'],
-    q: 'A card charges 22% and an index fund averaged 10%. Better first move?', options: ['Invest in the fund', 'Pay off the card', 'Split 50/50'], answer: 1, source: { name: 'Federal Reserve G.19', url: 'https://www.federalreserve.gov/releases/g19/20261106/default.htm', asOf: '2026-11-06' } },
+    q: 'A card charges 22% and an index fund averaged 10%. Better first move?', options: ['Invest in the fund', 'Pay off the card', 'Split 50/50'], answer: 1, source: { name: 'Federal Reserve G.19', url: 'https://www.federalreserve.gov/releases/g19/current/default.htm', asOf: '2026-11-06' } },
   { id: 'index', title: 'Index funds', icon: '▲', points: ['Own every company in one fund.', 'S&P 500: 10.02%/yr 1928-2025, but negative in 27% of years.', '89.93% of large-cap funds trailed the index over 15 years.'],
     q: 'Most active large-cap funds over 15 years…', options: ['Beat the index', 'Trailed the index', 'Matched it exactly'], answer: 1, source: { name: 'SPIVA U.S. YE2025; Damodaran', url: 'https://www.spglobal.com/spdji/en/documents/spiva/spiva-us-year-end-2025.pdf', asOf: '2025-12' } },
   { id: 'fees', title: 'Fees drag', icon: '%', points: ['$10,000 at 7% for 30 years:', '$75.5k at a 0.03% fee, $71.0k at 0.25%, $57.4k at 1%.', 'A 1% fee costs almost a quarter of the result.'],

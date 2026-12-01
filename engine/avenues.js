@@ -1,5 +1,5 @@
 // Avenue explorer: one card per way money can work, from the money-hub study
-// (Nov 26, 2026). Every figure has a source and date. Risk 1-5 is our read of
+// (Dec 1, 2026). Every figure has a source and date. Risk 1-5 is our read of
 // the cited volatility and loss data, not a rating. History, not a forecast.
 // Investment types only: no tickers, no "buy X".
 
@@ -8,22 +8,22 @@ const D = { name: 'Damodaran, histretSP (1928-2025)', url: 'https://pages.stern.
 export const AVENUES = Object.freeze([
   { id: 'debt', group: 'Foundation', name: 'Pay off high-interest debt', icon: '✂', type: 'debt',
     how: 'Every dollar paid stops interest at the card\'s APR.', ret: '22.36% (avg card APR)', retNote: 'Guaranteed: interest you stop paying', risk: 1, liquidity: 'Paid off', effort: 'Low', min: '$1',
-    odds: 'No loss case', lose: 'Paying minimums while investing at lower returns.', sources: [{ name: 'Federal Reserve G.19, Q3 2026', url: 'https://www.federalreserve.gov/releases/g19/20261106/default.htm', asOf: '2026-11-06' }] },
+    odds: 'No loss case', lose: 'Paying minimums while investing at lower returns.', sources: [{ name: 'Federal Reserve G.19, Q3 2026', url: 'https://www.federalreserve.gov/releases/g19/current/default.htm', asOf: '2026-11-06' }] },
   { id: 'match', group: 'Foundation', name: '401(k) match', icon: '⊕', type: 'retirement',
     how: 'Your employer adds money when you contribute.', ret: '100% on matched dollars', retNote: 'Avg promised match 4.7% of pay (median 4.0%)', risk: 1, liquidity: 'Locked to 59½ (penalty)', effort: 'Low', min: 'Your plan\'s %', 
     odds: 'Skipping it leaves pay on the table', lose: 'Not contributing enough to get the full match; cashing out when changing jobs.', sources: [{ name: 'Vanguard How America Saves 2026', url: 'https://workplace.vanguard.com/insights-and-research/report/how-america-saves-2026.html', asOf: '2026' }] },
   { id: 'hysa', group: 'Cash', name: 'High-yield savings', icon: '▤', type: 'cash',
     how: 'The bank pays interest on your balance.', ret: '4.40% top APY', retNote: 'Rates move with the Fed', risk: 1, liquidity: 'Instant', effort: 'None', min: '$0',
-    odds: 'FDIC-insured to $250k', lose: 'Leaving cash at a low-rate big-bank account; chasing teaser rates.', sources: [{ name: 'WSJ Buy Side', url: 'https://www.wsj.com/buyside/personal-finance/banking/high-yield-savings-rates-today-11-26-2026', asOf: '2026-11-26' }] },
+    odds: 'FDIC-insured to $250k', lose: 'Leaving cash at a low-rate big-bank account; chasing teaser rates.', sources: [{ name: 'Bankrate, best high-yield savings', url: 'https://www.bankrate.com/banking/savings/best-high-yield-interests-savings-accounts/', asOf: '2026-12-01' }] },
   { id: 'tbills', group: 'Cash', name: 'T-bills and money market', icon: '⌂', type: 'cash',
-    how: 'You lend to the U.S. government for 4-52 weeks (money funds hold the same bills).', ret: '4.34% 3-mo bill · 3.68% avg MMF', retNote: 'T-bill interest is state-tax-free', risk: 1, liquidity: '1 day (sell or mature)', effort: 'Low', min: '$100 at TreasuryDirect',
-    odds: 'No negative year since 1928', lose: 'Rarely: buying long bonds instead when you need the cash soon.', sources: [{ name: 'Treasury yield curve, Nov 25, 2026', url: 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve', asOf: '2026-11-25' }, { name: 'Crane Data', url: 'https://k8.cranedata.com/resources/link-of-the-day/', asOf: '2026-11-26' }, D] },
+    how: 'You lend to the U.S. government for 4-52 weeks (money funds hold the same bills).', ret: '4.32% 3-mo bill · 3.80% MMF (Crane 100)', retNote: 'T-bill interest is state-tax-free', risk: 1, liquidity: '1 day (sell or mature)', effort: 'Low', min: '$100 at TreasuryDirect',
+    odds: 'No negative year since 1928', lose: 'Rarely: buying long bonds instead when you need the cash soon.', sources: [{ name: 'Treasury yield curve, Nov 30, 2026', url: 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve', asOf: '2026-11-30' }, { name: 'Crane Data', url: 'https://k8.cranedata.com/resources/link-of-the-day/', asOf: '2026-11-30' }, D] },
   { id: 'ibonds', group: 'Cash', name: 'I bonds', icon: '◷', type: 'cash',
     how: 'A fixed rate plus inflation, set every six months.', ret: '5.51% composite (1.40% fixed)', retNote: 'Nov 2026 - Apr 2027', risk: 1, liquidity: 'Locked 1 yr; lose 3 months\' interest before 5 yrs', effort: 'Low', min: '$25, max $10k/yr',
     odds: 'Inflation-protected', lose: 'Buying for the headline rate then redeeming early.', sources: [{ name: 'TreasuryDirect / FiscalData', url: 'https://www.treasurydirect.gov/savings-bonds/i-bonds/i-bonds-interest-rates/', asOf: '2026-11-01' }] },
   { id: 'cds', group: 'Cash', name: 'CDs', icon: '▣', type: 'cash',
-    how: 'A fixed rate for a fixed term.', ret: '1.81% avg · 4.50-5.10% top 12-mo', retNote: 'Average vs best offers', risk: 1, liquidity: 'Penalty to exit early', effort: 'Low', min: '$0-$1k',
-    odds: 'FDIC-insured', lose: 'Accepting the bank\'s average rate.', sources: [{ name: 'FDIC national rates, Nov 2026', url: 'https://www.fdic.gov/national-rates-and-rate-caps/national-rates-and-rate-caps-november-2026', asOf: '2026-11' }, { name: 'WSJ Buy Side', url: 'https://www.wsj.com/buyside/personal-finance/banking/high-yield-savings-rates-today-11-26-2026', asOf: '2026-11-26' }] },
+    how: 'A fixed rate for a fixed term.', ret: '1.81% avg · 4.65-5.00% top 12-mo', retNote: 'Average vs best offers', risk: 1, liquidity: 'Penalty to exit early', effort: 'Low', min: '$0-$1k',
+    odds: 'FDIC-insured', lose: 'Accepting the bank\'s average rate.', sources: [{ name: 'FDIC national rates, Nov 16, 2026', url: 'https://www.fdic.gov/national-rates-and-rate-caps', asOf: '2026-11-16' }, { name: 'Moneydesks CD rates', url: 'https://moneydesks.com/rates', asOf: '2026-12-01' }] },
   { id: 'bonds', group: 'Bonds', name: 'Bonds and bond funds', icon: '≋', type: 'bonds',
     how: 'Coupons; prices fall when rates rise.', ret: '4.53% Treasuries · 6.63% Baa corporates', retNote: '1928-2025 yearly average', risk: 2, liquidity: 'Daily via funds', effort: 'Low', min: '$1 (fractional)',
     odds: '20% of years negative (10-yr Treasury); −13.01% Agg in 2022', lose: 'Long bonds right before rate hikes; reaching for junk yield.', sources: [D, { name: 'Diamond Hill, 2022', url: 'https://www.diamond-hill.com/insights/a-942/articles/rising-rates-lessons-from-2022/', asOf: '2022' }] },
@@ -58,8 +58,8 @@ export const AVENUES = Object.freeze([
     how: 'No cash flow; price is adoption and sentiment.', ret: '~61%/yr BTC over 10 yrs', retNote: 'Not a long-run expectation', risk: 5, liquidity: '24/7', effort: 'Low', min: '$1',
     odds: 'Drawdowns of −85%, −84%, −77%', lose: 'Buying tops, leverage, exchange and custody mistakes.', sources: [{ name: 'SonicWallet research', url: 'https://www.sonicwallet.com/learn/research/bitcoin-vs-sp-500-returns', asOf: '2026-10-28' }, { name: 'Blockstream', url: 'https://help.blockstream.com/education/economics/bitcoin-economics/why-is-bitcoin-so-volatile', asOf: '2026' }] },
   { id: 'staking', group: 'Crypto', name: 'Staking and stablecoin yield', icon: '⛁', type: 'crypto',
-    how: 'Network rewards, or interest from crypto borrowers.', ret: 'ETH ~2.29% · SOL 4.6-5.2% · USDC 3.00%', retNote: 'Live on the Rate board', risk: 4, liquidity: 'Hours to days', effort: 'Medium', min: '$1',
-    odds: 'Hacks, depegs, no FDIC; price risk dominates', lose: 'Reaching for yield below a T-bill\'s risk-free rate.', sources: [{ name: 'DefiLlama yields', url: 'https://defillama.com/yields', asOf: '2026-11-26' }, { name: 'IRS Rev. Rul. 2023-14', url: 'https://www.irs.gov/pub/irs-drop/rr-23-14.pdf', asOf: '2023' }] },
+    how: 'Network rewards, or interest from crypto borrowers.', ret: 'ETH ~2.29% · SOL 4.7-5.1% · USDC 3.04%', retNote: 'Live on the Rate board', risk: 4, liquidity: 'Hours to days', effort: 'Medium', min: '$1',
+    odds: 'Hacks, depegs, no FDIC; price risk dominates', lose: 'Reaching for yield below a T-bill\'s risk-free rate.', sources: [{ name: 'DefiLlama yields', url: 'https://defillama.com/yields', asOf: '2026-12-01' }, { name: 'IRS Rev. Rul. 2023-14', url: 'https://www.irs.gov/pub/irs-drop/rr-23-14.pdf', asOf: '2023' }] },
   { id: 'memes', group: 'Speculation', name: 'Memecoins', icon: '☄', type: 'lottery', lottery: true,
     how: 'Pure attention; someone later has to pay more.', ret: 'Negative for random entries', retNote: 'Our desk: 46 picks, 33% right at 15 min, ~−14% at 1h', risk: 5, liquidity: 'Until liquidity vanishes', effort: 'High', min: '$1',
     odds: '98.6% of Pump.fun tokens collapsed; 0.63% graduated', lose: 'Buying late, rugs, fees and slippage.', sources: [{ name: 'Solidus Labs via CoinDesk', url: 'https://www.coindesk.com/business/2025/05/07/98-of-tokens-on-pump-fun-have-been-rug-pulls-or-an-act-of-fraud-new-report-says', asOf: '2025-05-07' }, { name: 'arXiv 2607.02823', url: 'https://arxiv.org/html/2607.02823v2', asOf: '2026' }] },
