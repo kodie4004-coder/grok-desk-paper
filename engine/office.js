@@ -10,6 +10,8 @@ import { FAMILY, familyOf, usd, tone } from './home-view.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const finite = (n) => typeof n === 'number' && Number.isFinite(n);
+// Per-line means are small; show a third decimal under 10 cents so +$0.0006 isn't shown as +$0.00.
+const perLine = (x) => (!finite(x) ? '—' : Math.abs(x) < 0.1 ? `${x > 0 ? '+' : x < 0 ? '−' : ''}$${Math.abs(x).toFixed(3)}` : usd(x));
 const DAY = 86400000;
 // The bot art is mint (hue ~155°). Each card rotates it to the bot family's
 // accent so one small set of images covers every bot.
@@ -85,7 +87,7 @@ export function ladderOf(bot, { focus = null, settings = null, now = Date.now(),
   const req = [
     { id: 'lines', label: `${LIVE_PROOF.minLines} forward paper lines after fees`, have: Math.min(forwardN, LIVE_PROOF.minLines), need: LIVE_PROOF.minLines, met: forwardN >= LIVE_PROOF.minLines, detail: `${forwardN.toLocaleString('en-US')} so far` },
     { id: 'days', label: `${LIVE_PROOF.minDays} days of forward paper`, have: Math.min(days, LIVE_PROOF.minDays), need: LIVE_PROOF.minDays, met: days >= LIVE_PROOF.minDays, detail: `${days} day${days === 1 ? '' : 's'}` },
-    { id: 'edge', label: 'After-fee mean above $0, and its 90% lower bound above $0', have: null, need: null, met: finite(mean) && mean > 0 && finite(lo) && lo > 0, detail: finite(mean) ? `mean ${usd(mean)} per line${finite(lo) ? ` · lower bound ${usd(lo)}` : ' · no bound yet'}` : 'no record yet' },
+    { id: 'edge', label: 'After-fee mean above $0, and its 90% lower bound above $0', have: null, need: null, met: finite(mean) && mean > 0 && finite(lo) && lo > 0, detail: finite(mean) ? `mean ${perLine(mean)} per line${finite(lo) ? ` · lower bound ${perLine(lo)}` : ' · no bound yet'}` : 'no record yet' },
     { id: 'gate', label: `Edge gate: every holdout window profitable (${need}+ windows)`, have: cleared, need, met: graduated, detail: g ? `${cleared} of ${Math.max(need, windows)} windows profitable` : 'not on the gate list' },
   ];
   const outside = [
@@ -165,7 +167,7 @@ export function officeHtml({ roster = [], counts = null, filter = 'all', updated
       <p class="ofc-hero-note">Every desk here is a rule-based paper bot with its full record, losses included. No people, no copied trades, no real money.</p></div>
     </section>
     <div class="ofc-tools"><div class="chips">${chip('all', 'All', roster.length)}${chip('working', 'Working', c.working)}${chip('idle', 'Idle', c.idle)}${chip('benched', 'Benched', c.benched)}${c.paused ? chip('paused', 'Paused', c.paused) : ''}${chip('following', 'Following', roster.filter((r) => r.following).length)}</div>
-    <button type="button" class="btn ghost" data-tabjump="ladder">Bot ladder</button><button type="button" class="btn" data-draft>Draft a bet</button></div>
+</div>
     ${empty || `<ul class="ofc-grid">${list.map(officeCardHtml).join('')}</ul>`}`;
 }
 
@@ -183,7 +185,7 @@ export function ladderCardHtml(r, { open = false } = {}) {
   const steps = STAGES.map((s, i) => {
     const at = STAGES.findIndex((x) => x.id === l.stage);
     const cls = s.id === 'live' ? 'is-lock' : i < at ? 'is-done' : i === at ? 'is-on' : '';
-    return `<li class="lad-step ${cls}"><b>${s.id === 'live' ? '🔒 ' : ''}${esc(s.label)}</b><small>${esc(s.id === 'backtest' ? (l.backtest ? `history replay${finite(l.backtest.outMean) ? `, held-out ${usd(l.backtest.outMean)}/line` : ''}` : 'history only, never promotes') : s.id === 'paper' ? `${l.forwardN.toLocaleString('en-US')} forward lines` : 'locked for every bot')}</small></li>`;
+    return `<li class="lad-step ${cls}"><b>${s.id === 'live' ? '🔒 ' : ''}${esc(s.label)}</b><small>${esc(s.id === 'backtest' ? (l.backtest ? `history replay${finite(l.backtest.outMean) ? `, held-out ${perLine(l.backtest.outMean)}/line` : ''}` : 'history only, never promotes') : s.id === 'paper' ? `${l.forwardN.toLocaleString('en-US')} forward lines` : 'locked for every bot')}</small></li>`;
   }).join('');
   const verdict = l.benched ? 'Benched for losing after fees. It has to recover on $0 practice lines first.' : l.graduated ? 'Cleared the edge gate. Live still needs the four steps outside the app.' : `${l.metIn} of ${l.req.length} paper requirements met.`;
   return `<article class="lad ${open ? 'is-open' : ''} ${l.benched ? 'is-benched' : ''}" style="--ac:${esc(r.accent)}" data-ladder="${esc(r.id)}">

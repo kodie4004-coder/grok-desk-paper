@@ -3579,6 +3579,7 @@ function openDraft() {
   if (!board) { d = { ok: false, text: 'Market prices are still loading. Try again in a few seconds.' }; refreshKalshi(); }
   else if (age.stale) { d = { ok: false, text: 'The market snapshot is older than 15 minutes, so there is no live window to draft.' }; refreshKalshi(); }
   else d = draftBet({ markets: board.markets, now: Date.now(), spots: live?.spots || {}, prev: live?.arenaQuotes || {}, betsDoc: ui.betsDoc, focus: ui.focus, settings: deskSettings() });
+  if (d && d.why === 'no-window') refreshKalshi();
   ui.draft = d;
   paintDraft(false);
 }

@@ -35,7 +35,7 @@ export function recordOf(betsDoc, focus, id) {
 // window. Returns { ok:false, why } when there is nothing to draft.
 export function draftBet({ markets = [], now = Date.now(), spots = {}, prev = {}, betsDoc = null, focus = null, settings = null, stake = RECORDED_STAKE, series = null } = {}) {
   const open = (markets || []).filter((m) => m && !m.result && Date.parse(m.closeTime) - now >= DRAFT_MIN_LEFT_S * 1000 && (!series || String(m.series || m.ticker).startsWith(series)));
-  if (!open.length) return { ok: false, why: 'no-window', text: 'No 15-minute window has 2+ minutes left in this snapshot.' };
+  if (!open.length) return { ok: false, why: 'no-window', text: 'No 15-minute window has 2+ minutes left in this snapshot. The desk refreshes prices every few minutes; try again shortly.' };
   const cands = [];
   for (const m of open) {
     for (const idea of arenaIdeas(m, now, spots || {}, prev || {})) {
