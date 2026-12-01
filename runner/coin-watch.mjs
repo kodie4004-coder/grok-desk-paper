@@ -7,7 +7,7 @@ import { bestPair, pricesFromDex, scoreCoin } from '../engine/meme.js';
 import { RUG_URL } from '../engine/early.js';
 import { ntfyTopic, DESK_URL } from '../engine/alerts.js';
 import {
-  CH_VERSION, CW_NOTE, CW_SAFETY_TTL_MS, CW_SCAN, forwardOnly, formatWatchPush, logChallenger, logPicks, markPicks,
+  CH_VERSION, CH2_VERSION, CW_NOTE, ch2Scan, ch2Tally, logChallenger2, rankChallenger2, CW_SAFETY_TTL_MS, CW_SCAN, forwardOnly, formatWatchPush, logChallenger, logPicks, markPicks,
   pendingMints, pickRecord, planWatchPush, promotionCheck, rankChallenger, rankWatch, readRugReport, watchSafety,
 } from '../engine/coin-watch.js';
 
@@ -84,7 +84,14 @@ export async function updateCoinWatch({ coins = [], meta = new Map(), trending =
   const priceMap = {};
   for (const [ca, pair] of pairs) { const px = Number(pair?.priceUsd); if (px > 0) priceMap[ca] = px; }
   for (const [ca, m] of meta) { const px = Number(m?.pair?.priceUsd); if (px > 0 && !priceMap[ca]) priceMap[ca] = px; }
-  const need = [...new Set([...pendingMints(logged.log, now), ...pendingMints(chLogged.log, now)])].filter((ca) => !priceMap[ca]);
+  // Second challenger (calm-depth-v2): a shadow of the active model, same
+  // candidates and safety, own log and start. It may pick nothing.
+  const prevCh2 = prev.challenger2 && prev.challenger2.version === CH2_VERSION && prev.challenger2.startedAt ? prev.challenger2 : null;
+  const ch2Start = prevCh2 ? prevCh2.startedAt : new Date(now).toISOString();
+  const ch2Top = rankChallenger2(cands, now);
+  const ch2Logged = logChallenger2(prevCh2?.log || [], ch2Top, now, ch2Start);
+  const scan2 = ch2Scan(cands, now);
+  const need = [...new Set([...pendingMints(logged.log, now), ...pendingMints(chLogged.log, now), ...pendingMints(ch2Logged.log, now)])].filter((ca) => !priceMap[ca]);
   for (let i = 0; i < need.length; i += 30) {
     const slice = need.slice(i, i + 30);
     try {
@@ -94,9 +101,16 @@ export async function updateCoinWatch({ coins = [], meta = new Map(), trending =
   const marked = markPicks(logged.log, priceMap, now);
   const chMarked = markPicks(chLogged.log, priceMap, now);
   const promotion = promotionCheck({ championLog: marked.log, challengerLog: chMarked.log, startedAt: chStart, prev: prev.promotion?.startedAt === chStart ? prev.promotion : null, now });
-  const active = promotion.status === 'promoted' ? 'challenger' : 'champion';
-  const shown = active === 'challenger' ? chTop : top;
-  const shownAdded = active === 'challenger' ? chLogged.added : logged.added;
+  const ch2Marked = markPicks(ch2Logged.log, priceMap, now);
+  const liveBase = promotion.status === 'promoted' ? 'challenger' : 'champion';
+  // v2 is compared with whichever model is live, on v2's own window, by the
+  // same rule (min n, higher 1h mean, 4h not worse).
+  const baseLog = liveBase === 'challenger' ? chMarked.log : marked.log;
+  const promotion2 = promotionCheck({ championLog: baseLog, challengerLog: ch2Marked.log, startedAt: ch2Start, prev: prev.promotion2?.startedAt === ch2Start ? prev.promotion2 : null, now });
+  promotion2.against = liveBase === 'challenger' ? CH_VERSION : 'champion';
+  const active = promotion2.status === 'promoted' ? 'challenger2' : liveBase;
+  const shown = active === 'challenger2' ? ch2Top : active === 'challenger' ? chTop : top;
+  const shownAdded = active === 'challenger2' ? ch2Logged.added : active === 'challenger' ? chLogged.added : logged.added;
   let push = prev.push && typeof prev.push === 'object' ? prev.push : { sent: [] };
   const topic = ntfyTopic(env);
   const queued = planWatchPush(shown, shownAdded, push, now);
@@ -138,11 +152,22 @@ export async function updateCoinWatch({ coins = [], meta = new Map(), trending =
       log: chMarked.log,
     },
     promotion,
+    challenger2: {
+      version: CH2_VERSION,
+      startedAt: ch2Start,
+      picks: ch2Top,
+      noPick: ch2Top.length === 0,
+      scan: scan2,
+      tally: ch2Tally(prevCh2?.tally, scan2),
+      record: pickRecord(forwardOnly(ch2Marked.log, ch2Start)),
+      log: ch2Marked.log,
+    },
+    promotion2,
     push,
     rugCache: nextCache,
   };
   fs.mkdirSync('data', { recursive: true });
   fs.writeFileSync(path, JSON.stringify(doc, null, 2) + '\n');
-  console.log('coin watch', `scanned=${cands.length}`, `safe=${top.length}`, `blocked=${blocked}`, `new=${logged.added.length}`, `marked=${marked.marked}`, `ch_new=${chLogged.added.length}`, `ch_n=${promotion.n}/${promotion.need}`, `active=${active}`, `rug=${rugCalls}`, `push=${pushed}`);
+  console.log('coin watch', `scanned=${cands.length}`, `safe=${top.length}`, `blocked=${blocked}`, `new=${logged.added.length}`, `marked=${marked.marked}`, `ch_new=${chLogged.added.length}`, `ch_n=${promotion.n}/${promotion.need}`, `ch2_new=${ch2Logged.added.length}`, `ch2_n=${promotion2.n}/${promotion2.need}`, `active=${active}`, `rug=${rugCalls}`, `push=${pushed}`);
   return doc;
 }
