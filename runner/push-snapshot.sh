@@ -69,7 +69,8 @@ else
     data/fast-scan.json \
     data/early-board.json \
     data/early-log.jsonl \
-    data/early-log-summary.json
+    data/early-log-summary.json \
+    data/yields.json
 fi
 
 if git diff --cached --quiet; then

@@ -397,7 +397,9 @@ export const STREAK_BADGES = Object.freeze([
 export function callStreak(book, now = Date.now(), offsetMin = 0) {
   const all = [...(book?.open || []), ...(book?.closed || [])].filter((c) => Number.isFinite(c?.calledAt));
   const key = (t) => new Date(t + offsetMin * 60e3).toISOString().slice(0, 10);
-  const days = new Set(all.map((c) => key(c.calledAt)));
+  // Finished Learn lessons count as a streak day too (Grok Desk 2.0).
+  const learned = (book?.learn || []).filter((l) => Number.isFinite(l?.at));
+  const days = new Set([...all.map((c) => key(c.calledAt)), ...learned.map((l) => key(l.at))]);
   const today = key(now);
   let d = days.has(today) ? 0 : 1; // yesterday still keeps the streak alive
   let run = 0;
@@ -413,5 +415,5 @@ export function callStreak(book, now = Date.now(), offsetMin = 0) {
   const todaySettled = settled.filter((r) => key(r.calledAt) === today);
   const hits = hitStreak(book?.closed);
   const badges = STREAK_BADGES.filter((b) => (b.kind === 'hits' ? best : run) >= b.at).map((b) => b.id);
-  return { days: run, calledToday: days.has(today), hits, bestHits: best, todayCalls: todays.length, todayRight: todaySettled.filter((r) => r.won).length, todaySettled: todaySettled.length, badges, total: settled.length, right: settled.filter((r) => r.won).length };
+  return { days: run, calledToday: all.some((c) => key(c.calledAt) === today), activeToday: days.has(today), learnedToday: learned.some((l) => key(l.at) === today), hits, bestHits: best, todayCalls: todays.length, todayRight: todaySettled.filter((r) => r.won).length, todaySettled: todaySettled.length, badges, total: settled.length, right: settled.filter((r) => r.won).length };
 }
