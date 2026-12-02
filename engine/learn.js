@@ -858,7 +858,13 @@ export function botCards(rows, brain) {
   });
 }
 
-export function journalSummary(rows) {
+// The closing lines are built from the journal, the feature buckets and the
+// brain. Nothing here is a fixed sentence about one past day.
+export function lessonBody(text) {
+  return String(text || '').replace(/\s*This describes paper trades\. It does not change the rule\.\s*$/, '');
+}
+
+export function journalSummary(rows, brain = null, lessons = null) {
   rows = (rows || []).filter((row) => row && Number.isFinite(row.pnl));
   const stats = windowStats(rows, 160);
   const net = rows.reduce((sum, row) => sum + (row.pnl || 0), 0);
@@ -875,10 +881,29 @@ export function journalSummary(rows) {
     if (!s.n) continue;
     lines.push(`${FAMILY_LABEL[family]}: n ${s.n}, win rate ${Math.round((100 * s.wins) / s.n)}%, mean ${usd(s.mean)}, 90% interval ${usd(s.lo)} to ${usd(s.hi)}. ${sampleLabel(s.n, s.lo, s.hi)}.`);
   }
+  const buckets = Array.isArray(lessons) ? lessons : featureLessons(rows);
+  const worst = buckets.filter((l) => l.mean < 0 && l.sample === 'clear').sort((a, b) => a.mean - b.mean)[0];
+  const best = buckets.filter((l) => l.mean > 0 && (l.sample === 'clear' || l.sample === 'thin')).sort((a, b) => b.mean - a.mean)[0];
   const mom = windowStats(rows.filter((row) => row.family === 'mom'), 120);
-  const momWords = mom.lo > 0 ? 'Momentum’s interval is above zero.' : 'Momentum’s point estimate is positive, and its 90% interval still includes zero, so that gain is not clear.';
-  lines.push(`The clear loss is mean revert buying an ask under 0.60 with 5 to 10 minutes left. That is the whole revert book on this day: win rate about 22%. A new challenger skips asks under 0.40. It was added after seeing 2026-11-19, so that day cannot promote it. ${momWords} Late favorites in the 2 to 5 minute window are a small gain; the 5 to 10 minute bucket lost and the sample is thinner. Buckets under 20 trades are noise.`);
-  lines.push('No champion was replaced. The only day so far is still unfinished as a holdout. The edge gate was not touched. Live execution stays off.');
+  let momWords = '';
+  if (mom.n) momWords = mom.lo > 0 ? 'Momentum’s 90% interval is above zero.' : mom.mean > 0 ? 'Momentum’s point estimate is positive, and its 90% interval still includes zero, so that gain is not clear.' : 'Momentum’s point estimate is not above zero.';
+  const parts = [];
+  parts.push(worst ? `Clearest loss: ${lessonBody(worst.text)}` : 'No feature bucket shows a clear after-fee loss.');
+  parts.push(best ? `Best bucket: ${lessonBody(best.text)}` : 'No feature bucket shows a clear after-fee gain yet.');
+  if (momWords) parts.push(momWords);
+  parts.push('Buckets under 20 trades are noise.');
+  lines.push(parts.join(' '));
+  const state = brain || null;
+  const judged = Array.isArray(state?.judged) ? state.judged : [];
+  const shadowSet = new Set([...(state?.shadow || []), ...(state?.benched || [])]);
+  const active = VARIANTS.filter((v) => !shadowSet.has(v.id) && (state?.weights?.[v.id] ?? 1) > 0);
+  const champs = Object.entries(state?.champions || {}).map(([family, id]) => `${FAMILY_LABEL[family] || family} ${id}`);
+  const holdoutWords = judged.length
+    ? `${judged.length} finished UTC ${judged.length === 1 ? 'day has' : 'days have'} been judged as holdouts, latest ${state.holdout || judged[judged.length - 1]}.`
+    : 'No finished UTC day has been judged as a holdout yet.';
+  const champWords = champs.length ? ` Champions: ${champs.join(', ')}.` : '';
+  const allocWords = state ? ` Bots taking $2 allocated paper bets now: ${active.length} of ${VARIANTS.length}; the rest log $0 shadows.` : '';
+  lines.push(`${holdoutWords}${champWords}${allocWords} The edge gate was not touched. Live execution stays off.`);
   return lines;
 }
 
@@ -892,7 +917,7 @@ export function filterLessons(rows) {
     n: skipped.length,
     mean: stats.mean,
     saved: net < 0,
-    text: `Skipped signals: n ${skipped.length}, mean ${usd(stats.mean)} after fees, 90% interval ${usd(stats.lo)} to ${usd(stats.hi)}. Taking them would have ${net < 0 ? 'lost' : 'made'} ${usd(Math.abs(net))}, so the filters ${net < 0 ? 'saved' : 'cost'} that amount. Sample: ${label}.`,
+    text: `Skipped signals: n ${skipped.length}, mean ${usd(stats.mean)} after fees, 90% interval ${usd(stats.lo)} to ${usd(stats.hi)}. Taking them would have ${net < 0 ? 'lost' : 'made'} $${Math.abs(net).toFixed(2)}, so the filters ${net < 0 ? 'saved' : 'cost'} that amount. Sample: ${label}.`,
   }];
 }
 
@@ -974,7 +999,7 @@ export function lessonsDocument(rows, prior, brain, now, memeRows = []) {
     generatedAt: new Date(now).toISOString(),
     paper: true,
     note: 'Paper only, after fees. Lessons do not move the edge gate, raise size, or turn on live execution.',
-    summary: journalSummary(rows),
+    summary: journalSummary(rows, brain, lessons),
     lessons,
     filters,
     frozen,

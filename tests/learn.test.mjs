@@ -240,3 +240,24 @@ test('a market that leaves the board is closed without a made-up P&L', () => {
   const scored = reviewBrain(defaultBrain(), later.settled, Date.parse('2026-11-21T00:00:00Z'));
   assert.equal(scored.paper, true);
 });
+
+test('journal summary closing lines come from the data, not a fixed past day', async () => {
+  const { journalSummary, filterLessons } = await import('../engine/learn.js');
+  const rows = [];
+  for (let i = 0; i < 60; i++) rows.push({ family: 'maker', variant: 'rest-maker', price: 0.5, secondsLeft: 400, pnl: -1 - (i % 3) * 0.1, series: 'S' + (i % 6), ticker: 'm' + i });
+  for (let i = 0; i < 60; i++) rows.push({ family: 'late', variant: 'late', price: 0.9, secondsLeft: 200, pnl: 0.1 + (i % 3) * 0.01, won: true, series: 'L' + (i % 6), ticker: 'l' + i });
+  const brain = { ...defaultBrain(), judged: ['2026-11-30', '2026-12-01'], holdout: '2026-12-01', shadow: VARIANTS.map((v) => v.id) };
+  const lines = journalSummary(rows, brain);
+  const text = lines.join('\n');
+  assert.doesNotMatch(text, /2026-11-19|only day so far|about 22%/);
+  assert.match(text, /Clearest loss: Resting maker loses when the ask is below 0\.60 and 5 to 10 minutes are left\. n 60/);
+  assert.match(text, /Best bucket: Late favorite makes money/);
+  assert.match(text, /2 finished UTC days have been judged as holdouts, latest 2026-12-01\./);
+  assert.match(text, new RegExp(`Bots taking \\$2 allocated paper bets now: 0 of ${VARIANTS.length}`));
+  assert.match(text, /Live execution stays off\./);
+  const none = journalSummary(rows.slice(60), null).join('\n');
+  assert.match(none, /No feature bucket shows a clear after-fee loss\./);
+  assert.match(none, /No finished UTC day has been judged as a holdout yet\./);
+  const skipped = Array.from({ length: 8 }, (_, i) => ({ skipped: true, pnl: -0.5, ticker: 's' + i }));
+  assert.match(filterLessons(skipped)[0].text, /would have lost \$4\.00, so the filters saved/);
+});
