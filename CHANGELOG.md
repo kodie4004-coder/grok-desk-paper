@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Lessons: honest closing lines (no frozen sentences)
+- The last two lines of the nightly lessons summary (LESSONS.md, lessons.json, Home and Score) were fixed text written on 2026-11-19: "win rate about 22%", "added after seeing 2026-11-19" and "The only day so far is still unfinished as a holdout", even after 13 judged holdout days. They are now built from the data each night: the clearest after-fee losing bucket and the best bucket (from the same feature buckets shown under "This week"), the momentum interval in words, the number of judged holdout days and the latest one, the champions, and how many bots take $2 allocated paper bets versus $0 shadows.
+- The filters line printed "would have lost +$338.99". It now prints an unsigned amount ("would have lost $338.99").
+- Wording only. Strategies, weights, the holdout, the edge gate and sizes are unchanged. Paper only. Live execution stays off.
+
 ### Grow: paper portfolios on real daily closes (SW v47, app.js?v=36)
 - **Grow > Portfolios**: build practice portfolios from 20 popular ETFs and stocks (VTI, VOO, SPY, QQQ, SCHD, VXUS, VT, IWM, DIA, VGT, BND, AGG, TLT, VNQ, GLD, AAPL, MSFT, NVDA, AMZN, GOOGL) or a ticker you type, with a paper buy-in, weights and a buy date. Each card shows the value as the hero number, the change since the buy date, a daily sparkline, an allocation bar and one mini row per holding. A "Practice · paper" pill sits on every card and sheet. Portfolios are saved in localStorage only.
 - **Honest numbers**: each holding buys at the first daily close on or after the buy date and is marked at its latest close (price return, split-adjusted, no dividends). The details sheet shows the buy close, paper shares, latest close, source link and as-of date for every holding, plus a fund-fee note (expense ratios are hand-kept and already inside ETF prices, so they are not subtracted again). A ticker without closes says "No price data" and is not counted. "Past performance is not a promise" is on the list and in every sheet.
