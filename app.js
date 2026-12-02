@@ -49,6 +49,8 @@ import { officeRoster, officeHtml, ladderHtml, officeBotSheetHtml } from './engi
 import { draftBet, draftSheetHtml } from './engine/draft.js';
 import { loadFollows, saveFollows, toggleBot, toggleCoin, followEvents } from './engine/follow.js';
 import { trustHtml, statusHtml, dataFeeds, ageText } from './engine/trust-view.js';
+import { cleanPortfolio, cleanTicker, splitBuyIn, validDoc as validPriceDoc } from './engine/portfolio.js';
+import { portfoliosHtml, portfolioSheetHtml, builderSheetHtml } from './engine/portfolio-view.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -3298,6 +3300,54 @@ function loadReturns() {
   ui.returnsBusy = true;
   fetch('data/returns.json').then((x) => (x.ok ? x.json() : null)).then((d) => { ui.returns = d; }).catch(() => {}).finally(() => { ui.returnsBusy = false; if (ui.tab === 'grow') render(); });
 }
+// Grow > Portfolios: paper baskets valued on data/portfolio-prices.json (real
+// daily closes from the runner). Saved in localStorage only; nothing trades.
+function loadPortfolioPrices() {
+  if (ui.pfPrices || ui.pfBusy || ui.pfFailed) return;
+  ui.pfBusy = true;
+  fetch(`data/portfolio-prices.json?v=${Math.floor(Date.now() / 600e3)}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).then((d) => { if (validPriceDoc(d)) ui.pfPrices = d; else ui.pfFailed = true; }).catch(() => { ui.pfFailed = true; }).finally(() => { ui.pfBusy = false; if (ui.tab === 'grow') render(); });
+}
+function portfolios() { if (!ui.portfolios) ui.portfolios = readJson('gd.portfolios', []).map((p) => cleanPortfolio(p)).filter((p) => p.holdings.length); return ui.portfolios; }
+function savePortfolios() { localStorage.setItem('gd.portfolios', JSON.stringify(ui.portfolios || [])); }
+function pfDraft() {
+  if (!ui.pfDraft) { const last = ui.pfPrices ? Object.values(ui.pfPrices.tickers).map((e) => e.asOf).sort().pop() : ''; const d = last ? new Date(Date.parse(last) - 365 * 86400e3).toISOString().slice(0, 10) : ''; ui.pfDraft = { name: '', total: '1000', buyDate: d, picks: [] }; }
+  return ui.pfDraft;
+}
+function evenPicks(ts) { const w = ts.length ? Math.floor(100 / ts.length) : 0; return ts.map((t, i) => ({ t, w: i === ts.length - 1 ? 100 - w * (ts.length - 1) : w })); }
+function openPfBuilder(err = '') {
+  if (!ui.pfPrices) return;
+  openSheet(builderSheetHtml(pfDraft(), ui.pfPrices, err), 'pf-new');
+  const b = $('#sheetBody');
+  const f = b.querySelector('[data-pf-form]');
+  const keep = () => { const d = pfDraft(); d.name = f.name.value; d.total = f.total.value; d.buyDate = f.buyDate.value; b.querySelectorAll('[data-pf-w]').forEach((x) => { const p = d.picks.find((q) => q.t === x.dataset.pfW); if (p) p.w = x.value; }); };
+  const repaint = () => { const y = b.scrollTop; openPfBuilder(); $('#sheetBody').scrollTop = y; };
+  b.querySelectorAll('[data-pf-pick]').forEach((x) => (x.onclick = () => { keep(); const d = pfDraft(); const t = x.dataset.pfPick; const ts = d.picks.some((p) => p.t === t) ? d.picks.map((p) => p.t).filter((q) => q !== t) : [...d.picks.map((p) => p.t), t]; d.picks = evenPicks(ts.slice(0, 12)); haptic(6); repaint(); }));
+  b.querySelectorAll('[data-pf-unpick]').forEach((x) => (x.onclick = () => { keep(); const d = pfDraft(); d.picks = evenPicks(d.picks.map((p) => p.t).filter((q) => q !== x.dataset.pfUnpick)); repaint(); }));
+  const own = b.querySelector('[data-pf-own]');
+  if (own) own.onclick = () => { keep(); const t = cleanTicker(f.own.value); const d = pfDraft(); if (t && !d.picks.some((p) => p.t === t) && d.picks.length < 12) d.picks = evenPicks([...d.picks.map((p) => p.t), t]); repaint(); };
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    if (DEMO) return toast({ text: 'Demo view. Changes are off.' });
+    keep();
+    const d = pfDraft();
+    const total = Number(d.total);
+    if (!(total > 0)) return openPfBuilder('Enter a paper buy-in above $0.');
+    if (!d.picks.length) return openPfBuilder('Pick at least one ticker.');
+    const holdings = splitBuyIn(total, d.picks);
+    if (!holdings.length) return openPfBuilder('Give at least one ticker a weight above 0%.');
+    const p = cleanPortfolio({ name: d.name.trim() || 'My portfolio', buyDate: d.buyDate, holdings });
+    ui.portfolios = [...portfolios(), p]; savePortfolios(); ui.pfDraft = null; haptic(10);
+    toast({ text: `Started ${p.name}. Paper money, saved on this device only.` });
+    closeSheet(); render();
+  };
+}
+function openPfSheet(id) {
+  const p = portfolios().find((x) => x.id === id);
+  if (!p || !ui.pfPrices) return;
+  openSheet(portfolioSheetHtml(p, ui.pfPrices), 'pf');
+  const del = $('#sheetBody').querySelector('[data-pf-del]');
+  if (del) del.onclick = () => { if (DEMO) return toast({ text: 'Demo view. Changes are off.' }); ui.portfolios = portfolios().filter((x) => x.id !== id); savePortfolios(); closeSheet(); render(); };
+}
 function rateRows() { const r = ui.rates || {}; return boardRows({ curve: r.curve, ibond: r.ibond, curated: r.curated, yields: r.yields }); }
 
 function deskSwitchHtml() {
@@ -3337,7 +3387,8 @@ function hubView() {
 
 function growView() {
   const seg = ui.grow || 'rates';
-  const top = segHtml([['rates', 'Rate board'], ['time', 'Time Machine'], ['avenues', 'Avenues']], seg, 'data-grow-seg');
+  const top = segHtml([['rates', 'Rate board'], ['portfolios', 'Portfolios'], ['time', 'Time Machine'], ['avenues', 'Avenues']], seg, 'data-grow-seg');
+  if (seg === 'portfolios') { loadPortfolioPrices(); return top + portfoliosHtml({ list: portfolios(), doc: ui.pfPrices, failed: !!ui.pfFailed }); }
   if (seg === 'rates') { loadRates(); const r = ui.rates || {}; return top + rateBoardHtml({ rows: rateRows(), curve: r.curve, cpi: r.cpi, auctions: r.auctions || [], curated: r.curated, yields: r.yields, status: { live: r.live }, open: ui.mhOpen || '' }); }
   if (seg === 'time') { loadReturns(); return top + timeMachineHtml(tmParams(), ui.returns); }
   return top + avenuesHtml({ group: ui.avGroup || 'all', open: ui.mhOpen || '' });
@@ -3415,6 +3466,8 @@ function bindR7(root) {
   if (!root) return;
   root.querySelectorAll('[data-desk-seg]').forEach((b) => (b.onclick = () => { haptic(6); ui.tab = b.dataset.deskSeg; render(); }));
   root.querySelectorAll('[data-grow-seg]').forEach((b) => (b.onclick = () => { haptic(6); ui.grow = b.dataset.growSeg; ui.mhOpen = ''; render(); window.scrollTo(0, 0); }));
+  root.querySelectorAll('[data-pf-new]').forEach((b) => (b.onclick = () => openPfBuilder()));
+  root.querySelectorAll('[data-pf-open]').forEach((b) => (b.onclick = () => openPfSheet(b.dataset.pfOpen)));
   root.querySelectorAll('[data-mh="accounts"]').forEach((b) => (b.onclick = openAccounts));
   root.querySelectorAll('[data-mh="goals"], [data-mh-goal]').forEach((b) => (b.onclick = openGoals));
   root.querySelectorAll('[data-mh="fit"]').forEach((b) => (b.onclick = openFit));

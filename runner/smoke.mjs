@@ -1,4 +1,4 @@
-// Mobile smoke: money hub (net worth, notice), Grow, Learn, Me, then the desk home (hero, status, bots, gate, live log), the detail fold
+// Mobile smoke: money hub (net worth, notice), Grow (rates, paper portfolios, time machine), Learn, Me, then the desk home (hero, status, bots, gate, live log), the detail fold
 // with the cockpit, arena, pick, bots, scoreboard, settings. Paper labels only.
 import { chromium } from 'playwright';
 import { createServer } from 'node:http';
@@ -40,6 +40,33 @@ try {
   const grow = await page.locator('#view').innerText();
   await page.waitForSelector('.mh-hk', { timeout: 8000 }).catch((e) => logs.push(e.message));
   if (!/where cash sits/i.test(grow) || !/hand-kept/i.test(await page.locator('#view').innerText())) fails.push('rate board\n' + grow.slice(0, 400));
+  // Portfolios: build a paper basket from the real daily closes file, then check the card and its details sheet.
+  await page.locator('button[data-grow-seg="portfolios"]').click();
+  await page.waitForSelector('.pf-empty [data-pf-new]', { timeout: 6000 }).catch((e) => logs.push(e.message));
+  if (!/practice · paper/i.test(await page.locator('#view').innerText())) fails.push('portfolios paper pill');
+  await page.locator('.pf-empty [data-pf-new]').click();
+  await page.waitForSelector('[data-pf-form]', { timeout: 4000 }).catch((e) => logs.push(e.message));
+  await page.locator('[data-pf-pick="VTI"]').click();
+  await page.locator('[data-pf-pick="BND"]').click();
+  await page.locator('[data-pf-form] input[name="own"]').fill('zzzq');
+  await page.locator('[data-pf-own]').click();
+  if (!/not in the daily price file/i.test(await page.locator('#sheetBody').innerText())) fails.push('typed ticker without data should say so');
+  await page.locator('[data-pf-form] button[type="submit"]').click();
+  await page.waitForSelector('.pf-card .pf-big', { timeout: 4000 }).catch((e) => logs.push(e.message));
+  const pf = await page.locator('.pf-card').first().innerText().catch(() => '');
+  if (!/\$\d/.test(pf) || !/practice · paper/i.test(pf) || !/VTI/.test(pf) || !/BND/.test(pf) || !/no price data/i.test(pf) || !(await page.locator('.pf-card .pf-spark').count()) || !(await page.locator('.pf-card .pf-alloc i').count())) fails.push('portfolio card\n' + pf.slice(0, 400));
+  if (!/past performance is not a promise/i.test(await page.locator('#view').innerText())) fails.push('portfolios past-performance line');
+  if (!(await page.evaluate(() => (JSON.parse(localStorage.getItem('gd.portfolios') || '[]')[0]?.holdings || []).length === 3))) fails.push('portfolio not saved in localStorage');
+  await page.locator('.pf-card [data-pf-open]').first().click();
+  await page.waitForSelector('.pfs .pf-ds', { timeout: 4000 }).catch((e) => logs.push(e.message));
+  const pfs = await page.locator('#sheetBody').innerText().catch(() => '');
+  if (!/yahoo|nasdaq|stooq/i.test(pfs) || !/as of/i.test(pfs) || !/past performance is not a promise/i.test(pfs) || !/paper shares/i.test(pfs)) fails.push('portfolio sheet\n' + pfs.slice(0, 400));
+  await page.locator('[data-sheet-close]').click();
+  await page.waitForTimeout(350);
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.waitForTimeout(150);
+  if ((await page.locator('.pf-card').first().evaluate((el) => el.getBoundingClientRect().width).catch(() => 0)) < 300) fails.push('portfolio card on laptop');
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('button[data-grow-seg="time"]').click();
   await page.waitForSelector('.tm-big', { timeout: 6000 }).catch((e) => logs.push(e.message));
   if (!/not a forecast/i.test(await page.locator('#view').innerText())) fails.push('time machine');

@@ -70,7 +70,8 @@ else
     data/early-board.json \
     data/early-log.jsonl \
     data/early-log-summary.json \
-    data/yields.json
+    data/yields.json \
+    data/portfolio-prices.json
 fi
 
 if git diff --cached --quiet; then

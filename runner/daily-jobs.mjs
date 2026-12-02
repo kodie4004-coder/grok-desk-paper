@@ -42,3 +42,17 @@ else {
   const run = spawnSync(process.execPath, ['runner/yields-snapshot.mjs'], { stdio: 'inherit', timeout: 60e3 });
   if (run.status) console.log('yields snapshot failed and the Kalshi chain continues', run.status);
 }
+
+// Paper portfolio closes (Grow > Portfolios): after the US close, when the file
+// is behind the last close. Read only, keyless; a failure keeps the last good
+// file and never stops the Kalshi chain.
+let closesDoc = null;
+if (fs.existsSync('data/portfolio-prices.json')) {
+  try { closesDoc = JSON.parse(fs.readFileSync('data/portfolio-prices.json', 'utf8')); } catch { closesDoc = null; }
+}
+const { closesDue } = await import('../engine/portfolio.js');
+if (!closesDue(closesDoc)) console.log('portfolio closes not due');
+else {
+  const run = spawnSync(process.execPath, ['runner/portfolio-prices.mjs'], { stdio: 'inherit', timeout: 120e3 });
+  if (run.status) console.log('portfolio closes failed and the Kalshi chain continues', run.status);
+}
