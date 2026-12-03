@@ -50,6 +50,14 @@ export function cheapLateSkip(ask, secondsLeft) {
   return a < GUARD_MAX_ASK && s >= GUARD_MIN_LEFT && s <= GUARD_MAX_LEFT;
 }
 
+// Momentum cheap-late pocket. Written down 2026-12-03 after data/lessons.json
+// (generated 2026-12-03T09:00Z, training days only) showed Momentum vs target
+// with an ask under 0.60 and 2 to 5 minutes left as the one family that made
+// money in that pocket. In-sample evidence only, so this is a $2 shadow at
+// weight 0 (pinZero). Only rows after this UTC day count (eligibleRows), and
+// the holdout cannot judge it before then. The mom champion is unchanged.
+export const MOM_CHEAP_ADDED_AT = '2026-12-04T00:00:00.000Z';
+
 export const VARIANTS = [
   { id: 'late', family: 'late', label: 'Late favorite', role: 'champion', minAsk: 0.85, minLeft: 180, maxLeft: 300 },
   { id: 'late-loose', family: 'late', label: 'Late favorite, looser ask', role: 'challenger', minAsk: 0.80, minLeft: 180, maxLeft: 300 },
@@ -83,6 +91,8 @@ export const VARIANTS = [
   { id: 'fair-guard', family: 'fair', label: 'Spot fair value, cheap-late guard', role: 'challenger', kind: 'fair', minLeft: FAIR_MIN_LEFT, maxLeft: FAIR_MAX_LEFT, feeMargin: FAIR_MARGIN, guard: 'cheap-late', parent: 'fair-spot', pinZero: true, addedAt: GUARD_ADDED_AT },
   { id: 'maker-guard', family: 'maker', label: 'Resting maker, cheap-late guard', role: 'challenger', kind: 'maker', minLeft: 120, maxLeft: 600, guard: 'cheap-late', parent: 'rest-maker', pinZero: true, addedAt: GUARD_ADDED_AT },
   { id: 'pairs-lag', family: 'pairs', label: 'BTC/ETH/SOL quote lag', role: 'challenger', kind: 'pairs', minLeft: PAIRS_MIN_LEFT, maxLeft: PAIRS_MAX_LEFT, feeMargin: PAIRS_MARGIN, pinZero: true, addedAt: PAIRS_ADDED_AT },
+  // Momentum rule, entered only when the bought side's ask is under 0.60 with 2 to 5 minutes left.
+  { id: 'mom-cheap-late', family: 'mom', label: 'Momentum, cheap-late pocket', role: 'challenger', kind: 'mom', minLeft: 120, maxLeft: 300, minMove: 0, maxAsk: 0.60, pinZero: true, addedAt: MOM_CHEAP_ADDED_AT },
 ];
 
 const FAMILY_LABEL = { late: 'Late favorite', mom: 'Momentum vs target', revert: 'Mean revert', scalp: 'Intra-window scalp', flip: 'Coin-flip control', maker: 'Resting maker' };
@@ -182,6 +192,8 @@ export function signal(variant, market, now, ctx = {}) {
     if (gap < variant.minMove) return null;
     if (px > strike) picked = { side: 'yes', ask: yes };
     else if (px < strike) picked = { side: 'no', ask: no };
+    // maxAsk: only the pocket under this ask (mom-cheap-late). Unset for mom and mom-strict.
+    if (picked && variant.maxAsk != null && !(picked.ask < variant.maxAsk)) return null;
   } else if (variant.kind === 'revert') {
     const [c0, c1] = variant.cheap;
     const [r0, r1] = variant.rich;
