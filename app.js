@@ -51,6 +51,8 @@ import { loadFollows, saveFollows, toggleBot, toggleCoin, followEvents } from '.
 import { trustHtml, statusHtml, dataFeeds, ageText } from './engine/trust-view.js';
 import { cleanPortfolio, cleanTicker, splitBuyIn, validDoc as validPriceDoc } from './engine/portfolio.js';
 import { portfoliosHtml, portfolioSheetHtml, builderSheetHtml } from './engine/portfolio-view.js';
+import { interpret, plan as novaPlan, briefing as novaBriefing, summary as novaSummary, cleanBudgets, cleanPlans, cleanCheckin, cleanHustles, cleanTickerWatch, checkinIcs, checkinDue, record as novaRecord, undoLast, cleanHistory, HISTORY_KEY, STORES as NOVA_STORES, MANAGER_NAME } from './engine/manager.js';
+import { novaHtml, entryHtml, novaHomeCardHtml } from './engine/nova-view.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -3382,7 +3384,7 @@ function hubView() {
     deskLine = `Desk: <b>${t.open}</b> open paper bets${t.todayNet != null ? `, <b class="${t.todayNet >= 0 ? 'g' : 'r'}">${betMoney(t.todayNet, true)}</b> today` : ''}. <button type="button" class="linkish" data-mh-desk="bets">Bets ›</button>`;
   } else deskCard = `<section class="bmini" aria-busy="true">${skelHtml('table', 2)}</section>`;
   const debt = priciestDebt(accts);
-  return hubHtml({ nw, accounts: accts, goals: goalRows(), brief: { chips, desk: deskLine, date: new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }, deskCard, callIt: callItCard(), debtTip: debt }) + trustStripHtml();
+  return hubHtml({ nw, accounts: accts, goals: goalRows(), brief: { chips, desk: deskLine, date: new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }, deskCard, callIt: callItCard(), debtTip: debt }).replace('</section>', () => `</section>${novaHomeCardHtml(novaBriefing(novaCtx()))}`) + trustStripHtml();
 }
 
 function growView() {
@@ -3668,4 +3670,194 @@ function bindR8(root) {
   root.querySelectorAll('[data-ladder-open]').forEach((b) => (b.onclick = () => { const k = b.dataset.ladderOpen; ui.ladderOpen = ui.ladderOpen === k ? '' : k; haptic(6); render(); }));
   root.querySelectorAll('[data-draft]').forEach((b) => (b.onclick = (e) => { e.preventDefault(); haptic(8); openDraft(); }));
   bindFollow(root);
+  root.querySelectorAll('[data-nova-open]').forEach((b) => (b.onclick = () => openNova()));
 }
+
+
+// ---- R9: Nova, the in-app manager ----
+// Words -> typed action (engine/manager.js) -> preview card -> Confirm writes
+// the stores -> Undo puts the "before" values back. Paper only; no action can
+// move money, and real-money words are hard-blocked.
+const novaStore = {
+  goals: { get: () => goals(), set: (v) => { ui.goals = v; saveGoals(); } },
+  budgets: { get: () => cleanBudgets(readJson('gd.budgets', [])), set: (v) => localStorage.setItem('gd.budgets', JSON.stringify(cleanBudgets(v))) },
+  plans: { get: () => cleanPlans(readJson('gd.plans', [])), set: (v) => localStorage.setItem('gd.plans', JSON.stringify(cleanPlans(v))) },
+  portfolios: { get: () => portfolios(), set: (v) => { ui.portfolios = (v || []).map((p) => cleanPortfolio(p)); savePortfolios(); } },
+  alertRules: { get: () => alertRules(), set: (v) => { ui.alertRules = cleanRules(v || []); saveAlerts(); } },
+  follows: { get: () => follows(), set: (v) => setFollows(v || {}) },
+  bets: { get: () => ({ ...ui.bets }), set: (v) => setBets(normalizeBetSettings(v), true) },
+  checkin: { get: () => cleanCheckin(readJson('gd.checkin', null)), set: (v) => { if (v) localStorage.setItem('gd.checkin', JSON.stringify(cleanCheckin(v))); else localStorage.removeItem('gd.checkin'); } },
+  tm: { get: () => ({ ...tmParams() }), set: (v) => { ui.tm = { ...TM_DEFAULT, ...(v || {}) }; localStorage.setItem('gd.tm', JSON.stringify(ui.tm)); } },
+  hustles: { get: () => cleanHustles(readJson('gd.hustles', [])), set: (v) => localStorage.setItem('gd.hustles', JSON.stringify(cleanHustles(v))) },
+  tickerWatch: { get: () => cleanTickerWatch(readJson('gd.tickerWatch', [])), set: (v) => localStorage.setItem('gd.tickerWatch', JSON.stringify(cleanTickerWatch(v))) },
+};
+function novaReduced() { return !ui.motion || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+function novaCtx() {
+  const rows = rateRows();
+  const best = rows.filter((x) => x.kind === 'cash' && Number.isFinite(x.rateHigh ?? x.rate)).sort((a, b) => (b.rateHigh ?? b.rate) - (a.rateHigh ?? a.rate))[0];
+  return {
+    now: Date.now(), accounts: accounts(), goals: goals(), budgets: novaStore.budgets.get(), plans: novaStore.plans.get(), portfolios: portfolios(), pfPrices: ui.pfPrices || null,
+    bets: ui.bets, follows: follows(), alertRules: alertRules(), checkin: novaStore.checkin.get(), tm: tmParams(), tickerWatch: novaStore.tickerWatch.get(), hustles: novaStore.hustles.get(),
+    betsDoc: ui.betsDoc || null, focus: ui.focus || null, bots: Object.keys(ui.betsDoc?.bots || {}), coins: (ui.coinWatch?.picks || []).map((c) => ({ ca: c.ca, symbol: c.symbol })).filter((c) => c.ca && c.symbol),
+    spots: live?.spots || {}, bestCash: best ? { rate: best.rateHigh ?? best.rate, name: best.name } : null, cpi: ui.rates?.cpi?.yoy,
+  };
+}
+function novaState() { if (!ui.nova) ui.nova = { feed: [], seq: 0, plans: {} }; return ui.nova; }
+function novaHistory() { return cleanHistory(readJson(HISTORY_KEY, [])); }
+function saveNovaHistory(h) { try { localStorage.setItem(HISTORY_KEY, JSON.stringify(cleanHistory(h))); } catch {} }
+function novaHero() {
+  const accts = accounts();
+  if (!accts.length) return { now: Date.now(), reduced: novaReduced() };
+  const nw = netWorth(accts);
+  const g = goalRows();
+  return { net: nw.net, sub: g.length ? `Net worth · ${g.filter((x) => x.p.done).length} of ${g.length} goals done` : 'Net worth, from the balances you entered', now: Date.now(), reduced: novaReduced() };
+}
+function paintNova({ scroll = true } = {}) {
+  const d = $('#nova');
+  if (!d) return;
+  const st = novaState();
+  const body = $('#novaBody');
+  const wrap = body.querySelector('.nv-wrap');
+  if (wrap) wrap.classList.toggle('nv-compact', st.feed.length > 1);
+  if (!wrap) body.innerHTML = novaHtml({ hero: novaHero(), feed: st.feed, busy: st.busy });
+  else { $('#novaFeed').innerHTML = st.feed.map(entryHtml).join('') + (st.busy ? `<p class="nv-typing" aria-label="${MANAGER_NAME} is thinking"><i></i><i></i><i></i></p>` : ''); }
+  bindNova(body);
+  if (scroll) { const f = $('#novaFeed'); const last = f?.lastElementChild; if (last) last.scrollIntoView({ block: 'end', behavior: novaReduced() ? 'auto' : 'smooth' }); }
+}
+function novaMood(kind) {
+  const v = $('#novaBody [data-nv-vid]');
+  if (!v || novaReduced()) return;
+  const src = kind === 'work' ? 'nova/nova-work' : 'nova/nova-idle';
+  if (v.dataset.mood === kind) return;
+  v.dataset.mood = kind;
+  v.innerHTML = `<source src="${src}.webm" type="video/webm"><source src="${src}.mp4" type="video/mp4">`;
+  v.load(); v.play?.().catch(() => {});
+}
+function openNova(first) {
+  const d = $('#nova');
+  if (!d) return;
+  r8Load(); loadRates(); loadPortfolioPrices(); if (!ui.coinWatch) loadCoins?.();
+  const st = novaState();
+  if (!st.feed.length) st.feed.push({ kind: 'brief', live: true, items: novaBriefing(novaCtx()) });
+  // Data files land a moment after open; refresh the first plan while it is still the only card.
+  for (const ms of [1500, 4000]) setTimeout(() => { const s2 = novaState(); if (s2.feed.length === 1 && s2.feed[0].live && $('#nova')?.open) { s2.feed[0].items = novaBriefing(novaCtx()); paintNova({ scroll: false }); } }, ms);
+  $('#novaBody').innerHTML = '';
+  if (!d.open) { if (typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', ''); }
+  document.documentElement.classList.add('nova-open');
+  paintNova();
+  if (first) novaAsk(first);
+  else setTimeout(() => { if (window.innerWidth >= 900) $('#novaIn')?.focus(); }, 60);
+  haptic(10);
+}
+function closeNova() {
+  const d = $('#nova');
+  if (!d?.open) return;
+  d.classList.add('closing');
+  setTimeout(() => { d.classList.remove('closing'); d.close?.(); d.removeAttribute('open'); document.documentElement.classList.remove('nova-open'); }, novaReduced() ? 0 : 220);
+  if (ui.tab === 'nova') { ui.tab = 'hub'; }
+  render();
+}
+function novaAsk(text) {
+  const st = novaState();
+  const q = String(text || '').trim();
+  if (!q) return;
+  st.feed.push({ kind: 'me', text: q });
+  st.busy = true; novaMood('work'); paintNova();
+  setTimeout(() => {
+    st.busy = false;
+    const ctx = novaCtx();
+    const action = interpret(q, ctx);
+    novaRun(action, ctx);
+    setTimeout(() => novaMood('idle'), 2400);
+  }, novaReduced() ? 0 : 520);
+}
+function novaRun(action, ctx = novaCtx()) {
+  const st = novaState();
+  if (action.type === 'undo.last') { novaUndo(); return; }
+  const p = novaPlan(action, ctx);
+  if (!p.ok) st.feed.push({ kind: 'need', text: p.need });
+  else if (p.kind === 'blocked') { st.feed.push({ kind: 'blocked', plan: p }); haptic([20, 40, 20]); }
+  else if (p.brief) st.feed.push({ kind: 'brief', items: p.brief });
+  else if (p.summary) st.feed.push({ kind: 'summary', summary: p.summary });
+  else if (p.explain) st.feed.push({ kind: 'explain', explain: p.explain });
+  else if (p.help) st.feed.push({ kind: 'help', plan: p });
+  else { const id = `n${++st.seq}`; st.plans[id] = p; st.feed.push({ kind: 'preview', id, plan: p, state: 'pending' }); }
+  if (st.feed.length > 40) st.feed = st.feed.slice(-40);
+  paintNova();
+}
+function novaApply(id) {
+  const st = novaState();
+  const e = st.feed.find((x) => x.id === id);
+  if (!e || e.state !== 'pending') return;
+  if (DEMO) { toast({ text: 'Demo view. Changes are off.' }); return; }
+  const p = e.plan;
+  const before = {};
+  for (const o of p.ops) before[o.store] = novaStore[o.store].get();
+  for (const o of p.ops) novaStore[o.store].set(o.after);
+  if (p.ops.length) saveNovaHistory(novaRecord(novaHistory(), p, before));
+  e.state = 'done';
+  haptic([10, 20, 10]);
+  if (p.nav?.open === 'draft') { closeNova(); openDraft(); return; }
+  if (p.nav?.open === 'fit') { closeNova(); openFit(); return; }
+  if (p.nav?.tab) {
+    const tab = p.nav.tab;
+    if (['rates', 'portfolios', 'time', 'avenues'].includes(tab)) { ui.grow = tab; ui.tab = 'grow'; } else ui.tab = tab;
+    if (!p.ops.length) { closeNova(); window.scrollTo(0, 0); return; }
+  }
+  if (p.type === 'portfolio.create' || p.type === 'portfolio.rebalance') ui.grow = 'portfolios';
+  novaFlash('happy');
+  paintNova({ scroll: false });
+  render();
+  toast({ text: `${p.title}. Saved on this device. Undo is on the card.` });
+}
+function novaFlash(mood) {
+  const av = $('#novaBody .nv-av');
+  if (!av) return;
+  av.classList.remove('is-happy'); void av.offsetWidth; av.classList.add(`is-${mood}`);
+  setTimeout(() => av.classList.remove(`is-${mood}`), 1400);
+}
+function novaUndo(id) {
+  const st = novaState();
+  const res = undoLast(novaHistory());
+  if (!res.ok) { st.feed.push({ kind: 'need', text: 'Nothing to undo yet.' }); paintNova(); return; }
+  for (const o of res.ops) novaStore[o.store].set(o.after);
+  saveNovaHistory(res.history);
+  const card = id ? st.feed.find((x) => x.id === id) : [...st.feed].reverse().find((x) => x.kind === 'preview' && x.state === 'done' && x.plan.ops.length);
+  if (card) card.state = 'undone';
+  st.feed.push({ kind: 'note', text: `Undone: ${res.title}. Everything is back the way it was.` });
+  haptic(8); paintNova(); render();
+}
+function novaDownload(name, text, type) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function bindNova(root) {
+  root.querySelectorAll('[data-nova-close]').forEach((b) => (b.onclick = closeNova));
+  root.querySelectorAll('[data-nv-cmd]').forEach((b) => (b.onclick = () => { const c = b.dataset.nvCmd; if (c === 'open accounts') { closeNova(); openAccounts(); return; } novaAsk(c); }));
+  root.querySelectorAll('[data-nv-confirm]').forEach((b) => (b.onclick = () => novaApply(b.dataset.nvConfirm)));
+  root.querySelectorAll('[data-nv-cancel]').forEach((b) => (b.onclick = () => { const e = novaState().feed.find((x) => x.id === b.dataset.nvCancel); if (e) e.state = 'cancelled'; haptic(6); paintNova({ scroll: false }); }));
+  root.querySelectorAll('[data-nv-undo]').forEach((b) => (b.onclick = () => novaUndo(b.dataset.nvUndo)));
+  root.querySelectorAll('[data-nv-export]').forEach((b) => (b.onclick = () => { novaDownload('settings.json', settingsFileText(ui.bets), 'application/json'); toast({ text: 'Saved settings.json. Commit it as data/settings.json for the runner.' }); }));
+  root.querySelectorAll('[data-nv-ics]').forEach((b) => (b.onclick = () => { const c = novaStore.checkin.get(); if (c) { novaDownload('grok-desk-check-in.ics', checkinIcs(c), 'text/calendar'); toast({ text: 'Calendar file saved. Open it to add the weekly check-in.' }); } }));
+  const f = root.querySelector('[data-nv-ask]');
+  if (f) f.onsubmit = (e) => { e.preventDefault(); const v = f.q.value; f.q.value = ''; novaAsk(v); };
+}
+function novaCheckin() {
+  const c = novaStore.checkin.get();
+  const last = localStorage.getItem('gd.checkinLast');
+  if (!checkinDue(c, last, Date.now())) return;
+  localStorage.setItem('gd.checkinLast', new Date().toISOString());
+  const items = novaBriefing(novaCtx());
+  ui.inbox = addToInbox(inbox(), [{ id: `checkin-${new Date().toISOString().slice(0, 10)}`, type: 'checkin', title: `${MANAGER_NAME}: weekly money check-in`, body: items.slice(0, 3).map((i) => i.title).join(' · ') || 'Open Nova for your plan.', at: Date.now(), read: false }]);
+  saveAlerts(); paintBell();
+  const orb = $('#novaOrb'); if (orb) orb.classList.add('has-news');
+}
+setInterval(() => novaCheckin(), 60e3);
+setTimeout(() => novaCheckin(), 8000);
+(function bootNova() {
+  const orb = $('#novaOrb');
+  if (orb) orb.onclick = () => { orb.classList.remove('has-news'); openNova(); };
+  const d = $('#nova');
+  if (d) { d.addEventListener('cancel', (e) => { e.preventDefault(); closeNova(); }); d.addEventListener('click', (e) => { if (e.target === d) closeNova(); }); }
+  const q = new URLSearchParams(location.search);
+  if (q.get('tab') === 'nova' || q.get('nova')) setTimeout(() => openNova(q.get('ask') || ''), 400);
+})();
