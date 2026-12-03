@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **mom-cheap-late** shadow challenger: the Momentum vs target rule, entered only when the ask is under 0.60 with 2 to 5 minutes left. $2 paper size, weight pinned at 0, and only rows after its added day (2026-12-04 UTC) count for the gate and the holdout; the lesson behind it is in-sample only (`tests/mom-cheap-late.test.mjs`).
+
 ### Round 10: Nova understands loose wording (SW v49, app.js?v=38)
 - **Optional AI model** for Nova, through a Cloudflare Worker (`worker/nova-proxy`). The browser never holds a key.
   - The default is Workers AI (Llama 3.3 70B, JSON mode) with no API key at all; the free tier caps the cost at $0.
