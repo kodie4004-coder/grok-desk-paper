@@ -521,6 +521,18 @@ function practiceCleared(rows, variantId, start) {
   return last.reduce((sum, row) => sum + row.pnl, 0) / last.length > 0;
 }
 
+// One honest line for the nightly decisions about bots resting in shadow.
+// Says other bots keep $2 bets only when some non-shadow bot still has weight.
+export function shadowDecisionLine(shadow, weights) {
+  const ids = [...new Set(shadow || [])];
+  if (!ids.length) return null;
+  const set = new Set(ids);
+  const betting = Object.entries(weights || {}).filter(([id, w]) => !set.has(id) && Number(w) > 0).map(([id]) => id);
+  const who = ids.length === 1 ? `${ids[0]} is in shadow after its own paper loss.` : `${ids.length} bots are in shadow after their own paper losses: ${ids.join(', ')}.`;
+  const rest = betting.length ? `Other bots keep the $2 bets (${betting.join(', ')}).` : 'No bot takes $2 bets until one passes repair.';
+  return `${who} ${rest} They can come back on a later train day.`;
+}
+
 export function riskShadow(brain, rows, now) {
   const today = dayKey(now);
   const finished = [...new Set((rows || []).map((row) => dayKey(row.settledAt || row.window)).filter((day) => day && today && day < today))].sort();
