@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Round 10: Nova understands loose wording (SW v49, app.js?v=38)
+- **Optional AI model** for Nova, through a Cloudflare Worker (`worker/nova-proxy`). The browser never holds a key.
+  - The default is Workers AI (Llama 3.3 70B, JSON mode) with no API key at all; the free tier caps the cost at $0.
+  - A Groq, OpenAI or xAI key is optional and lives only in the Worker's secrets.
+- **Keyword engine first.** The model is called only for unclear requests, and the keyword engine is the fallback whenever the model is off, offline, slow or failing.
+- **Same guards.** Model output passes `fromModel()` and `sanitizeArgs()`:
+  - typed keys only;
+  - ids must already exist;
+  - real-money words are blocked on the user's own text, in the Worker and in the browser.
+  It then goes through `plan()`, preview, Confirm and Undo as before.
+- **Off by default.** `nova-config.json` ships with an empty endpoint, so the live app is keyword-only until the Worker is deployed. Previews from the model carry an **AI** tag, and each device can turn AI off.
+- `tests/r10.test.mjs` adds 13 tests:
+  - Worker origin, method, size and rate-limit guards;
+  - the real-money pre-block;
+  - provider shapes;
+  - client fallback;
+  - a scan for keys in shipped files.
+
 ### Round 9: Nova, the in-app manager (SW v48, app.js?v=37)
 - **Nova** is a floating orb on every tab. It opens a full-screen manager with its own character, animated idle and working loops, and a plan for today.
 - **Real actions, each with a preview, Confirm and Undo**:

@@ -1,0 +1,30 @@
+# Cloudflare Worker for Nova's model. Deploy from this folder:
+#   npx wrangler@latest login
+#   npx wrangler@latest deploy
+# No secret is needed for the default Workers AI model.
+name = "grok-desk-nova"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[ai]
+binding = "AI"
+
+[vars]
+ALLOWED_ORIGINS = "https://kodie4004-coder.github.io"
+MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+# Optional OpenAI-compatible provider instead of Workers AI. Set both vars
+# below and store the key with:  npx wrangler@latest secret put LLM_API_KEY
+# LLM_BASE_URL = "https://api.groq.com/openai/v1"
+# LLM_MODEL = "llama-3.1-8b-instant"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "4004"
+
+  [ratelimits.simple]
+  limit = 20
+  period = 60
+
+[observability]
+enabled = false
