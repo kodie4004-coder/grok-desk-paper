@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Round 9: Nova, the in-app manager (SW v48, app.js?v=37)
+- **Nova** is a floating orb on every tab. It opens a full-screen manager with its own character, animated idle and working loops, and a plan for today.
+- **Real actions, each with a preview, Confirm and Undo**:
+  - goals, including a deadline-paced monthly plan;
+  - goal deposits;
+  - monthly budgets and spending logs;
+  - savings plans;
+  - side-income log;
+  - paper portfolios, built or rebalanced on real closes;
+  - ticker watchlist;
+  - BTC/ETH/SOL price alerts and the daily recap;
+  - follow bots and coin picks;
+  - buy-in sim and desk limits, with a settings.json export;
+  - a weekly check-in that writes to the inbox and exports a calendar (.ics) file;
+  - the Time Machine;
+  - opening the fit quiz and Draft a bet.
+- **Explain** gives any number with its formula and source. **How am I doing** shows net worth, goal rings, budgets and side income.
+- Real-money requests are hard-blocked with a pointer to LIVE_READINESS.
+- The intent layer is typed (`INTENT_SCHEMA`, `fromModel`), so a runner-side model can plug in later without keys in the client. See `docs/MANAGER.md`.
+- The Home page has a new Nova card with the top item from the plan for today.
+- Tests: `tests/r9.test.mjs`.
+
 ### Lessons: honest closing lines (no frozen sentences)
 - The last two lines of the nightly lessons summary (LESSONS.md, lessons.json, Home and Score) were fixed text written on 2026-11-19: "win rate about 22%", "added after seeing 2026-11-19" and "The only day so far is still unfinished as a holdout", even after 13 judged holdout days. They are now built from the data each night: the clearest after-fee losing bucket and the best bucket (from the same feature buckets shown under "This week"), the momentum interval in words, the number of judged holdout days and the latest one, the champions, and how many bots take $2 allocated paper bets versus $0 shadows.
 - The filters line printed "would have lost +$338.99". It now prints an unsigned amount ("would have lost $338.99").
