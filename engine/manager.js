@@ -193,7 +193,7 @@ export function parseWeights(text) {
 const COINS = { btc: 'BTC', bitcoin: 'BTC', eth: 'ETH', ether: 'ETH', ethereum: 'ETH', sol: 'SOL', solana: 'SOL' };
 
 // Words that ask for real money. Checked before anything else.
-const REAL_MONEY = /\b(real|actual|live)\s+(money|cash|dollars|trades?|orders?|bets?|account)\b|\b(deposit|withdraw|withdrawal|wire|ach|venmo|zelle|cash ?app|paypal)\b|\btransfer\b.*\b(money|funds|\$)|\bsend\s+(money|\$|funds)|\b(link|connect)\s+(my\s+)?(bank|card|brokerage|wallet|account)\b|\bwallet\b|\bseed phrase\b|\bprivate key\b|\b(go|turn|switch)\s+(on\s+)?live\b|\benable\s+live\b|\blive\s+(mode|execution|trading)\b|\bfor real\b|\bmargin\b|\bleverage\b|\btransfer\b|\b(to|from|into) my (bank|checking|savings account|brokerage)\b|\breal\s+(btc|eth|sol|bitcoin|crypto|stocks?|shares?)\b|\b(buy|sell|short)\s+(some\s+|\d+\s+)?(shares?|stocks?|btc|bitcoin|eth|ether|sol|solana|crypto|coins?)\b|\bplace (an? )?(order|trade)\b/i;
+const REAL_MONEY = /\b(real|actual|live)\s+(money|cash|dollars|trades?|orders?|bets?|account)\b|\b(deposit|withdraw|withdrawal|wire|ach|venmo|zelle|cash ?app|paypal)\b|\btransfer\b.*\b(money|funds|\$)|\bsend\s+(money|\$|funds)|\b(link|connect)\s+(my\s+)?(bank|card|brokerage|wallet|account|coinbase|robinhood|kalshi|phantom|metamask|schwab|fidelity|webull)\b|\bwallet\b|\bseed phrase\b|\bprivate key\b|\b(go|turn|switch)\s+(on\s+)?live\b|\benable\s+live\b|\blive\s+(mode|execution|trading)\b|\bfor real\b|\bmargin\b|\bleverage\b|\btransfer\b|\b(to|from|into) my (bank|checking|savings account|brokerage)\b|\breal\s+(btc|eth|sol|bitcoin|crypto|stocks?|shares?)\b|\b(buy|sell|short)\s+(some\s+|\d+\s+)?(shares?|stocks?|btc|bitcoin|eth|ether|sol|solana|crypto|coins?)\b|\bplace (an? )?(order|trade)\b/i;
 
 // ---------- the action list (the only things Nova can do) ----------
 export const ACTIONS = Object.freeze({
@@ -366,11 +366,79 @@ export function interpret(text, ctx = {}) {
   return A('help.show', { unknown: raw }, 0.2);
 }
 
-// A model's JSON goes through the same gate as the rules.
-export function fromModel(json, ctx = {}) {
-  if (!json || typeof json !== 'object' || !ACTIONS[json.type]) return { type: 'help.show', args: { unknown: 'model output' }, confidence: 0 };
-  if (REAL_MONEY.test(String(json.text || ''))) return { type: 'blocked.real', args: {}, confidence: 1 };
-  return { type: json.type, args: json.args && typeof json.args === 'object' ? json.args : {}, confidence: Math.max(0, Math.min(1, Number(json.confidence) || 0.5)), text: String(json.text || '') };
+// ---------- model path (optional) ----------
+// A model only ever proposes one of ACTIONS. Its output goes through
+// sanitizeArgs (declared keys only, typed, ids must exist), the real-money
+// block runs on the user's own words again, and plan() + Confirm still apply.
+export const isRealMoney = (text) => REAL_MONEY.test(String(text || ''));
+const finite = (x, lo = -Infinity, hi = Infinity) => { const n = Number(x); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+const str = (x, n = 40) => (typeof x === 'string' && x.trim() ? cleanName(x, n) : null);
+const bool = (x) => (typeof x === 'boolean' ? x : x === 'true' ? true : x === 'false' ? false : null);
+const oneOf = (x, list) => (list.includes(x) ? x : null);
+const NAV_TABS = Object.freeze(['rates', 'portfolios', 'time', 'avenues', 'office', 'ladder', 'bets', 'learn', 'trust', 'status', 'hub', 'grow']);
+function picksOf(x) {
+  if (!Array.isArray(x)) return null;
+  const out = x.slice(0, 12).map((p) => ({ t: cleanTicker(p?.t), w: finite(p?.w, 0, 100) })).filter((p) => p.t && p.w != null);
+  return out.length ? out : null;
+}
+export function sanitizeArgs(type, args, ctx = {}) {
+  const a = args && typeof args === 'object' && !Array.isArray(args) ? args : {};
+  const goalId = (id) => ((ctx.goals || []).some((g) => g.id === id) ? id : null);
+  const out = {};
+  const put = (k, v) => { if (v !== null && v !== undefined) out[k] = v; };
+  switch (type) {
+    case 'goal.create': put('name', str(a.name, 32)); put('target', finite(a.target, 0.01, 1e9)); put('source', oneOf(a.source, ['cash', 'investments', 'networth', 'debtfree', 'manual']) || 'manual'); put('by', /^\d{4}-\d{2}-\d{2}$/.test(a.by || '') ? a.by : null); break;
+    case 'goal.update': { const g = goalId(a.id) || (ctx.goals || []).find((x) => str(a.name, 40) && x.name.toLowerCase() === str(a.name, 40).toLowerCase())?.id; if (!g) return null; out.id = g; } put('target', finite(a.target, 0.01, 1e9)); put('add', finite(a.add, 0.01, 1e9)); if (bool(a.remove)) out.remove = true; break;
+    case 'budget.set': put('cat', str(a.cat, 24)); put('monthly', finite(a.monthly, 0.01, 1e7)); break;
+    case 'budget.spend': put('cat', str(a.cat, 24)); put('amt', finite(a.amt, 0.01, 1e7)); break;
+    case 'income.log': put('src', str(a.src, 24)); put('amt', finite(a.amt, 0.01, 1e7)); break;
+    case 'plan.save': put('amount', finite(a.amount, 0.01, 1e7)); put('every', oneOf(a.every, ['week', 'month']) || 'month'); put('goalId', goalId(a.goalId)); break;
+    case 'portfolio.create': put('name', str(a.name, 40) || ''); put('total', finite(a.total, 1, 1e8) ?? 1000); put('picks', picksOf(a.picks)); break;
+    case 'portfolio.rebalance': put('id', (ctx.portfolios || []).some((p) => p.id === a.id) ? a.id : (ctx.portfolios || [])[0]?.id ?? null); put('picks', picksOf(a.picks)); break;
+    case 'watch.add': put('t', cleanTicker(a.t) || null); break;
+    case 'alert.price': put('target', oneOf(String(a.target || '').toUpperCase(), ['BTC', 'ETH', 'SOL'])); put('op', oneOf(a.op, ['above', 'below']) || 'above'); put('level', finite(a.level, 1e-9, 1e9)); break;
+    case 'alert.recap': put('hour', finite(a.hour, 0, 23) != null ? Math.round(a.hour) : 21); break;
+    case 'follow.bot': put('id', (ctx.bots || []).includes(a.id) ? a.id : null); out.on = bool(a.on) !== false; if (!('id' in out)) out.id = null; break;
+    case 'follow.coin': { const c = (ctx.coins || []).find((x) => x.ca === a.ca || (a.symbol && x.symbol?.toLowerCase() === String(a.symbol).replace(/^\$/, '').toLowerCase())); if (!c) return null; out.ca = c.ca; out.symbol = c.symbol; out.on = bool(a.on) !== false; break; }
+    case 'desk.buyin': put('amount', finite(a.amount, 0.01, 1e6)); break;
+    case 'desk.limits': {
+      if ('killSwitch' in a && bool(a.killSwitch) != null) out.killSwitch = bool(a.killSwitch);
+      if ('dailyLossCap' in a) out.dailyLossCap = a.dailyLossCap === null ? null : finite(a.dailyLossCap, 0.01, 1e6);
+      if ('maxOpen' in a) out.maxOpen = a.maxOpen === null ? null : finite(a.maxOpen, 1, 1e4);
+      if ('pause' in a) out.pause = (ctx.bots || []).includes(a.pause) ? a.pause : null;
+      else if ('resume' in a) out.resume = (ctx.bots || []).includes(a.resume) ? a.resume : null;
+      if (!Object.keys(out).length) return null;
+      break;
+    }
+    case 'checkin.set': put('day', finite(a.day, 0, 6) != null ? Math.round(a.day) : 0); put('hour', finite(a.hour, 0, 23) != null ? Math.round(a.hour) : 18); break;
+    case 'tm.run': put('start', finite(a.start, 0, 1e8)); put('monthly', finite(a.monthly, 0, 1e7)); put('years', finite(a.years, 1, 50)); break;
+    case 'nav.open': { const t = oneOf(a.tab, NAV_TABS); if (!t) return null; out.tab = t; break; }
+    case 'explain.number': { const t = oneOf(a.topic, Object.keys(EXPLAIN)); if (!t) return null; out.topic = t; break; }
+    default: break;
+  }
+  return out;
+}
+// json: what the model returned. text: the user's own words (never the model's).
+export function fromModel(json, ctx = {}, text = json?.text) {
+  const words = String(text || '').slice(0, 300);
+  if (isRealMoney(words)) return { type: 'blocked.real', args: {}, confidence: 1, text: words, via: 'model' };
+  if (!json || typeof json !== 'object' || !ACTIONS[json.type]) return { type: 'help.show', args: { unknown: words || 'model output' }, confidence: 0, text: words, via: 'model' };
+  if (json.type === 'undo.last') return { type: 'undo.last', args: {}, confidence: 1, text: words, via: 'model' };
+  const args = sanitizeArgs(json.type, json.args, ctx);
+  if (args === null) return { type: 'help.show', args: { unknown: words }, confidence: 0, text: words, via: 'model' };
+  return { type: json.type, args, confidence: Math.max(0, Math.min(1, Number(json.confidence) || 0.5)), text: words, via: 'model' };
+}
+// What the model may see: names and ids to fill slots. No balances, no amounts.
+export function modelHints(ctx = {}) {
+  return {
+    goals: (ctx.goals || []).slice(0, 20).map((g) => ({ id: g.id, name: g.name })),
+    portfolios: (ctx.portfolios || []).slice(0, 10).map((p) => ({ id: p.id, name: p.name })),
+    budgets: cleanBudgets(ctx.budgets).map((b) => b.cat),
+    bots: (ctx.bots || []).slice(0, 60),
+    coins: (ctx.coins || []).slice(0, 20).map((c) => c.symbol),
+    tickers: TICKERS.map((x) => x.t),
+    today: day(ctx.now ?? Date.now()),
+  };
 }
 
 // ---------- explain ----------
@@ -461,7 +529,7 @@ export function plan(action, ctx = {}) {
       if (a.target != null) { const n = Number(a.target); if (!(n > 0)) return need('What should the new target be?'); const next = cleanGoal({ ...g, target: n }); return P(`${g.name}: new target`, [`${money(g.target)} → ${money(next.target)}`], [{ store: 'goals', after: goals.map((x) => (x.id === g.id ? next : x)) }]); }
       const add = Number(a.add);
       if (!(add > 0)) return need('How much did you add?');
-      if (g.source !== 'manual') return need(`${g.name} tracks your ${g.source === 'cash' ? 'cash total' : g.source === 'debtfree' ? 'debts' : g.source}, so update the balance in Accounts instead.`);
+      if (g.source && g.source !== 'manual') return need(`${g.name} tracks your ${g.source === 'cash' ? 'cash total' : g.source === 'debtfree' ? 'debts' : g.source}, so update the balance in Accounts instead.`);
       const next = cleanGoal({ ...g, saved: round2((g.saved || 0) + add) });
       return P(`${g.name}: +${money(add)}`, [`Saved ${money(g.saved || 0)} → ${money(next.saved)} of ${money(g.target)}`], [{ store: 'goals', after: goals.map((x) => (x.id === g.id ? next : x)) }], { ring: { pct: Math.min(1, next.saved / next.target), label: g.name } });
     }

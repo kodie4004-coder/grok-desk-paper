@@ -56,7 +56,7 @@ export function previewHtml(id, p, state = 'pending') {
   const actions = state === 'pending'
     ? `${btn('Cancel', `data-nv-cancel="${id}"`)}${btn(p.nav && !p.ops.length ? 'Open' : 'Confirm', `data-nv-confirm="${id}"`, 'pri')}`
     : done ? `${p.ops.length ? btn('Undo', `data-nv-undo="${id}"`) : ''}${p.exportSettings ? btn('Export settings.json', 'data-nv-export') : ''}${p.ics ? btn('Add to calendar', 'data-nv-ics') : ''}` : '';
-  return `<article class="nv-card nv-prev is-${state} ${esc(p.tone || '')}" data-nv-card="${id}"><header>${face(done ? 'happy' : 'idle')}<h3>${esc(p.title)}</h3><span class="nv-tag">${esc(tags[state])}</span></header>
+  return `<article class="nv-card nv-prev is-${state} ${esc(p.tone || '')}" data-nv-card="${id}"><header>${face(done ? 'happy' : 'idle')}<h3>${esc(p.title)}</h3><span class="nv-tag">${esc(tags[state])}</span>${p.via === 'model' ? '<span class="nv-tag nv-ai" title="Understood by the AI model, checked by the app">AI</span>' : ''}</header>
     <div class="nv-prev-b">${visualHtml(p)}<ul class="nv-lines">${(p.lines || []).map((l) => `<li>${esc(l)}</li>`).join('')}</ul></div>
     ${p.note ? `<p class="nv-foot">${esc(p.note)}</p>` : ''}${actions ? `<div class="nv-act">${actions}</div>` : ''}</article>`;
 }
@@ -95,7 +95,7 @@ export function entryHtml(e) {
   return '';
 }
 
-export function novaHtml({ hero = {}, feed = [], chips = SUGGESTIONS, busy = false } = {}) {
+export function novaHtml({ hero = {}, feed = [], chips = SUGGESTIONS, busy = false, ai = '' } = {}) {
   return `<div class="nv-wrap ${feed.length > 1 ? 'nv-compact' : ''}">
   <header class="nv-bar"><span class="badge paper">PAPER · LIVE OFF</span><button type="button" class="nv-x" data-nova-close aria-label="Close ${MANAGER_NAME}">✕</button></header>
   ${novaHeroHtml(hero)}
@@ -103,7 +103,7 @@ export function novaHtml({ hero = {}, feed = [], chips = SUGGESTIONS, busy = fal
   <div class="nv-dock">
     <div class="nv-chips" role="list">${chips.map((c) => `<button type="button" class="chip" role="listitem" data-nv-cmd="${esc(c)}">${esc(c)}</button>`).join('')}</div>
     <form class="nv-ask" data-nv-ask><label class="sr" for="novaIn">Ask ${MANAGER_NAME}</label><input id="novaIn" name="q" autocomplete="off" enterkeyhint="send" maxlength="300" placeholder="Tell ${MANAGER_NAME} what you want…"><button type="submit" class="btn pri" aria-label="Send">↑</button></form>
-    <p class="nv-fine">Rule-based, in your browser. No AI keys. Paper only · not financial advice.</p>
+    <p class="nv-fine">${ai ? `AI helps read your words; the app checks every change. <button type="button" class="linkish" data-nv-ai>${ai === 'on' ? 'Turn AI off' : 'Turn AI on'}</button> No keys in the app.` : 'Rule-based, in your browser. No AI keys.'} Paper only · not financial advice.</p>
   </div></div>`;
 }
 

@@ -53,6 +53,7 @@ import { cleanPortfolio, cleanTicker, splitBuyIn, validDoc as validPriceDoc } fr
 import { portfoliosHtml, portfolioSheetHtml, builderSheetHtml } from './engine/portfolio-view.js';
 import { interpret, plan as novaPlan, briefing as novaBriefing, summary as novaSummary, cleanBudgets, cleanPlans, cleanCheckin, cleanHustles, cleanTickerWatch, checkinIcs, checkinDue, record as novaRecord, undoLast, cleanHistory, HISTORY_KEY, STORES as NOVA_STORES, MANAGER_NAME } from './engine/manager.js';
 import { novaHtml, entryHtml, novaHomeCardHtml } from './engine/nova-view.js';
+import { understand, cleanEndpoint, AI_KEY } from './engine/nova-ai.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -3719,7 +3720,7 @@ function paintNova({ scroll = true } = {}) {
   const body = $('#novaBody');
   const wrap = body.querySelector('.nv-wrap');
   if (wrap) wrap.classList.toggle('nv-compact', st.feed.length > 1);
-  if (!wrap) body.innerHTML = novaHtml({ hero: novaHero(), feed: st.feed, busy: st.busy });
+  if (!wrap) body.innerHTML = novaHtml({ hero: novaHero(), feed: st.feed, busy: st.busy, ai: ui.novaEndpoint ? (novaAiOn() ? 'on' : 'off') : '' });
   else { $('#novaFeed').innerHTML = st.feed.map(entryHtml).join('') + (st.busy ? `<p class="nv-typing" aria-label="${MANAGER_NAME} is thinking"><i></i><i></i><i></i></p>` : ''); }
   bindNova(body);
   if (scroll) { const f = $('#novaFeed'); const last = f?.lastElementChild; if (last) last.scrollIntoView({ block: 'end', behavior: novaReduced() ? 'auto' : 'smooth' }); }
@@ -3757,19 +3758,25 @@ function closeNova() {
   if (ui.tab === 'nova') { ui.tab = 'hub'; }
   render();
 }
+// Optional model endpoint from nova-config.json (no keys, just a URL).
+function novaAiOn() { return !!ui.novaEndpoint && localStorage.getItem(AI_KEY) !== '0'; }
+fetch(`nova-config.json?v=${Math.floor(Date.now() / 600e3)}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((c) => { ui.novaEndpoint = cleanEndpoint(c?.endpoint); }).catch(() => { ui.novaEndpoint = ''; });
 function novaAsk(text) {
   const st = novaState();
   const q = String(text || '').trim();
   if (!q) return;
   st.feed.push({ kind: 'me', text: q });
   st.busy = true; novaMood('work'); paintNova();
-  setTimeout(() => {
-    st.busy = false;
-    const ctx = novaCtx();
-    const action = interpret(q, ctx);
-    novaRun(action, ctx);
-    setTimeout(() => novaMood('idle'), 2400);
-  }, novaReduced() ? 0 : 520);
+  const t0 = Date.now();
+  const ctx = novaCtx();
+  understand(q, ctx, { endpoint: ui.novaEndpoint || '', enabled: novaAiOn(), online: navigator.onLine !== false }).then((action) => {
+    const wait = Math.max(0, (novaReduced() ? 0 : 520) - (Date.now() - t0));
+    setTimeout(() => {
+      st.busy = false;
+      novaRun(action, novaCtx());
+      setTimeout(() => novaMood('idle'), 2400);
+    }, wait);
+  });
 }
 function novaRun(action, ctx = novaCtx()) {
   const st = novaState();
@@ -3781,7 +3788,7 @@ function novaRun(action, ctx = novaCtx()) {
   else if (p.summary) st.feed.push({ kind: 'summary', summary: p.summary });
   else if (p.explain) st.feed.push({ kind: 'explain', explain: p.explain });
   else if (p.help) st.feed.push({ kind: 'help', plan: p });
-  else { const id = `n${++st.seq}`; st.plans[id] = p; st.feed.push({ kind: 'preview', id, plan: p, state: 'pending' }); }
+  else { const id = `n${++st.seq}`; p.via = action.via; st.plans[id] = p; st.feed.push({ kind: 'preview', id, plan: p, state: 'pending' }); }
   if (st.feed.length > 40) st.feed = st.feed.slice(-40);
   paintNova();
 }
@@ -3838,6 +3845,7 @@ function bindNova(root) {
   root.querySelectorAll('[data-nv-undo]').forEach((b) => (b.onclick = () => novaUndo(b.dataset.nvUndo)));
   root.querySelectorAll('[data-nv-export]').forEach((b) => (b.onclick = () => { novaDownload('settings.json', settingsFileText(ui.bets), 'application/json'); toast({ text: 'Saved settings.json. Commit it as data/settings.json for the runner.' }); }));
   root.querySelectorAll('[data-nv-ics]').forEach((b) => (b.onclick = () => { const c = novaStore.checkin.get(); if (c) { novaDownload('grok-desk-check-in.ics', checkinIcs(c), 'text/calendar'); toast({ text: 'Calendar file saved. Open it to add the weekly check-in.' }); } }));
+  root.querySelectorAll('[data-nv-ai]').forEach((b) => (b.onclick = () => { localStorage.setItem(AI_KEY, novaAiOn() ? '0' : '1'); toast({ text: novaAiOn() ? 'AI on. Unclear requests go to the model; you still confirm every change.' : 'AI off. Nova uses its keyword rules only.' }); $('#novaBody').innerHTML = ''; paintNova({ scroll: false }); }));
   const f = root.querySelector('[data-nv-ask]');
   if (f) f.onsubmit = (e) => { e.preventDefault(); const v = f.q.value; f.q.value = ''; novaAsk(v); };
 }
