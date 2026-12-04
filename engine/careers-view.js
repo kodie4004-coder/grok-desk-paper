@@ -5,7 +5,7 @@ import { CAREER_CATS, EDU_FILTERS, SORTS, filterCareers, growthLabel, vsMedian, 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const k = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
-export const EARN_SEGS = Object.freeze([['explore', 'Careers'], ['paths', 'Skills & pay'], ['side', 'Side income']]);
+export const EARN_SEGS = Object.freeze([['explore', 'Careers'], ['resume', 'Resume'], ['paths', 'Skills & pay'], ['side', 'Side income']]);
 export const EARN_NOTICE = 'Pay and outlook from the U.S. Bureau of Labor Statistics. National medians; pay in your area and job will differ. Educational, not career or financial advice.';
 const IRS_GIG = { name: 'IRS: Gig economy tax center', url: 'https://www.irs.gov/businesses/gig-economy-tax-center' };
 const IRS_SE = { name: 'IRS: Self-employment tax (Social Security and Medicare)', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes' };
@@ -60,9 +60,9 @@ export function careerSheetHtml(r, doc) {
 <p class="sh-note">National median; half of workers earn more, half less. Educational, not career advice.</p></div>`;
 }
 
-export function earnHtml({ seg = 'explore', doc, filters = {}, raise = null }) {
+export function earnHtml({ seg = 'explore', doc, filters = {}, raise = null, custom = null }) {
   const f = { cat: 'all', edu: 'any', sort: 'pay', q: '', ...filters };
   const tabs = `<div class="seg sv-tabs" role="tablist">${EARN_SEGS.map(([id, l]) => `<button type="button" role="tab" data-earn-seg="${id}" class="${seg === id ? 'on' : ''}" aria-selected="${seg === id}">${esc(l)}</button>`).join('')}</div>`;
-  const body = seg === 'paths' ? pathsHtml(doc, raise) : seg === 'side' ? sideHtml() : exploreHtml(doc, f);
-  return `${heroHtml(doc)}${tabs}${body}<p class="mh-notice">${esc(EARN_NOTICE)}</p>`;
+  const body = custom != null ? custom : seg === 'paths' ? pathsHtml(doc, raise) : seg === 'side' ? sideHtml() : exploreHtml(doc, f);
+  return `${custom != null ? '' : heroHtml(doc)}${tabs}${body}<p class="mh-notice">${esc(EARN_NOTICE)}</p>`;
 }
