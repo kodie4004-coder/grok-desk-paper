@@ -1,4 +1,4 @@
-// Grok Desk UI. PAPER ONLY: the engine below moves numbers, never money.
+// Questpenny UI. PAPER ONLY: the engine below moves numbers, never money.
 import { DEFAULT_SETTINGS, RESEARCH_PRIOR, calibration, settingsLocked, updateSettings, strategyHealth, participationDecision, equityDrawdown } from './engine/core.js';
 import { SLOT_IDS, SLOT_SPEC, slotStatus, emptySlots } from './engine/strategies.js';
 import { SLOT_PRIOR } from './engine/slot-prior.js';
@@ -197,7 +197,7 @@ function toast(e) {
   el.textContent = copy ? 'Copied' : (state?.mode === 'replay' ? '[REPLAY] ' : '[PAPER] ') + e.text;
   $('#toasts').prepend(el); setTimeout(() => el.remove(), copy ? 1400 : 5000);
   if (ui.notify && state?.mode !== 'replay' && 'Notification' in window && Notification.permission === 'granted' && document.hidden) {
-    try { new Notification('Grok Desk (paper)', { body: e.text, icon: 'icons/icon-192.png' }); } catch {}
+    try { new Notification('Questpenny (paper)', { body: e.text, icon: 'icons/icon-192.png' }); } catch {}
   }
 }
 
@@ -1148,7 +1148,7 @@ function settingsView(st) {
     <button class="btn wide" id="exportCsv" type="button" style="margin-top:8px">Export paper CSV</button>
     <label class="btn wide" style="margin-top:8px;display:block;text-align:center">Import paper JSON<input id="importJson" type="file" accept="application/json" hidden></label>
     <button class="btn dng wide" id="wipe" style="margin-top:8px" ${live.running ? 'disabled' : ''}>Erase local data</button></div>
-  <div class="note" style="text-align:center;margin-bottom:10px">Grok Desk paper v1 · not financial advice. Phone alerts: install the ntfy app and subscribe to the topic your assistant gave you.</div>`;
+  <div class="note" style="text-align:center;margin-bottom:10px">Questpenny paper v1 · not financial advice. Phone alerts: install the ntfy app and subscribe to the topic your assistant gave you.</div>`;
 }
 
 function loadFocus() {
@@ -1385,7 +1385,7 @@ async function loadCoins() {
     ui.coinsAt = Date.parse(board?.fetchedAt) || Date.now();
     const fresh = ui.coins.filter((c) => c.pass && !(ui.seenCoins || new Set()).has(c.ca));
     if (ui.coinAlerts && fresh.length && 'Notification' in window && Notification.permission === 'granted' && !document.hidden) {
-      try { new Notification('Grok Desk paper signal', { body: fresh.map((c) => c.symbol).join(', ') + ' passed the paper safety list. Not advice.' }); } catch {}
+      try { new Notification('Questpenny paper signal', { body: fresh.map((c) => c.symbol).join(', ') + ' passed the paper safety list. Not advice.' }); } catch {}
     }
     ui.seenCoins = new Set([...(ui.seenCoins || []), ...ui.coins.map((c) => c.ca)]);
   } catch (e) {
@@ -1665,7 +1665,7 @@ async function downloadCallCard(row) {
   g.fillRect(0, 0, 1080, 18);
   g.fillStyle = '#FFD56A';
   g.font = '700 40px sans-serif';
-  g.fillText('GROK DESK', 72, 150);
+  g.fillText('QUESTPENNY', 72, 150);
   g.font = '700 28px sans-serif';
   g.fillText('PAPER PRACTICE · NOT ADVICE', 72, 200);
   g.fillStyle = '#F4F7FB';
@@ -1692,7 +1692,7 @@ async function downloadCallCard(row) {
   if (!blob) return toast({ text: 'Could not draw the card.' });
   const file = new File([blob], 'grok-desk-paper-call.png', { type: 'image/png' });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: 'Grok Desk paper call', text: 'Paper practice. Not advice.' }); return; }
+    try { await navigator.share({ files: [file], title: 'Questpenny paper call', text: 'Paper practice. Not advice.' }); return; }
     catch { /* download instead */ }
   }
   const a = document.createElement('a');
@@ -1857,7 +1857,7 @@ async function drawShareCard(m) {
   // footer
   x.fillStyle = '#ffffff14'; x.fillRect(72, H - 150, W - 144, 2);
   if (icon) x.drawImage(icon, 72, H - 124, 72, 72);
-  x.fillStyle = '#ffffff'; x.font = `850 40px ${sans}`; x.fillText('Grok Desk', 164, H - 80);
+  x.fillStyle = '#ffffff'; x.font = `850 40px ${sans}`; x.fillText('Questpenny', 164, H - 80);
   x.fillStyle = '#7d8a99'; x.font = `600 26px ${mono}`; x.fillText(SHARE_URL, 164, H - 44);
   return new Promise((ok) => c.toBlob(ok, 'image/png'));
 }
@@ -1869,10 +1869,10 @@ async function shareCard(kind, id, btn) {
   if (btn) btn.disabled = true;
   try {
     const blob = await drawShareCard(m);
-    const name = `grok-desk-${kind}-${String(kind === 'bot' ? id : src.symbol).replace(/[^a-z0-9-]/gi, '')}.png`;
+    const name = `questpenny-${kind}-${String(kind === 'bot' ? id : src.symbol).replace(/[^a-z0-9-]/gi, '')}.png`;
     const file = new File([blob], name, { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) {
-      await navigator.share({ files: [file], title: 'Grok Desk · paper trading', text: `${m.title} on Grok Desk (paper trading, not real money)` }).catch(() => {});
+      await navigator.share({ files: [file], title: 'Questpenny · paper trading', text: `${m.title} on Questpenny (paper trading, not real money)` }).catch(() => {});
     } else {
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
@@ -2579,7 +2579,7 @@ function mountSplash() {
     const el = document.createElement('div');
     el.id = 'splash';
     el.setAttribute('aria-hidden', 'true');
-    const title = '<p class="splash-title">Grok Desk<span>Paper</span></p>';
+    const title = '<p class="splash-title"><img src="icons/icon-192.png" width="72" height="72" alt="">Questpenny<span>Learn money · play smart · paper only</span></p>';
     if (splashMotionOk()) {
       el.innerHTML = `<video class="splash-media" width="720" height="1280" poster="splash/splash.webp" muted autoplay loop playsinline preload="metadata" fetchpriority="low"><source src="splash/splash.webm" type="video/webm"><source src="splash/splash.mp4" type="video/mp4"></video>${title}`;
       const video = el.querySelector('video');
@@ -2680,7 +2680,7 @@ function showIntro() {
   el.querySelectorAll('[data-intro]').forEach((dot) => (dot.onclick = () => go(Number(dot.dataset.intro))));
   const copy = el.querySelector('#introCopy');
   if (copy) copy.onclick = async () => {
-    const text = 'Copy the contract address from the Coins tab, then paste it into pump.fun or fomo yourself. Grok Desk cannot place that order.';
+    const text = 'Copy the contract address from the Coins tab, then paste it into pump.fun or fomo yourself. Questpenny cannot place that order.';
     try { await navigator.clipboard.writeText(text); } catch { /* the card still says the step */ }
     haptic(12);
     toast({ kind: 'copy', text: 'Copied the reminder. Not a contract address.' });
@@ -2883,7 +2883,7 @@ async function drawCalendarCard(m) {
   });
   x.fillStyle = '#ffffff14'; x.fillRect(72, H - 150, W - 144, 2);
   if (icon) x.drawImage(icon, 72, H - 124, 72, 72);
-  x.fillStyle = '#ffffff'; x.font = `850 40px ${sans}`; x.fillText('Grok Desk', 164, H - 80);
+  x.fillStyle = '#ffffff'; x.font = `850 40px ${sans}`; x.fillText('Questpenny', 164, H - 80);
   x.fillStyle = '#7d8a99'; x.font = `600 24px ${mono}`; x.fillText('Paper bets at $2, after fees', 164, H - 44);
   return new Promise((ok) => c.toBlob(ok, 'image/png'));
 }
@@ -2896,9 +2896,9 @@ async function shareCalendar(btn) {
   if (btn) btn.disabled = true;
   try {
     const blob = await drawCalendarCard(m);
-    const name = `grok-desk-${m.title.replace(/\s+/g, '-').toLowerCase()}.png`;
+    const name = `questpenny-${m.title.replace(/\s+/g, '-').toLowerCase()}.png`;
     const file = new File([blob], name, { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Grok Desk · paper trading', text: `${m.title} on Grok Desk (paper trading, not real money)` }).catch(() => {});
+    if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: 'Questpenny · paper trading', text: `${m.title} on Questpenny (paper trading, not real money)` }).catch(() => {});
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast({ text: 'Saved the month image (recorded $2 lines).' }); }
   } finally { if (btn) btn.disabled = false; }
 }
@@ -3140,7 +3140,7 @@ function alertsHtml() {
   const rules = alertRules();
   const tab = ui.alertTab || 'inbox';
   const ns = notifyState();
-  const nsLine = ns === 'granted' ? 'System notifications are on for this browser while Grok Desk is open.' : ns === 'denied' ? 'This browser blocked notifications. Alerts still land in this inbox.' : ns === 'unsupported' ? 'This browser has no notifications. Alerts land in this inbox.' : '<button type="button" class="btn" data-al-perm>Allow notifications</button> Only while Grok Desk is open.';
+  const nsLine = ns === 'granted' ? 'System notifications are on for this browser while Questpenny is open.' : ns === 'denied' ? 'This browser blocked notifications. Alerts still land in this inbox.' : ns === 'unsupported' ? 'This browser has no notifications. Alerts land in this inbox.' : '<button type="button" class="btn" data-al-perm>Allow notifications</button> Only while Questpenny is open.';
   const picks = (ui.coinWatch?.picks || []).filter((p) => p?.ca).slice(0, 12);
   const inboxHtml = list.length ? `<ul class="al-list">${list.map((e) => `<li class="${e.read ? '' : 'is-new'}"><b>${esc(e.title)}</b><p>${esc(e.body)}</p><time>${esc(new Date(e.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</time></li>`).join('')}</ul><div class="ctl-act"><button type="button" class="btn" data-al-read>Mark all read</button><button type="button" class="btn dng" data-al-clear>Clear inbox</button></div>` : '<div class="empty-state" role="status"><span class="es-ic" aria-hidden="true">🔔</span><b>No alerts yet</b><p>Turn on a rule, or follow a paper bot, and alerts land here. Alerts never place or size a bet.</p></div>';
   const rulesHtml = `<ul class="al-rules">${rules.map((r) => `<li><span><b>${esc(ALERT_TYPES[r.type])}</b><small>${esc(ruleText(r))}</small></span>${r.type === 'price' ? `<button type="button" class="linkbtn" data-al-del="${esc(r.id)}" aria-label="Delete ${esc(ruleText(r))}">Delete</button>` : ''}<label class="sw"><input type="checkbox" role="switch" data-al-on="${esc(r.id)}" ${r.on ? 'checked' : ''}${DEMO ? ' disabled' : ''}><span class="sr">${esc(ruleText(r))}</span><i aria-hidden="true"></i></label></li>`).join('')}</ul>
@@ -3262,7 +3262,7 @@ setInterval(checkAlerts, 15e3);
 setTimeout(() => { paintBell(); checkAlerts(); }, 4000);
 document.getElementById('bellBtn')?.addEventListener('click', () => openAlerts());
 
-// ===================== Grok Desk 2.0: Home, Grow, Learn, Me =====================
+// ===================== Money hub 2.0: Home, Grow, Learn, Me =====================
 // Money hub data stays on this device (localStorage). Rates are fetched from
 // keyless public APIs and cached for 30 minutes; nothing here moves money.
 function readJson(key, fb) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fb; } catch { return fb; } }
@@ -3844,7 +3844,7 @@ function bindNova(root) {
   root.querySelectorAll('[data-nv-cancel]').forEach((b) => (b.onclick = () => { const e = novaState().feed.find((x) => x.id === b.dataset.nvCancel); if (e) e.state = 'cancelled'; haptic(6); paintNova({ scroll: false }); }));
   root.querySelectorAll('[data-nv-undo]').forEach((b) => (b.onclick = () => novaUndo(b.dataset.nvUndo)));
   root.querySelectorAll('[data-nv-export]').forEach((b) => (b.onclick = () => { novaDownload('settings.json', settingsFileText(ui.bets), 'application/json'); toast({ text: 'Saved settings.json. Commit it as data/settings.json for the runner.' }); }));
-  root.querySelectorAll('[data-nv-ics]').forEach((b) => (b.onclick = () => { const c = novaStore.checkin.get(); if (c) { novaDownload('grok-desk-check-in.ics', checkinIcs(c), 'text/calendar'); toast({ text: 'Calendar file saved. Open it to add the weekly check-in.' }); } }));
+  root.querySelectorAll('[data-nv-ics]').forEach((b) => (b.onclick = () => { const c = novaStore.checkin.get(); if (c) { novaDownload('questpenny-check-in.ics', checkinIcs(c), 'text/calendar'); toast({ text: 'Calendar file saved. Open it to add the weekly check-in.' }); } }));
   root.querySelectorAll('[data-nv-ai]').forEach((b) => (b.onclick = () => { localStorage.setItem(AI_KEY, novaAiOn() ? '0' : '1'); toast({ text: novaAiOn() ? 'AI on. Unclear requests go to the model; you still confirm every change.' : 'AI off. Nova uses its keyword rules only.' }); $('#novaBody').innerHTML = ''; paintNova({ scroll: false }); }));
   const f = root.querySelector('[data-nv-ask]');
   if (f) f.onsubmit = (e) => { e.preventDefault(); const v = f.q.value; f.q.value = ''; novaAsk(v); };

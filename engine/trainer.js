@@ -397,7 +397,7 @@ export const STREAK_BADGES = Object.freeze([
 export function callStreak(book, now = Date.now(), offsetMin = 0) {
   const all = [...(book?.open || []), ...(book?.closed || [])].filter((c) => Number.isFinite(c?.calledAt));
   const key = (t) => new Date(t + offsetMin * 60e3).toISOString().slice(0, 10);
-  // Finished Learn lessons count as a streak day too (Grok Desk 2.0).
+  // Finished Learn lessons count as a streak day too (Money hub 2.0).
   const learned = (book?.learn || []).filter((l) => Number.isFinite(l?.at));
   const days = new Set([...all.map((c) => key(c.calledAt)), ...learned.map((l) => key(l.at))]);
   const today = key(now);

@@ -23,7 +23,7 @@ export const STORES = Object.freeze({
 });
 export const HISTORY_KEY = 'gd.manager';
 export const HISTORY_MAX = 30;
-export const LIVE_LINE = 'I can\'t move real money, place real orders or touch a wallet. Grok Desk is paper only and live trading is off in this build. What it would take is written down in docs/LIVE_READINESS.md.';
+export const LIVE_LINE = 'I can\'t move real money, place real orders or touch a wallet. Questpenny is paper only and live trading is off in this build. What it would take is written down in docs/LIVE_READINESS.md.';
 
 const round2 = (x) => Math.round(x * 100) / 100;
 export const money = (x, sign = false) => {
@@ -109,7 +109,7 @@ export function checkinIcs(c, now = Date.now()) {
   const local = `${first.getFullYear()}${p(first.getMonth() + 1)}${p(first.getDate())}T${p(first.getHours())}0000`;
   const stamp = new Date(now).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const by = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'][c.day];
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Grok Desk//Nova check-in//EN', 'BEGIN:VEVENT', `UID:gd-checkin-${by}-${c.hour}@grokdesk`, `DTSTAMP:${stamp}`, `DTSTART:${local}`, 'DURATION:PT15M', `RRULE:FREQ=WEEKLY;BYDAY=${by}`, 'SUMMARY:Weekly money check-in (Grok Desk)', 'DESCRIPTION:Open Grok Desk and ask Nova for your plan. Paper only.', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Questpenny//Nova check-in//EN', 'BEGIN:VEVENT', `UID:gd-checkin-${by}-${c.hour}@grokdesk`, `DTSTAMP:${stamp}`, `DTSTART:${local}`, 'DURATION:PT15M', `RRULE:FREQ=WEEKLY;BYDAY=${by}`, 'SUMMARY:Weekly money check-in (Questpenny)', 'DESCRIPTION:Open Questpenny and ask Nova for your plan. Paper only.', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
 }
 
 // ---------- parsing helpers ----------

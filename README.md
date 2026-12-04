@@ -1,4 +1,6 @@
-# Grok Desk (paper)
+# Questpenny (paper)
+
+**Questpenny** (formerly Grok Desk) is a whole-life money hub that teaches money, coaches better decisions and lets you practice on paper. It includes an academy, a trade coach, mini games, and Nova, the in-app manager. Educational, paper only, not financial advice. See [docs/BRAND.md](docs/BRAND.md).
 
 A phone-first Solana memecoin trading desk that trades **fake money on live market data**.
 It has no wallet, keys or order code, so it can't move real funds. The screen is a dark trading

@@ -1,6 +1,6 @@
 # Live readiness
 
-Grok Desk runs on paper money only. This page lists what has to be true
+Questpenny runs on paper money only. This page lists what has to be true
 before any real money is used, and how the code is set up so that switching
 is one reviewed change, not a rewrite.
 
