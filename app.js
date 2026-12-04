@@ -60,6 +60,10 @@ import { portfoliosHtml, portfolioSheetHtml, builderSheetHtml } from './engine/p
 import { interpret, plan as novaPlan, briefing as novaBriefing, summary as novaSummary, cleanBudgets, cleanPlans, cleanCheckin, cleanHustles, cleanTickerWatch, checkinIcs, checkinDue, record as novaRecord, undoLast, cleanHistory, HISTORY_KEY, STORES as NOVA_STORES, MANAGER_NAME } from './engine/manager.js';
 import { novaHtml, entryHtml, novaHomeCardHtml } from './engine/nova-view.js';
 import { understand, cleanEndpoint, AI_KEY } from './engine/nova-ai.js';
+import { cleanProfile, freedomPlan, moneyMoves, FREEDOM_KEY, EXAMPLE_PROFILE } from './engine/freedom.js';
+import { freedomHeroHtml, nextMoveHtml, ladderHtml as moveLadderHtml, pathCardHtml, quickNavHtml, profileSheetHtml } from './engine/freedom-view.js';
+import { cleanSavings, toggleStep, SAVINGS_KEY, CHALLENGES } from './engine/savings.js';
+import { saveHtml } from './engine/savings-view.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -234,7 +238,7 @@ setInterval(() => {
     if (due) liveTick(); else liveMark();
   }
   updateTimer();
-  maybeHealQuote();
+  if (live?.running || groupOf(ui.tab) === 'desk') maybeHealQuote();
 }, 1000);
 
 // ---------- replay ----------
@@ -1726,7 +1730,7 @@ function render() {
   if (!knownTab(ui.tab)) ui.tab = 'hub';
   const grp = groupOf(ui.tab);
   if (grp === 'desk') ui.deskLast = ui.tab;
-  v.innerHTML = grp === 'hub' ? hubView() : grp === 'grow' ? growView() : ui.tab === 'break' ? breakView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? (ui.tab === 'trust' ? trustView() : ui.tab === 'status' ? statusView() : meView(state)) : ui.tab === 'office' ? officeView() : ui.tab === 'ladder' ? ladderView() : ui.tab === 'coach' ? coachView() : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
+  v.innerHTML = grp === 'hub' ? hubView() : grp === 'save' ? saveView() : grp === 'grow' ? growView() : ui.tab === 'break' ? breakView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? (ui.tab === 'trust' ? trustView() : ui.tab === 'status' ? statusView() : meView(state)) : ui.tab === 'office' ? officeView() : ui.tab === 'ladder' ? ladderView() : ui.tab === 'coach' ? coachView() : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
   if (tabChanged) {
     ui.paintedTab = ui.tab;
     if (ui.didPaint) {
@@ -2103,7 +2107,7 @@ async function pollLivePrices() {
 // Committed JSON from the runner: refetch on focus and every minute.
 function refreshSnapshots() {
   if (document.hidden) return;
-  loadBets(true);
+  if (ui.bets || groupOf(ui.tab) === 'desk') loadBets(true);
   if (ui.morningState !== 'loading') { ui.morningState = null; loadMorning(); }
   if (ui.focusState !== 'loading') { ui.focusState = null; loadFocus(); }
 }
@@ -2304,6 +2308,7 @@ function mountSheet() {
 
 function bind() {
   mountSheet();
+  bindFreedom(document.getElementById('view'));
   document.querySelectorAll('[data-tf]').forEach((b) => (b.onclick = () => { ui.tf = b.dataset.tf; render(); }));
   document.querySelectorAll('[data-mkt]').forEach((b) => (b.onclick = () => { ui.market = b.dataset.mkt; render(); }));
   document.querySelectorAll('[data-lf]').forEach((b) => (b.onclick = () => { ui.logFilter = b.dataset.lf; render(); }));
@@ -2535,6 +2540,14 @@ async function refreshKalshi() {
   }
 }
 document.getElementById('navControls')?.addEventListener('click', () => openControls());
+// Header and Home shortcuts to the Trading lab and Me (phones hide those tabs).
+document.addEventListener('click', (e) => {
+  const g = e.target.closest?.('[data-go]');
+  if (!g || g.closest('nav.tabs')) return;
+  haptic(6);
+  ui.tab = tabFor(g.dataset.go, ui.deskLast);
+  render(); window.scrollTo(0, 0);
+});
 document.querySelectorAll('.tabs button[data-tab]').forEach((b) => (b.onclick = () => {
   haptic();
   ui.tab = tabFor(b.dataset.tab, ui.deskLast);
@@ -2635,7 +2648,8 @@ function dismissSplash() {
   dismissSplash();
   const q = new URLSearchParams(location.search);
   if (q.get('shot')) ui.shotLock = true;
-  if (!ui.shotLock) refreshKalshi();
+  // Live market quotes feed the Trading lab; Home does not need them at boot (perf budget).
+  if (!ui.shotLock) { if (live.running || groupOf(ui.tab) === 'desk') refreshKalshi(); else setTimeout(() => (window.requestIdleCallback || setTimeout)(() => refreshKalshi()), 20000); }
   if ('serviceWorker' in navigator) {
     // New versions install in the background (the worker skips waiting).
     // When one takes over an open page, offer a one-tap reload instead of
@@ -3302,7 +3316,7 @@ function loadRates(force) {
   // The repo's own files paint first; the public APIs fill in as they land.
   Promise.all([local('rates-curated.json'), local('yields.json')]).then(([cur, y]) => {
     ui.rates = { ...(ui.rates || {}), curated: cur || r.curated || null, yields: y || r.yields || null };
-    if (['hub', 'grow'].includes(ui.tab)) softRender();
+    if (['hub', 'grow', 'save'].includes(ui.tab)) softRender();
   });
   Promise.all([curve, json(IBOND_URL), json(AUCTIONS_URL), json(CPI_URL)]).then(([c, ib, au, cpi]) => {
     const cur = ui.rates || {};
@@ -3311,7 +3325,7 @@ function loadRates(force) {
     if (!c && !ib && !cpi) next.at = Date.now() - RATES_TTL + 2 * 60e3; // retry in 2 minutes
     ui.rates = next;
     try { localStorage.setItem('gd.rates', JSON.stringify(next)); } catch { /* full */ }
-  }).finally(() => { ui.ratesBusy = false; if (['hub', 'grow'].includes(ui.tab)) softRender(); });
+  }).finally(() => { ui.ratesBusy = false; if (['hub', 'grow', 'save'].includes(ui.tab)) softRender(); });
 }
 function loadReturns() {
   if (ui.returns || ui.returnsBusy) return;
@@ -3374,9 +3388,12 @@ function deskSwitchHtml() {
   return `<nav class="desk-sw" aria-label="Desk pages">${seg}<div class="chips desk-x"><button type="button" class="chip is-coach ${ui.tab === 'coach' ? 'on' : ''}" data-tabjump="coach">◆ Trade coach</button><button type="button" class="chip is-draft" data-draft>✎ Draft a bet</button>${extra.map(([t, l]) => `<button type="button" class="chip ${ui.tab === t ? 'on' : ''}" data-tabjump="${t}">${l}</button>`).join('')}</div></nav>`;
 }
 
+function freedomProfile() { if (!ui.freedom) ui.freedom = cleanProfile(readJson(FREEDOM_KEY, {})); return ui.freedom; }
+function saveFreedom(p) { ui.freedom = cleanProfile(p); try { localStorage.setItem(FREEDOM_KEY, JSON.stringify(ui.freedom)); } catch { /* full */ } }
+function savingsStore() { if (!ui.savings) ui.savings = cleanSavings(readJson(SAVINGS_KEY, {})); return ui.savings; }
+function saveSavings(x) { ui.savings = cleanSavings(x); try { localStorage.setItem(SAVINGS_KEY, JSON.stringify(ui.savings)); } catch { /* full */ } }
 function hubView() {
   loadRates();
-  loadBets();
   const accts = accounts();
   const nw = netWorth(accts);
   const rows = rateRows();
@@ -3389,23 +3406,101 @@ function hubView() {
   if (Number.isFinite(r.cpi?.yoy)) chips.push({ k: 'Inflation', v: `${r.cpi.yoy.toFixed(1)}%` });
   const t10 = curveRate(r.curve, '10Y');
   if (t10 != null) chips.push({ k: '10-yr', v: `${t10.toFixed(2)}%` });
-  const d = betsDocView();
-  let deskLine = '';
-  let deskCard = '';
-  if (d) {
-    const rowsB = viewRows(d, ui.bets, betsLive());
-    const t = betTotals(rowsB, d);
-    const sess = state ? equityNow(state) - state.startBank : null;
-    deskCard = deskPnlHtml({ betsNet: t.net, betsToday: d.simPending ? null : t.todayNet, open: t.open, sessionNet: sess, fresh: freshHtml(d.generatedAt, { liveMs: 6 * 60e3, staleMs: 20 * 60e3 }, 'Runner snapshot') });
-    deskLine = `Desk: <b>${t.open}</b> open paper bets${t.todayNet != null ? `, <b class="${t.todayNet >= 0 ? 'g' : 'r'}">${betMoney(t.todayNet, true)}</b> today` : ''}. <button type="button" class="linkish" data-mh-desk="bets">Bets ›</button>`;
-  } else deskCard = `<section class="bmini" aria-busy="true">${skelHtml('table', 2)}</section>`;
   const debt = priciestDebt(accts);
-  return hubHtml({ nw, accounts: accts, goals: goalRows(), brief: { chips, desk: deskLine, date: new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }, deskCard, callIt: callItCard(), debtTip: debt }).replace('</section>', () => `</section>${novaHomeCardHtml(novaBriefing(novaCtx()))}${questStartHtml()}`) + trustStripHtml();
+  const prof = freedomProfile();
+  const plan = freedomPlan(prof, accts);
+  const moves = moneyMoves(prof, accts);
+  // Home no longer loads the bets snapshot (about 420 KB): the desk P&L lives in the Trading lab.
+  const lab = `<button type="button" class="linkish" data-go="desk">Open the Trading lab ›</button>`;
+  const roadmap = freedomHeroHtml(plan, { reduced: novaReduced() }) + `<div class="fr-cols">${nextMoveHtml(moves)}${moveLadderHtml(moves)}</div>` + pathCardHtml(plan);
+  const quick = quickNavHtml(homeQuick());
+  const money = hubHtml({ nw, accounts: accts, goals: goalRows(), brief: { chips, desk: `Paper bots and the trade desk: ${lab}`, date: new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }, deskCard: '', callIt: '', debtTip: debt }).replace('</section>', () => `</section>${novaHomeCardHtml(novaBriefing(novaCtx()))}`);
+  return roadmap + quick + money + trustStripHtml();
 }
+function homeQuick() {
+  return [
+    ['save', 'brand/save-sm.webp', 'Smart savings', 'Budget, emergency fund, debt payoff'],
+    ['grow', 'brand/invest-sm.webp', 'Invest', 'Rates, portfolios, time machine'],
+    ['learn', 'brand/academy-sm.webp', 'Learn & play', 'Lessons and money games'],
+    ['desk', 'brand/lab-sm.webp', 'Trading lab', 'Paper bots and the trade desk'],
+  ];
+}
+function saveView() {
+  loadRates();
+  const accts = accounts();
+  const nw = netWorth(accts);
+  const st = savingsStore();
+  const cur = (ui.rates?.curated?.rows || []);
+  const pick = (id) => cur.find((x) => x.id === id);
+  const lbl = { hysa: 'Top high-yield savings', mmf: 'Money market funds (avg)', 'cd-top': 'Top 1-year CDs', 'cd-avg': 'National average 12-month CD' };
+  const rows = ['hysa', 'mmf', 'cd-top', 'cd-avg'].map(pick).filter(Boolean).map((x) => ({ label: lbl[x.id], rate: Number(x.rate), source: x.source }));
+  const acctDebts = accts.filter((a) => a.kind === 'debt' && a.balance > 0).map((a) => ({ name: a.name, balance: a.balance, apr: a.rate ?? 0, min: 0 }));
+  return saveHtml({ seg: ui.save || 'budget', profile: freedomProfile(), cash: st.cash ?? nw.by.cash, store: st, rates: { hysa: pick('hysa') ? { rate: Number(pick('hysa').rate) } : null, rows }, acctDebts });
+}
+function openFreedomSheet() {
+  openSheet(profileSheetHtml(freedomProfile()));
+  const f = document.querySelector('[data-fr-form]');
+  if (f) f.onsubmit = (e) => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(f));
+    saveFreedom({ ...d, example: false });
+    haptic(10); closeSheet(); render(); toast({ text: 'Roadmap saved on this device.' });
+  };
+}
+function goMove(id) {
+  const m = moneyMoves(freedomProfile(), accounts()).moves.find((x) => x.id === id);
+  if (!m) return;
+  if (m.id === 'budget' && !moneyMoves(freedomProfile(), accounts()).moves[0].done) { openFreedomSheet(); return; }
+  if (m.go.tab === 'learn' && m.go.lesson) { ui.tab = 'learn'; render(); window.scrollTo(0, 0); openLesson(m.go.lesson); return; }
+  ui.tab = m.go.tab; if (m.go.seg) ui.save = m.go.seg; render(); window.scrollTo(0, 0);
+}
+function bindFreedom(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-fr]').forEach((b) => (b.onclick = () => {
+    haptic(8);
+    const k = b.dataset.fr;
+    if (k === 'setup') openFreedomSheet();
+    else if (k === 'example') { saveFreedom(EXAMPLE_PROFILE); render(); toast({ text: 'Example numbers loaded. They are not yours: edit or clear them anytime.' }); }
+    else if (k === 'clear') { saveFreedom({}); render(); }
+  }));
+  root.querySelectorAll('[data-fr-go]').forEach((b) => (b.onclick = () => { haptic(6); goMove(b.dataset.frGo); }));
+  root.querySelectorAll('[data-save-seg]').forEach((b) => (b.onclick = () => { haptic(6); ui.save = b.dataset.saveSeg; render(); }));
+  root.querySelectorAll('[data-sv-in]').forEach((inp) => (inp.onchange = () => {
+    const k = inp.dataset.svIn; const v = inp.value === '' ? null : Number(inp.value);
+    if (k === 'takeHome' || k === 'spend') saveFreedom({ ...freedomProfile(), [k]: v, example: false });
+    else saveSavings({ ...savingsStore(), [k]: v });
+    softRenderKeep(k);
+  }));
+  root.querySelectorAll('[data-sv-months]').forEach((b) => (b.onclick = () => { saveSavings({ ...savingsStore(), months: Number(b.dataset.svMonths) }); render(); }));
+  root.querySelectorAll('[data-sv-step]').forEach((b) => (b.onclick = () => {
+    const [id, i] = b.dataset.svStep.split(':');
+    const before = savingsStore().challenges[id]?.done.length || 0;
+    saveSavings(toggleStep(savingsStore(), id, Number(i)));
+    const after = savingsStore().challenges[id]?.done.length || 0;
+    const c = CHALLENGES.find((x) => x.id === id);
+    haptic(after > before ? 10 : 4);
+    if (after > before && c && after === c.steps) { burst('level'); toast({ text: `${c.title} complete. That habit is yours now.` }); }
+    render();
+  }));
+  root.querySelectorAll('[data-sv-kept]').forEach((f) => (f.onsubmit = (e) => {
+    e.preventDefault(); const id = f.dataset.svKept; const v = Number(new FormData(f).get('v')) || 0; if (v <= 0) return;
+    const st = savingsStore(); const cur = st.challenges[id] || { started: Date.now(), done: [], kept: 0 };
+    saveSavings({ ...st, challenges: { ...st.challenges, [id]: { ...cur, kept: (cur.kept || 0) + v } } }); haptic(8); render();
+  }));
+  root.querySelectorAll('[data-sv-adddebt]').forEach((f) => (f.onsubmit = (e) => {
+    e.preventDefault(); const d = Object.fromEntries(new FormData(f)); const st = savingsStore();
+    saveSavings({ ...st, debts: [...st.debts, { name: d.name, balance: Number(d.balance), apr: Number(d.apr), min: Number(d.min) || 0 }] }); haptic(8); render();
+  }));
+  root.querySelectorAll('[data-sv-deldebt]').forEach((b) => (b.onclick = () => { const st = savingsStore(); saveSavings({ ...st, debts: st.debts.filter((_, i) => i !== Number(b.dataset.svDeldebt)) }); render(); }));
+}
+function softRenderKeep() { const y = window.scrollY; render(); window.scrollTo(0, y); }
 
+function labBannerHtml() {
+  return '<button type="button" class="lab-banner" data-go="desk"><img src="brand/lab-sm.webp" alt="" width="480" height="268" loading="lazy" decoding="async"><span><b>Trading lab</b><small>Paper bots, prediction bets, coins and the trade coach</small></span><em>PAPER</em></button>';
+}
 function growView() {
   const seg = ui.grow || 'rates';
-  const top = segHtml([['rates', 'Rate board'], ['portfolios', 'Portfolios'], ['time', 'Time Machine'], ['avenues', 'Avenues']], seg, 'data-grow-seg');
+  const top = labBannerHtml() + segHtml([['rates', 'Rate board'], ['portfolios', 'Portfolios'], ['time', 'Time Machine'], ['avenues', 'Avenues']], seg, 'data-grow-seg');
   if (seg === 'portfolios') { loadPortfolioPrices(); return top + portfoliosHtml({ list: portfolios(), doc: ui.pfPrices, failed: !!ui.pfFailed }); }
   if (seg === 'rates') { loadRates(); const r = ui.rates || {}; return top + rateBoardHtml({ rows: rateRows(), curve: r.curve, cpi: r.cpi, auctions: r.auctions || [], curated: r.curated, yields: r.yields, status: { live: r.live }, open: ui.mhOpen || '' }); }
   if (seg === 'time') { loadReturns(); return top + timeMachineHtml(tmParams(), ui.returns); }

@@ -34,7 +34,20 @@ try {
   await page.waitForSelector('.mh-hero-btn', { timeout: 6000 }).catch((e) => logs.push(e.message));
   const hub = await page.locator('#view').innerText();
   if (!/net worth/i.test(hub) || !/not financial advice/i.test(hub) || !/today/i.test(hub)) fails.push('home hub\n' + hub.slice(0, 400));
-  if ((await page.locator('nav.tabs button[data-tab]').count()) !== 5) fails.push('nav should have five tabs');
+  if ((await page.locator('nav.tabs button[data-tab]').count()) !== 6) fails.push('nav should have six tabs (four on phones plus the lab and Me)');
+  if (!(await page.locator('.fr-hero').count()) || !(await page.locator('.fr-ladder .fr-step').count())) fails.push('freedom roadmap missing on Home');
+  await page.locator('[data-fr="example"]').click();
+  await page.waitForSelector('.fr-chart', { timeout: 4000 }).catch((e) => logs.push(e.message));
+  if (!/example numbers/i.test(await page.locator('.fr-hero').innerText())) fails.push('example roadmap must be labeled');
+  if (!/fi number/i.test(await page.locator('.fr-hero').innerText())) fails.push('FI number missing');
+  await page.locator('nav.tabs button[data-tab="save"]').click();
+  await page.waitForSelector('.sv-stack', { timeout: 4000 }).catch((e) => logs.push(e.message));
+  for (const seg of ['emergency', 'hysa', 'debt', 'challenges']) { await page.locator(`[data-save-seg="${seg}"]`).click(); await page.waitForTimeout(80); }
+  await page.locator('.sv-cell').first().click();
+  if (!(await page.locator('.sv-cell.on').count())) fails.push('savings challenge check-in');
+  await page.locator('[data-save-seg="hysa"]').click();
+  await page.waitForSelector('.sv-vs', { timeout: 6000 }).catch((e) => logs.push(e.message));
+  if (!/fdic/i.test(await page.locator('#view').innerText())) fails.push('high-yield planner must cite FDIC');
   await page.locator('nav.tabs button[data-tab="grow"]').click();
   await page.waitForSelector('.mh-rates', { timeout: 6000 }).catch((e) => logs.push(e.message));
   const grow = await page.locator('#view').innerText();
@@ -82,7 +95,7 @@ try {
   await page.locator('[data-learn-seg="break"]').click();
   if ((await page.locator('.bk-game').count()) !== 4) fails.push('break games');
   if (!/never touch money/i.test(await page.locator('#view').innerText())) fails.push('break notice');
-  await page.locator('nav.tabs button[data-tab="desk"]').click();
+  await page.locator('header [data-go="desk"]').click();
   await page.waitForSelector('section.hero2 .hero2-num', { timeout: 6000 }).catch((e) => logs.push(e.message));
   await page.waitForSelector('.agent-grid .agent', { timeout: 6000 }).catch((e) => logs.push(e.message));
   const desk = await page.locator('#view').innerText();
@@ -133,14 +146,14 @@ try {
   const score = await page.locator('#view').innerText();
   if (!/focus/i.test(score)) fails.push('score focus\n' + score.slice(0, 200));
   if (!/ready for real money/i.test(score) || !/hype check/i.test(score) || !/new research upgrades/i.test(score) || !/jev check/i.test(score) || !/early entry/i.test(score) || !/shadow/i.test(score)) fails.push('score\n' + score.slice(0, 400));
-  await page.locator('nav.tabs button[data-tab="me"]').click();
+  await page.locator('header [data-go="me"]').click();
   if (!/not financial advice/i.test(await page.locator('.mh-me-notice').innerText().catch(() => ''))) fails.push('me notice missing');
   if (!/paper · live off/i.test(await page.locator('.live-ready').innerText().catch(() => ''))) fails.push('live readiness card missing');
-  await page.locator('nav.tabs button[data-tab="desk"]').click();
+  await page.locator('header [data-go="desk"]').click();
   await page.locator('.desk-x button[data-tabjump="calendar"]').click();
   await page.waitForSelector('.pcal .cal-grid', { timeout: 8000 }).catch((e) => logs.push(e.message));
   if (!/after fees/i.test(await page.locator('.pcal').innerText().catch(() => ''))) fails.push('calendar missing');
-  await page.locator('nav.tabs button[data-tab="me"]').click();
+  await page.locator('header [data-go="me"]').click();
   if (await page.locator('input[type="checkbox"][disabled]').count() < 1) fails.push('live execution toggle');
   await page.setViewportSize({ width: 430, height: 932 });
   await page.locator('nav.tabs button[data-tab="hub"]').click();

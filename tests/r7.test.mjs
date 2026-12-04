@@ -105,8 +105,9 @@ test('lessons award XP once and count as a streak day', () => {
   assert.equal(answerLesson(book, 'nope', 0, t).ok, false);
 });
 
-test('nav: five tabs, old ids keep their group, Desk returns to the last page', () => {
-  assert.deepEqual([...NAV_TABS], ['hub', 'grow', 'desk', 'learn', 'me']);
+test('nav: freedom tabs first, old ids keep their group, the Trading lab returns to the last page', () => {
+  assert.deepEqual([...NAV_TABS], ['hub', 'save', 'grow', 'learn', 'desk', 'me']);
+  assert.equal(groupOf('save'), 'save');
   for (const t of ['home', 'bets', 'coins', 'brain', 'train', 'arena', 'calendar', 'predict', 'score', 'agents', 'activity', 'more']) { assert.equal(groupOf(t), 'desk', t); assert.ok(knownTab(t)); }
   assert.equal(groupOf('settings'), 'me');
   assert.equal(groupOf('nope'), 'hub'); assert.equal(knownTab('nope'), false);
@@ -114,14 +115,14 @@ test('nav: five tabs, old ids keep their group, Desk returns to the last page', 
   assert.deepEqual([...DESK_SEGS], ['home', 'office', 'bets', 'coins', 'brain']);
   for (const t of ['office', 'ladder']) assert.equal(groupOf(t), 'desk', t);
   for (const t of ['trust', 'status']) assert.equal(groupOf(t), 'me', t);
-  assert.deepEqual(shortcutFor({ key: '3' }), { type: 'tab', tab: 'desk' });
+  assert.deepEqual(shortcutFor({ key: '5' }), { type: 'tab', tab: 'desk' });
   assert.deepEqual(shortcutFor({ key: 'b' }), { type: 'tab', tab: 'bets' });
   const app = fs.readFileSync('app.js', 'utf8');
   assert.match(app, /const ui = \{ tab: 'hub'/);
   assert.match(app, /ui\.tab = tabFor\(b\.dataset\.tab, ui\.deskLast\)/);
   assert.match(app, /knownTab\(want\) \? want : 'hub'/, 'old ?tab= links still land');
   const html = fs.readFileSync('index.html', 'utf8');
-  for (const [t, l] of [['hub', 'Home'], ['grow', 'Grow'], ['desk', 'Desk'], ['learn', 'Learn'], ['me', 'Me']]) assert.match(html, new RegExp(`data-tab="${t}"[^>]*>.*${l}<kbd>`));
+  for (const [t, l] of [['hub', 'Home'], ['save', 'Save'], ['grow', 'Invest'], ['learn', 'Learn'], ['desk', 'Trading lab'], ['me', 'Me']]) assert.match(html, new RegExp(`data-tab="${t}"[^>]*>.*${l}<kbd>`));
 });
 
 const XML = `<feed><entry><content><m:properties><d:NEW_DATE m:type="Edm.DateTime">2026-11-24T00:00:00</d:NEW_DATE><d:BC_1MONTH m:type="Edm.Double">4.30</d:BC_1MONTH><d:BC_3MONTH m:type="Edm.Double">4.33</d:BC_3MONTH><d:BC_10YEAR m:type="Edm.Double">4.80</d:BC_10YEAR></m:properties></content></entry><entry><content><m:properties><d:NEW_DATE m:type="Edm.DateTime">2026-11-25T00:00:00</d:NEW_DATE><d:BC_1MONTH m:type="Edm.Double">4.31</d:BC_1MONTH><d:BC_3MONTH m:type="Edm.Double">4.34</d:BC_3MONTH><d:BC_1YEAR m:type="Edm.Double">4.56</d:BC_1YEAR><d:BC_10YEAR m:type="Edm.Double">4.85</d:BC_10YEAR><d:BC_30YEAR m:type="Edm.Double">5.24</d:BC_30YEAR></m:properties></content></entry></feed>`;

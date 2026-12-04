@@ -31,7 +31,7 @@ test('the document points at the svg favicon, 32px icon, ico, 180px apple touch,
 
 test('social cards use the webp preview and a png fallback on the pages origin', () => {
   assert.match(html, /property="og:title" content="Questpenny · Paper"/);
-  assert.match(html, /property="og:description" content="Questpenny: learn money, play smart, practice on paper\.[^"]*paper only, not financial advice\."/);
+  assert.match(html, /property="og:description" content="Questpenny: your road to financial freedom\.[^"]*paper only, not financial advice\."/);
   assert.doesNotMatch(html + JSON.stringify(manifest), /Grok/, 'no Grok in the shipped brand');
   assert.match(html, /property="og:image" content="https:\/\/kodie4004-coder\.github\.io\/grok-desk-paper\/social\/og-image\.webp"/);
   assert.match(html, /property="og:image" content="https:\/\/kodie4004-coder\.github\.io\/grok-desk-paper\/social\/og-image\.png"/);
@@ -42,10 +42,10 @@ test('social cards use the webp preview and a png fallback on the pages origin',
 });
 
 test('splash and empty states use the delivered art and the cache version moved', () => {
-  assert.match(sw, /grokdesk-v55/);
+  assert.match(sw, /grokdesk-v56/);
   assert.doesNotMatch(sw, /grokdesk-v38/);
   assert.match(sw, /cache: 'no-cache'/);
-  assert.match(html, /app\.js\?v=44/);
+  assert.match(html, /app\.js\?v=45/);
   assert.match(app, /updateViaCache: 'none'/);
   assert.match(app, /splash\/splash\.webm/);
   assert.match(app, /splash\/splash\.mp4/);
