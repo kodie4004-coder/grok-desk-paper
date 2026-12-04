@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webm': 'video/webm', '.mp4': 'video/mp4', '.ico': 'image/vnd.microsoft.icon' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webm': 'video/webm', '.mp4': 'video/mp4', '.ico': 'image/vnd.microsoft.icon' };
 const root = fileURLToPath(new URL('..', import.meta.url));
 const server = createServer(async (req, res) => {
   const rel = decodeURIComponent(new URL(req.url, 'http://x').pathname).replace(/^\/+/, '') || 'index.html';
@@ -77,6 +77,18 @@ try {
   await page.locator('[data-rs-tpl="compact"]').click();
   if (!(await page.locator('.rs-doc.t-compact').count())) fails.push('template switch');
   if (!(await page.evaluate(() => JSON.parse(localStorage.getItem('gd.resume') || '{}').contact?.name === 'Smoke Tester'))) fails.push('resume autosave');
+  await page.locator('[data-rs-mode="import"]').click();
+  await page.setInputFiles('[data-rs-file]', new URL('../tests/fixtures/resume-example.pdf', import.meta.url).pathname);
+  await page.waitForSelector('.rs-imp-res', { timeout: 15000 }).catch((e) => logs.push(e.message));
+  if (!/2 jobs/.test(await page.locator('.rs-found').innerText().catch(() => ''))) fails.push('PDF import (pdf.js)');
+  await page.setInputFiles('[data-rs-file]', new URL('../tests/fixtures/resume-example.docx', import.meta.url).pathname);
+  await page.waitForTimeout(600);
+  if (!/2 jobs/.test(await page.locator('.rs-found').innerText().catch(() => ''))) fails.push('DOCX import');
+  await page.locator('[data-rs-imp="match"]').click();
+  await page.waitForSelector('.mt-card', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  if ((await page.locator('.mt-card').count()) !== 5) fails.push('career match cards');
+  const mt = await page.locator('#view').innerText();
+  if (!/Electricians/.test(mt) || !/not a prediction/i.test(mt) || !/O\*NET/.test(mt)) fails.push('career match content');
   page.once('dialog', (d) => d.accept());
   await page.locator('[data-rs-del]').click();
   await page.waitForTimeout(300);
@@ -84,7 +96,8 @@ try {
   await page.locator('[data-earn-seg="paths"]').click();
   if (!/education pays/i.test(await page.locator('#view').innerText())) fails.push('education pays card');
   await page.locator('nav.tabs button[data-tab="grow"]').click();
-  await page.waitForSelector('.mv-card', { timeout: 6000 }).catch((e) => logs.push(e.message));
+  // The board renders before live rates land, so wait for the full list instead of the first card.
+  await page.waitForFunction(() => document.querySelectorAll('.mv-card').length >= 4, null, { timeout: 8000 }).catch((e) => logs.push(e.message));
   if ((await page.locator('.mv-card').count()) < 4) fails.push('money moves');
   if (!/not personal advice/i.test(await page.locator('#view').innerText())) fails.push('money moves notice');
   await page.locator('button[data-grow-seg="analyst"]').click();

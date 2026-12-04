@@ -9,7 +9,7 @@ export const MOODS = Object.freeze({ idle: 'nova/nova.webp', think: 'nova/nova-t
 const face = (mood, size = 36) => `<img class="nv-face" src="${MOODS[mood] || MOODS.idle}" width="${size}" height="${size}" alt="" decoding="async">`;
 
 export const SUGGESTIONS = Object.freeze([
-  'Plan for today', 'How am I doing', 'Save $3,000 for an emergency fund', 'Budget $400 a month for groceries',
+  'Plan for today', 'What career fits me', 'Build my resume', 'How am I doing', 'Save $3,000 for an emergency fund', 'Budget $400 a month for groceries',
   'Build a three-fund portfolio with $1,000', 'Alert me when BTC is above 100k', 'Weekly check-in Sunday 6pm',
   'What if I invest $200 a month for 30 years', 'Explain break-even', 'Draft a bet',
 ]);
@@ -64,6 +64,10 @@ export function previewHtml(id, p, state = 'pending') {
 export function blockedHtml(p) {
   return `<article class="nv-card nv-block" role="alert"><header>${face('caution')}<h3>${esc(p.title)}</h3><span class="nv-tag">Paper only</span></header><p>${esc(p.lines[0])}</p><a class="btn" href="${LIVE_READINESS_URL}" target="_blank" rel="noopener">Read LIVE_READINESS</a></article>`;
 }
+export function careerChatHtml(e) {
+  const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
+  return `<article class="nv-card nv-career"><header>${face('idle')}<h3>${esc(e.title)}</h3><span class="nv-tag">on this device</span></header><p>${esc(e.text)}</p>${(e.top || []).length ? `<ul class="nv-list">${e.top.map((m) => `<li class="nv-it"><span class="nv-ic" aria-hidden="true">${m.score}</span><div><b>${esc(m.title)}</b><p>${usd(m.pay)} median pay (BLS) · ${m.growth > 0 ? '+' : ''}${m.growth}% by 2035</p></div></li>`).join('')}</ul>` : ''}<div class="nv-acts">${(e.actions || []).map(([id, label], i) => `<button type="button" class="btn ${i ? '' : 'pri'} sm" data-nv-rs="${esc(id)}">${esc(label)}</button>`).join('')}</div>${e.top?.length ? '<p class="nv-foot">Fit is a keyword match with O*NET job profiles, not a prediction. Educational, not career advice.</p>' : ''}</article>`;
+}
 export function needHtml(text) {
   return `<article class="nv-card nv-need">${face('think')}<p>${esc(text)}</p></article>`;
 }
@@ -90,6 +94,7 @@ export function entryHtml(e) {
   if (e.kind === 'explain') return explainHtml(e.explain);
   if (e.kind === 'summary') return summaryHtml(e.summary);
   if (e.kind === 'help') return helpHtml(e.plan);
+  if (e.kind === 'career') return careerChatHtml(e);
   if (e.kind === 'note') return `<p class="nv-note">${esc(e.text)}</p>`;
   if (e.kind === 'preview') return previewHtml(e.id, e.plan, e.state);
   return '';
