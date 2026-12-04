@@ -73,7 +73,12 @@ try {
   await page.locator('button[data-grow-seg="avenues"]').click();
   if ((await page.locator('.av').count()) < 15) fails.push('avenue explorer');
   await page.locator('nav.tabs button[data-tab="learn"]').click();
-  if ((await page.locator('.ls').count()) !== 10) fails.push('learn track');
+  if ((await page.locator('.ac-card').count()) !== 11) fails.push('academy courses');
+  await page.locator('.ac-cta').click();
+  await page.waitForSelector('.lp-card', { timeout: 4000 }).catch((e) => logs.push(e.message));
+  for (let i = 0; i < 3; i++) await page.locator('[data-lp-next]').click();
+  if (!(await page.locator('[data-lp-pick]').count())) fails.push('academy quiz');
+  await page.keyboard.press('Escape');
   await page.locator('nav.tabs button[data-tab="desk"]').click();
   await page.waitForSelector('section.hero2 .hero2-num', { timeout: 6000 }).catch((e) => logs.push(e.message));
   await page.waitForSelector('.agent-grid .agent', { timeout: 6000 }).catch((e) => logs.push(e.message));
