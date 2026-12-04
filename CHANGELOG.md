@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Nova AI endpoint (SW v50, app.js?v=39)
+
+Nova's model path is switched on. The app now calls the deployed Cloudflare Worker at `https://grok-desk-nova.kodie4004-5e9knf.workers.dev` (Workers AI, Llama 3.3 70B). No API key is in the client. Keyword matching stays the fallback, and real-money wording is still blocked before the model is called.
+
+
 - **mom-cheap-late** shadow challenger: the Momentum vs target rule, entered only when the ask is under 0.60 with 2 to 5 minutes left. $2 paper size, weight pinned at 0, and only rows after its added day (2026-12-04 UTC) count for the gate and the holdout; the lesson behind it is in-sample only (`tests/mom-cheap-late.test.mjs`).
 
 ### Round 10: Nova understands loose wording (SW v49, app.js?v=38)
