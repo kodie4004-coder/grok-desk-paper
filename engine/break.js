@@ -44,9 +44,9 @@ export function stepAwayNudge({ closed = [], sessionStart = 0, now = Date.now(),
 export function cleanBreak(x) {
   const o = x && typeof x === 'object' ? x : {};
   const best = {};
-  for (const k of ['runner', 'sort', 'scam', 'hilo']) if (finite(o.best?.[k])) best[k] = o.best[k];
+  for (const k of ['runner', 'sort', 'scam', 'hilo', 'freedom', 'tycoon']) if (finite(o.best?.[k])) best[k] = o.best[k];
   const plays = {};
-  for (const k of ['runner', 'sort', 'scam', 'hilo', 'breathe']) plays[k] = finite(o.plays?.[k]) ? Math.max(0, Math.floor(o.plays[k])) : 0;
+  for (const k of ['runner', 'sort', 'scam', 'hilo', 'breathe', 'freedom', 'tycoon']) plays[k] = finite(o.plays?.[k]) ? Math.max(0, Math.floor(o.plays[k])) : 0;
   return { xp: finite(o.xp) ? Math.max(0, Math.floor(o.xp)) : 0, best, plays, perfectSort: !!o.perfectSort, lastNudgeAt: finite(o.lastNudgeAt) ? o.lastNudgeAt : 0 };
 }
 export const GAME_XP_MAX = 30;
@@ -68,6 +68,8 @@ export const BREAK_BADGES = Object.freeze([
   { id: 'scam', title: 'Scam spotter', art: 'scam', test: (s) => (s.best.scam || 0) >= 7, hint: 'Score 7 of 8 in Spot the scam' },
   { id: 'compound', title: 'Compounder', art: 'compound', test: (s) => (s.best.runner || 0) >= 25000, hint: 'Finish the runner above $25,000' },
   { id: 'chart', title: 'Chart humble', art: 'chart', test: (s) => (s.plays.hilo || 0) >= 1, hint: 'Play Higher or lower once' },
+  { id: 'free', title: 'Free at last', art: 'streak', test: (s) => (s.best.freedom || 0) >= 1000, hint: 'Reach financial freedom in Freedom Run' },
+  { id: 'mogul', title: 'Mini mogul', art: 'lesson', test: (s) => (s.best.tycoon || 0) >= 6500, hint: 'Finish Tycoon worth $6,500 or more' },
   { id: 'trophy', title: 'Well rested', art: 'trophy', test: (s) => ['runner', 'sort', 'scam', 'hilo', 'breathe'].every((k) => s.plays[k] >= 1), hint: 'Try every break activity' },
 ]);
 export const breakBadges = (store) => { const s = cleanBreak(store); return BREAK_BADGES.map((b) => ({ id: b.id, title: b.title, art: b.art, hint: b.hint, earned: !!b.test(s) })); };
