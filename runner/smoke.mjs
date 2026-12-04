@@ -79,6 +79,9 @@ try {
   for (let i = 0; i < 3; i++) await page.locator('[data-lp-next]').click();
   if (!(await page.locator('[data-lp-pick]').count())) fails.push('academy quiz');
   await page.keyboard.press('Escape');
+  await page.locator('[data-learn-seg="break"]').click();
+  if ((await page.locator('.bk-game').count()) !== 4) fails.push('break games');
+  if (!/never touch money/i.test(await page.locator('#view').innerText())) fails.push('break notice');
   await page.locator('nav.tabs button[data-tab="desk"]').click();
   await page.waitForSelector('section.hero2 .hero2-num', { timeout: 6000 }).catch((e) => logs.push(e.message));
   await page.waitForSelector('.agent-grid .agent', { timeout: 6000 }).catch((e) => logs.push(e.message));

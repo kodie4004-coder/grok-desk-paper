@@ -51,6 +51,8 @@ import { officeRoster, officeHtml, ladderHtml, officeBotSheetHtml } from './engi
 import { draftBet, draftSheetHtml } from './engine/draft.js';
 import { coachFeed, preTradeNudges, cleanJournal, addJournal, noteJournal, journalRows, journalStats, ACKS, COACH_JOURNAL_KEY } from './engine/coach.js';
 import { coachHtml, coachTicketHtml } from './engine/coach-view.js';
+import { BREAK_KEY, BREATH_CYCLES, breathAt, cleanBreak, recordPlay, breakBadges, stepAwayNudge, sortDeal, sortPick, scamDeal, scamPick, hiloDeal, hiloPick, hiloLesson, runnerStart, runnerYear, runnerCoin, runnerFee, runnerSummary, RUNNER_YEARS, SORT_ROUND } from './engine/break.js';
+import { breakHtml, breatheHtml, runnerHtml, sortHtml, scamHtml, hiloHtml } from './engine/break-view.js';
 import { loadFollows, saveFollows, toggleBot, toggleCoin, followEvents } from './engine/follow.js';
 import { trustHtml, statusHtml, dataFeeds, ageText } from './engine/trust-view.js';
 import { cleanPortfolio, cleanTicker, splitBuyIn, validDoc as validPriceDoc } from './engine/portfolio.js';
@@ -1720,7 +1722,7 @@ function render() {
   if (!knownTab(ui.tab)) ui.tab = 'hub';
   const grp = groupOf(ui.tab);
   if (grp === 'desk') ui.deskLast = ui.tab;
-  v.innerHTML = grp === 'hub' ? hubView() : grp === 'grow' ? growView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? (ui.tab === 'trust' ? trustView() : ui.tab === 'status' ? statusView() : meView(state)) : ui.tab === 'office' ? officeView() : ui.tab === 'ladder' ? ladderView() : ui.tab === 'coach' ? coachView() : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
+  v.innerHTML = grp === 'hub' ? hubView() : grp === 'grow' ? growView() : ui.tab === 'break' ? breakView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? (ui.tab === 'trust' ? trustView() : ui.tab === 'status' ? statusView() : meView(state)) : ui.tab === 'office' ? officeView() : ui.tab === 'ladder' ? ladderView() : ui.tab === 'coach' ? coachView() : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
   if (tabChanged) {
     ui.paintedTab = ui.tab;
     if (ui.didPaint) {
@@ -2385,6 +2387,7 @@ function bind() {
   bindR7(document.getElementById('view'));
   bindR8(document.getElementById('view'));
   bindCoach(document.getElementById('view'));
+  bindBreak(document.getElementById('view'));
   runCounts();
   document.querySelectorAll('img.logo').forEach((img) => {
     img.onerror = () => {
@@ -2504,6 +2507,7 @@ async function refreshKalshi() {
       const row = outcome.settled[0];
       toast({ text: row.won ? `Paper hit on ${row.title}. The next call is still $2.` : `Paper miss on ${row.title}. The next call is still $2.`, pnl: row.won ? 1 : -1 });
     } else if (outcome.settled.length) toast({ text: `Settled ${outcome.settled.length} paper calls. The chip stays $2.` });
+    if (outcome.settled.some((t) => !t.won)) setTimeout(maybeNudge, 1500);
     if (outcome.levelUp) toast({ text: `Level ${outcome.level}. XP marks practice, not profit. Size stays $2.` });
     if (location.hash === '#shot' && !live._shot && (live.arenaOpen || []).some((p) => p.contracts >= 1)) {
       const bet = live.arenaOpen.find((p) => p.contracts >= 1);
@@ -3407,7 +3411,7 @@ function learnView() {
   const book = loadTrainer();
   const s = callStreak(book, Date.now(), localOffset());
   const summary = academySummary(book);
-  return academyHtml({ summary, streak: s, xp: book.xp || 0, level: levelOf(book.xp || 0), badges: academyBadges(summary, s), open: ui.acOpen || '', reduced: novaReduced() });
+  return learnSwitch() + academyHtml({ summary, streak: s, xp: book.xp || 0, level: levelOf(book.xp || 0), badges: academyBadges(summary, s), open: ui.acOpen || '', reduced: novaReduced() });
 }
 
 function meView(st) {
@@ -3780,10 +3784,196 @@ function bindCoach(root) {
   if (!root) return;
   root.querySelectorAll('[data-coach-trade]').forEach((b) => (b.onclick = () => { haptic(8); openCoachTrade(b.dataset.coachTrade); }));
 }
-// Break mode lands in its own PR; until then a break opens the calm sheet.
+// ---------- Take a break (R11) ----------
+// Breathing, step-away nudges and four mini games. Break XP and badges live in
+// gd.break on this device. Nothing here reads or writes money, bots or trades.
+function learnSwitch() { return `<nav class="lrn-sw" aria-label="Learn pages">${segHtml([['learn', 'Academy'], ['break', 'Take a break']], ui.tab, 'data-learn-seg')}</nav>`; }
+function breakStore() { if (!ui.brkS) { try { ui.brkS = cleanBreak(JSON.parse(localStorage.getItem(BREAK_KEY) || 'null')); } catch { ui.brkS = cleanBreak(null); } } return ui.brkS; }
+function saveBreak(st) { ui.brkS = cleanBreak(st); try { localStorage.setItem(BREAK_KEY, JSON.stringify(ui.brkS)); } catch {} }
+function breakView() { loadReturns(); const st = breakStore(); return learnSwitch() + breakHtml({ store: st, badges: breakBadges(st), reduced: novaReduced(), nudge: ui.brkNudge || null }); }
 function openBreak(from) {
-  if (typeof window.__openBreak === 'function') return window.__openBreak(from);
-  toast({ text: 'Step away for ten minutes. The markets will still be here.' });
+  ui.brkFrom = from || '';
+  if (ui.sheetKey) closeSheet();
+  ui.tab = 'break'; render(); window.scrollTo(0, 0);
+}
+function stopBreakTimers() { clearInterval(ui.brTimer); ui.brTimer = null; if (ui.rnRaf) cancelAnimationFrame(ui.rnRaf); ui.rnRaf = null; ui.rnJump = null; }
+function finishGame(game, score, max, extra = {}) {
+  const before = new Set(breakBadges(breakStore()).filter((b) => b.earned).map((b) => b.id));
+  const res = recordPlay(breakStore(), game, { score, max, perfect: !!extra.perfect });
+  saveBreak(res.store);
+  const nb = breakBadges(res.store).filter((b) => b.earned && !before.has(b.id)).map((b) => b.title);
+  haptic([10, 20, 10]);
+  if (nb.length || res.isBest) burst('level');
+  if (ui.tab === 'break') softRender();
+  return { xp: res.xp, isBest: res.isBest, newBadges: nb };
+}
+function startGame(id) {
+  stopBreakTimers();
+  if (id === 'breathe') ui.brk = { game: 'breathe', t0: performance.now(), cycles: BREATH_CYCLES };
+  else if (id === 'sort') ui.brk = { game: 'sort', deck: sortDeal(), i: 0, score: 0, last: null };
+  else if (id === 'scam') ui.brk = { game: 'scam', deck: scamDeal(), i: 0, score: 0, last: null };
+  else if (id === 'hilo') {
+    if (!ui.returns) { loadReturns(); toast({ text: 'Loading real market history…' }); setTimeout(() => { if (ui.returns) startGame('hilo'); }, 1500); return; }
+    ui.brk = { game: 'hilo', deck: hiloDeal(ui.returns), i: 0, score: 0, last: null };
+  } else if (id === 'runner') ui.brk = { game: 'runner', ...runnerStart(), started: false };
+  else return;
+  haptic(8);
+  paintBreakGame();
+}
+function paintBreakGame() {
+  const g = ui.brk;
+  if (!g) return;
+  const reduced = novaReduced();
+  if (g.game === 'breathe') {
+    const at = g.done ? { done: true } : breathAt((performance.now() - g.t0) / 1000, g.cycles);
+    openSheet(breatheHtml({ ...g, ...at, done: g.done }, { reduced }), 'break');
+    if (!g.done && !ui.brTimer) {
+      let phase = at.phase?.id, cyc = at.cycle;
+      ui.brTimer = setInterval(() => {
+        const b = $('#sheetBody');
+        if (!b || ui.sheetKey !== 'break' || ui.brk !== g) return stopBreakTimers();
+        const a = breathAt((performance.now() - g.t0) / 1000, g.cycles);
+        if (a.done) { stopBreakTimers(); const r = finishGame('breathe', 1, 1); g.done = true; g.xp = r.xp; return paintBreakGame(); }
+        if (a.phase.id !== phase || a.cycle !== cyc) { phase = a.phase.id; cyc = a.cycle; haptic(4); const stage = b.querySelector('.br-stage'); if (stage) { stage.className = `br-stage is-${phase} ${reduced ? 'is-still' : ''}`; stage.style.setProperty('--dur', `${a.phase.s}s`); } const lb = b.querySelector('.br-label b'); if (lb) lb.textContent = a.phase.label; const sub = b.querySelector('.bk-h .cx-sub'); if (sub) sub.textContent = `Cycle ${a.cycle} of ${g.cycles}`; }
+        const left = b.querySelector('.br-label span'); if (left) left.textContent = String(a.left);
+        const pb = b.querySelector('.ac-bar i'); if (pb) pb.style.width = `${Math.round(a.progress * 100)}%`;
+      }, 200);
+    }
+  } else if (g.game === 'sort') openSheet(sortHtml(g), 'break');
+  else if (g.game === 'scam') openSheet(scamHtml(g), 'break');
+  else if (g.game === 'hilo') openSheet(hiloHtml(g), 'break');
+  else if (g.game === 'runner') openSheet(runnerHtml(g), 'break');
+  bindBreakSheet();
+}
+function bindBreakSheet() {
+  const b = $('#sheetBody');
+  const g = ui.brk;
+  if (!b || !g) return;
+  b.querySelectorAll('[data-brk-close]').forEach((x) => (x.onclick = () => { stopBreakTimers(); ui.brk = null; closeSheet(); }));
+  b.querySelectorAll('[data-brk-again]').forEach((x) => (x.onclick = () => startGame(g.game)));
+  const next = (sel, fn) => b.querySelectorAll(sel).forEach((x) => (x.onclick = fn));
+  const end = (score, max, text, lesson, extra) => { const r = finishGame(g.game, score, max, extra); Object.assign(g, { done: true, max, text, lesson, ...r }); paintBreakGame(); };
+  if (g.game === 'sort') {
+    next('[data-so-pick]', (e) => { const res = sortPick(g.deck[g.i], e.currentTarget.dataset.soPick); g.last = res; if (res.right) g.score += 1; haptic(res.right ? [8, 16, 8] : 20); paintBreakGame(); b.querySelector('.so-card')?.classList.add(res.right ? 'is-pop' : 'is-shake'); });
+    next('[data-so-next]', () => { g.last = null; g.i += 1; if (g.i >= g.deck.length) return end(g.score, g.deck.length, g.score === g.deck.length ? 'A perfect budget. Needs first, then future you, then the fun.' : `${g.deck.length - g.score} to review. Needs come first, then savings, then wants.`, 'A common rough guide is 50% needs, 30% wants, 20% savings and extra debt payments.', { perfect: g.score === g.deck.length }); paintBreakGame(); });
+  } else if (g.game === 'scam') {
+    next('[data-sc-pick]', (e) => { const res = scamPick(g.deck[g.i], e.currentTarget.dataset.scPick === '1'); g.last = res; if (res.right) g.score += 1; haptic(res.right ? [8, 16, 8] : 20); paintBreakGame(); b.querySelector('.sc-msg')?.classList.add(res.right ? 'is-pop' : 'is-shake'); });
+    next('[data-sc-next]', () => { g.last = null; g.i += 1; if (g.i >= g.deck.length) return end(g.score, g.deck.length, 'The big tells: pressure to act now, payment by gift card, crypto or wire, a stranger offering returns, and requests for passwords or your SSN.', 'When in doubt, contact the company through a number or app you already trust.'); paintBreakGame(); });
+  } else if (g.game === 'hilo') {
+    next('[data-hl-pick]', (e) => { const res = hiloPick(g.deck[g.i], e.currentTarget.dataset.hlPick === '1'); g.last = res; if (res.right) g.score += 1; haptic(res.right ? [8, 16, 8] : 20); paintBreakGame(); });
+    next('[data-hl-next]', () => { g.last = null; g.i += 1; if (g.i >= g.deck.length) return end(g.score, g.deck.length, hiloLesson(g.score, g.deck.length), 'Over long stretches US stocks have risen, but any single year is close to a coin flip.'); paintBreakGame(); });
+  } else if (g.game === 'runner') {
+    const cv = b.querySelector('[data-rn-canvas]');
+    const start = b.querySelector('[data-rn-start]');
+    if (cv) drawRunner(cv, null);
+    if (start) start.onclick = () => { g.started = true; start.remove(); runRunner(cv); };
+    const jb = b.querySelector('[data-rn-jump]');
+    if (jb) jb.onclick = () => { if (!g.started) { g.started = true; b.querySelector('[data-rn-start]')?.remove(); runRunner(cv); } ui.rnJump?.(); };
+    if (cv) cv.onpointerdown = (e) => { e.preventDefault(); if (!g.started) { g.started = true; b.querySelector('[data-rn-start]')?.remove(); runRunner(cv); } ui.rnJump?.(); };
+  }
+}
+// The runner: one second is one year; green coins add savings, red fee blocks
+// cost 1% of the balance. Reduced motion slows it down and drops the parallax.
+function drawRunner(cv, w) {
+  const ctx = cv.getContext('2d');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = cv.clientWidth || 600, H = Math.round(W * 0.46);
+  if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = `${H}px`; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const ground = H - 34;
+  const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#120f24'); bg.addColorStop(1, '#07090c');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const t = w ? w.t : 0;
+  if (!w || !w.reduced) {
+    ctx.fillStyle = '#a78bfa14';
+    for (let i = 0; i < 4; i++) { const x = ((i * 260 - t * 30) % (W + 260) + W + 260) % (W + 260) - 130; ctx.beginPath(); ctx.ellipse(x, ground + 10, 160, 70, 0, Math.PI, 0); ctx.fill(); }
+  }
+  ctx.fillStyle = '#ffffff22';
+  for (let i = 0; i < 24; i++) { const x = (i * 97) % W, y = (i * 53) % (ground - 40); ctx.fillRect(x, y, 1.5, 1.5); }
+  const gr = ctx.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#3dff9a'); gr.addColorStop(1, '#f5c842');
+  ctx.fillStyle = gr; ctx.fillRect(0, ground, W, 3);
+  if (!w) return;
+  for (const it of w.items) {
+    if (it.k === 'coin') {
+      ctx.fillStyle = '#3dff9a'; ctx.shadowColor = '#3dff9a'; ctx.shadowBlur = w.reduced ? 0 : 12;
+      ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = '#04150c'; ctx.font = '800 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', it.x, it.y + 1);
+    } else {
+      ctx.fillStyle = it.hit ? '#ff5d6c66' : '#ff5d6c'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(it.x, it.y - it.h, it.w, it.h, 6) : ctx.rect(it.x, it.y - it.h, it.w, it.h); ctx.fill();
+      ctx.fillStyle = '#2a0a0f'; ctx.font = '800 9px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('FEE', it.x + it.w / 2, it.y - it.h / 2);
+    }
+  }
+  for (const p of w.parts) { ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.c; ctx.font = '800 12px system-ui'; ctx.fillText(p.txt, p.x, p.y); ctx.globalAlpha = 1; }
+  const p = w.p;
+  ctx.save(); ctx.translate(p.x, p.y - p.r); if (!w.reduced) ctx.rotate(t * 6);
+  if (w.img?.complete && w.img.naturalWidth) ctx.drawImage(w.img, -p.r, -p.r, p.r * 2, p.r * 2);
+  else { ctx.fillStyle = '#f5c842'; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI * 2); ctx.fill(); }
+  ctx.restore();
+  if (w.flash > 0) { ctx.fillStyle = `rgba(255,93,108,${w.flash * 0.25})`; ctx.fillRect(0, 0, W, H); }
+}
+function runRunner(cv) {
+  const g = ui.brk;
+  if (!cv || !g || g.game !== 'runner') return;
+  const reduced = novaReduced();
+  const W = cv.clientWidth || 600, H = Math.round(W * 0.46), ground = H - 34;
+  const img = new Image(); img.src = 'brand/mark-96.webp';
+  const w = { t: 0, items: [], parts: [], p: { x: 64, y: ground, vy: 0, r: 17 }, img, reduced, flash: 0 };
+  const speed = reduced ? 170 : 250;
+  let spawn = 0.4, yearT = 0, last = performance.now();
+  ui.rnJump = () => { if (w.p.y >= ground - 0.5) { w.p.vy = -580; haptic(4); } };
+  const hud = () => { const b = $('#sheetBody'); if (!b) return; const s = (k, v) => { const el = b.querySelector(`[data-rn-${k}]`); if (el) el.textContent = v; }; s('year', g.year); s('bal', `$${Math.round(g.balance).toLocaleString('en-US')}`); s('fee', `$${Math.round(g.fees).toLocaleString('en-US')}`); };
+  const step = (now) => {
+    if (ui.brk !== g || g.done || ui.sheetKey !== 'break') return stopBreakTimers();
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; w.t += dt;
+    yearT += dt;
+    if (yearT >= 1) { yearT -= 1; Object.assign(g, runnerYear(g)); hud(); if (g.year >= RUNNER_YEARS) { stopBreakTimers(); const s = runnerSummary(g); const r = finishGame('runner', Math.round(s.balance), 60000); Object.assign(g, { done: true, text: s.text, lesson: s.lesson, ...r }); return paintBreakGame(); } }
+    spawn -= dt;
+    if (spawn <= 0) { spawn = 0.5 + Math.random() * 0.55; const fee = Math.random() < 0.34; w.items.push(fee ? { k: 'fee', x: W + 20, y: ground, w: 28, h: 30 } : { k: 'coin', x: W + 20, y: Math.random() < 0.5 ? ground - 16 : ground - 104, r: 11 }); }
+    w.p.vy += 1500 * dt; w.p.y = Math.min(ground, w.p.y + w.p.vy * dt); if (w.p.y >= ground) w.p.vy = 0;
+    const cx = w.p.x, cy = w.p.y - w.p.r;
+    for (const it of w.items) {
+      it.x -= speed * dt;
+      if (it.hit) continue;
+      if (it.k === 'coin' && Math.hypot(it.x - cx, it.y - cy) < w.p.r + it.r) { it.hit = true; Object.assign(g, runnerCoin(g)); hud(); if (!reduced) w.parts.push({ x: it.x, y: it.y - 10, txt: '+$500', c: '#3dff9a', life: 1 }); }
+      if (it.k === 'fee' && Math.abs(cx - (it.x + it.w / 2)) < w.p.r + it.w / 2 - 6 && w.p.y > ground - it.h + 4) { it.hit = true; Object.assign(g, runnerFee(g)); hud(); haptic(18); w.flash = 1; if (!reduced) w.parts.push({ x: it.x, y: it.y - it.h - 8, txt: '−1%', c: '#ff5d6c', life: 1 }); }
+    }
+    w.items = w.items.filter((it) => it.x > -40 && !(it.hit && it.k === 'coin'));
+    for (const p of w.parts) { p.y -= 40 * dt; p.life -= dt * 1.4; }
+    w.parts = w.parts.filter((p) => p.life > 0);
+    w.flash = Math.max(0, w.flash - dt * 3);
+    drawRunner(cv, w);
+    ui.rnRaf = requestAnimationFrame(step);
+  };
+  ui.rnRaf = requestAnimationFrame(step);
+}
+document.addEventListener('keydown', (e) => { if (ui.brk?.game === 'runner' && ui.sheetKey === 'break' && (e.code === 'Space' || e.key === 'ArrowUp')) { e.preventDefault(); if (ui.rnJump) ui.rnJump(); } });
+$('#sheet')?.addEventListener('close', () => { if (ui.brk) { stopBreakTimers(); ui.brk = null; } });
+// Step-away nudges: after a losing run of paper calls, or a long desk session.
+ui.sessionStart = Date.now();
+function maybeNudge() {
+  const st = breakStore();
+  const n = stepAwayNudge({ closed: loadTrainer().closed || [], sessionStart: ui.sessionStart, now: Date.now(), lastNudgeAt: st.lastNudgeAt });
+  if (!n) return;
+  if (n.kind === 'long' && groupOf(ui.tab) !== 'desk') return;
+  saveBreak({ ...st, lastNudgeAt: Date.now() });
+  ui.brkNudge = n;
+  showNudge(n);
+}
+function showNudge(n) {
+  document.getElementById('bkNudgeFloat')?.remove();
+  const el = document.createElement('div');
+  el.id = 'bkNudgeFloat'; el.className = 'bk-float'; el.setAttribute('role', 'status');
+  el.innerHTML = `<img src="nova/nova-calm.webp" alt="" width="44" height="44"><div><b>${esc(n.title)}</b><p>${esc(n.text)}</p><div class="bk-float-acts"><button type="button" class="btn ok" data-nudge-go>Take a break</button><button type="button" class="btn ghost" data-nudge-no>Not now</button></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector('[data-nudge-go]').onclick = () => { el.remove(); openBreak('nudge'); };
+  el.querySelector('[data-nudge-no]').onclick = () => el.remove();
+  setTimeout(() => el.remove(), 30e3);
+}
+setInterval(() => { if (!document.hidden) maybeNudge(); }, 60e3);
+function bindBreak(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-learn-seg]').forEach((b) => (b.onclick = () => { ui.tab = b.dataset.learnSeg; haptic(6); render(); window.scrollTo(0, 0); }));
+  root.querySelectorAll('[data-brk]').forEach((b) => (b.onclick = () => startGame(b.dataset.brk)));
 }
 
 function bindR8(root) {
