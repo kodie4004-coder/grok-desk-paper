@@ -49,6 +49,8 @@ import { ALERT_TYPES, DEFAULT_RULES, cleanRule, cleanRules, ruleText, emptyMemor
 import { callItHtml, pickCallMarket } from './engine/callit-view.js';
 import { officeRoster, officeHtml, ladderHtml, officeBotSheetHtml } from './engine/office.js';
 import { draftBet, draftSheetHtml } from './engine/draft.js';
+import { coachFeed, preTradeNudges, cleanJournal, addJournal, noteJournal, journalRows, journalStats, ACKS, COACH_JOURNAL_KEY } from './engine/coach.js';
+import { coachHtml, coachTicketHtml } from './engine/coach-view.js';
 import { loadFollows, saveFollows, toggleBot, toggleCoin, followEvents } from './engine/follow.js';
 import { trustHtml, statusHtml, dataFeeds, ageText } from './engine/trust-view.js';
 import { cleanPortfolio, cleanTicker, splitBuyIn, validDoc as validPriceDoc } from './engine/portfolio.js';
@@ -1718,7 +1720,7 @@ function render() {
   if (!knownTab(ui.tab)) ui.tab = 'hub';
   const grp = groupOf(ui.tab);
   if (grp === 'desk') ui.deskLast = ui.tab;
-  v.innerHTML = grp === 'hub' ? hubView() : grp === 'grow' ? growView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? (ui.tab === 'trust' ? trustView() : ui.tab === 'status' ? statusView() : meView(state)) : ui.tab === 'office' ? officeView() : ui.tab === 'ladder' ? ladderView() : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
+  v.innerHTML = grp === 'hub' ? hubView() : grp === 'grow' ? growView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? (ui.tab === 'trust' ? trustView() : ui.tab === 'status' ? statusView() : meView(state)) : ui.tab === 'office' ? officeView() : ui.tab === 'ladder' ? ladderView() : ui.tab === 'coach' ? coachView() : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
   if (tabChanged) {
     ui.paintedTab = ui.tab;
     if (ui.didPaint) {
@@ -2382,6 +2384,7 @@ function bind() {
   bindR6(document.getElementById('view'));
   bindR7(document.getElementById('view'));
   bindR8(document.getElementById('view'));
+  bindCoach(document.getElementById('view'));
   runCounts();
   document.querySelectorAll('img.logo').forEach((img) => {
     img.onerror = () => {
@@ -3358,7 +3361,7 @@ function rateRows() { const r = ui.rates || {}; return boardRows({ curve: r.curv
 function deskSwitchHtml() {
   const seg = segHtml(DESK_SEGS.map((t) => [t, DESK_LABELS[t]]), ui.tab, 'data-desk-seg');
   const extra = [['ladder', 'Bot ladder'], ['train', 'Call it'], ['arena', 'Arena'], ['calendar', 'Calendar'], ['predict', 'Predict'], ['score', 'Scoreboard'], ['more', 'More']];
-  return `<nav class="desk-sw" aria-label="Desk pages">${seg}<div class="chips desk-x"><button type="button" class="chip is-draft" data-draft>✎ Draft a bet</button>${extra.map(([t, l]) => `<button type="button" class="chip ${ui.tab === t ? 'on' : ''}" data-tabjump="${t}">${l}</button>`).join('')}</div></nav>`;
+  return `<nav class="desk-sw" aria-label="Desk pages">${seg}<div class="chips desk-x"><button type="button" class="chip is-coach ${ui.tab === 'coach' ? 'on' : ''}" data-tabjump="coach">◆ Trade coach</button><button type="button" class="chip is-draft" data-draft>✎ Draft a bet</button>${extra.map(([t, l]) => `<button type="button" class="chip ${ui.tab === t ? 'on' : ''}" data-tabjump="${t}">${l}</button>`).join('')}</div></nav>`;
 }
 
 function hubView() {
@@ -3683,6 +3686,106 @@ function paintDraft(confirmed) {
     if (['hub', 'home', 'train', 'office'].includes(ui.tab)) softRender();
   };
 }
+// Trade coach (R11): ideas from the desk's own rules and records, each with
+// the math shown, a pre-trade checklist, Confirm, then a journal entry.
+function coachJournal() { if (!ui.coachJ) { try { ui.coachJ = cleanJournal(JSON.parse(localStorage.getItem(COACH_JOURNAL_KEY) || '[]')); } catch { ui.coachJ = []; } } return ui.coachJ; }
+function setCoachJournal(list) { ui.coachJ = cleanJournal(list); try { localStorage.setItem(COACH_JOURNAL_KEY, JSON.stringify(ui.coachJ)); } catch {} }
+function loadCoachData() {
+  r8Load(); loadPortfolioPrices(); loadReturns();
+  if (!ui.coinWatch && !ui.coachCwBusy) {
+    ui.coachCwBusy = true;
+    fetch('data/coin-watch.json?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => { if (d?.paper === true && !ui.coinWatch) ui.coinWatch = d; }).catch(() => {}).finally(() => { ui.coachCwBusy = false; if (ui.tab === 'coach') render(); });
+  }
+  const board = live?.kalshiBoard || state?.kalshiBoard || null;
+  if (!board || quoteAge(board.fetchedAt, Date.now()).stale) refreshKalshi();
+}
+function coachModel() {
+  const board = live?.kalshiBoard || state?.kalshiBoard || null;
+  const stale = !board || quoteAge(board.fetchedAt, Date.now()).stale;
+  return coachFeed({ markets: board?.markets || [], now: Date.now(), spots: live?.spots || {}, prev: live?.arenaQuotes || {}, betsDoc: ui.betsDoc, focus: ui.focus, settings: deskSettings(), coinWatch: ui.coinWatch, priceDoc: ui.pfPrices, returnsDoc: ui.returns, stale });
+}
+function coachView() {
+  loadCoachData();
+  const ready = !!ui.betsDoc && (ui.pfPrices || ui.pfFailed) && (ui.focus || ui.focusState === 'error') && (ui.coinWatch || ui.coachCwBusy === false);
+  if (!ready) { clearTimeout(ui.coachWait); ui.coachWait = setTimeout(() => { if (ui.tab === 'coach') render(); }, 1500); }
+  const feed = ready ? coachModel() : null;
+  ui.coachFeed = feed;
+  const rows = journalRows(coachJournal(), loadTrainer());
+  return deskSwitchHtml() + coachHtml({ feed, journal: rows, stats: journalStats(rows), reduced: novaReduced(), loading: !ready });
+}
+function openCoachTrade(id) {
+  const x = (ui.coachFeed?.trades || []).concat(ui.coachFeed?.etfs || []).find((i) => i.id === id);
+  if (!x) return toast({ text: 'That idea moved on. Pull to refresh the coach.' });
+  if (x.kind === 'etf') {
+    const d = pfDraft();
+    d.picks = evenPicks([...new Set([...d.picks.map((p) => p.t), x.ticker])].slice(0, 12));
+    if (!d.name) d.name = `${x.ticker} practice`;
+    haptic(8);
+    toast({ text: `${x.ticker} added to a paper portfolio draft. Review it, then tap Create.` });
+    return openPfBuilder();
+  }
+  ui.coachT = { id, acks: {}, confirmed: false, entryId: '', mood: '', why: '' };
+  paintCoachTrade();
+}
+function paintCoachTrade() {
+  const c = ui.coachT;
+  const x = c && (ui.coachFeed?.trades || []).find((i) => i.id === c.id);
+  if (!x) return;
+  openSheet(coachTicketHtml(x, { nudges: preTradeNudges(x, loadTrainer(), { now: Date.now() }), ...c }), 'coach');
+  const b = $('#sheetBody');
+  b.querySelectorAll('[data-coach-ack]').forEach((el) => (el.onchange = () => {
+    c.acks[el.dataset.coachAck] = el.checked; haptic(5);
+    const btn = b.querySelector('[data-coach-confirm]');
+    const all = ACKS.every((a) => c.acks[a.id]);
+    if (btn) { btn.disabled = !all; btn.setAttribute('aria-disabled', String(!all)); }
+  }));
+  b.querySelectorAll('[data-coach-cancel]').forEach((el) => (el.onclick = () => { closeSheet(); toast({ text: 'Skipped. Not trading is a fine call.' }); }));
+  b.querySelectorAll('[data-coach-break]').forEach((el) => (el.onclick = () => { closeSheet(); openBreak('coach'); }));
+  const ok = b.querySelector('[data-coach-confirm]');
+  if (ok) ok.onclick = () => {
+    if (!ACKS.every((a) => c.acks[a.id])) return;
+    let entry;
+    if (x.kind === 'kalshi') {
+      const board = live?.kalshiBoard || state?.kalshiBoard;
+      const market = (board?.markets || []).find((m) => m.ticker === x.ticker);
+      if (!market) return toast({ text: 'That window left the snapshot. Nothing was recorded.' });
+      const book = loadTrainer();
+      const conf = Math.min(99, Math.max(51, Math.round((x.ticket.pMarket || 0.5) * 100)));
+      const res = placeTrainerCall(book, market, x.side, conf, Date.now(), { fetchedAt: board.fetchedAt, spots: live?.spots || {}, prev: live?.arenaQuotes || {} });
+      if (!res.ok) return toast({ text: `${res.reason} Nothing was recorded.` });
+      saveTrainer();
+      entry = { id: `j:${res.call.id}`, at: Date.now(), kind: 'kalshi', title: x.title, callId: res.call.id, edge: x.edge };
+    } else {
+      if (!follows().coins.some((k) => k.ca === x.ca)) setFollows(toggleCoin(follows(), x.ca, x.symbol));
+      checkFollows(true);
+      entry = { id: `j:${x.ca}:${Date.now()}`, at: Date.now(), kind: 'coin', title: x.title, callId: null, edge: false };
+    }
+    setCoachJournal(addJournal(coachJournal(), entry));
+    haptic([10, 20, 10]);
+    c.confirmed = true; c.entryId = entry.id;
+    paintCoachTrade();
+    if (ui.tab === 'coach') softRender();
+  };
+  b.querySelectorAll('[data-coach-mood]').forEach((el) => (el.onclick = () => { c.why = b.querySelector('[data-coach-why]')?.value || c.why; c.mood = el.dataset.coachMood; haptic(6); paintCoachTrade(); }));
+  const save = b.querySelector('[data-coach-save]');
+  if (save) save.onclick = () => {
+    c.why = b.querySelector('[data-coach-why]')?.value || '';
+    setCoachJournal(noteJournal(coachJournal(), c.entryId, { mood: c.mood || null, why: c.why.trim() }));
+    closeSheet();
+    toast({ text: c.mood === 'revenge' ? 'Saved. Consider a break before the next one.' : 'Saved to your journal.' });
+    if (ui.tab === 'coach') softRender();
+  };
+}
+function bindCoach(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-coach-trade]').forEach((b) => (b.onclick = () => { haptic(8); openCoachTrade(b.dataset.coachTrade); }));
+}
+// Break mode lands in its own PR; until then a break opens the calm sheet.
+function openBreak(from) {
+  if (typeof window.__openBreak === 'function') return window.__openBreak(from);
+  toast({ text: 'Step away for ten minutes. The markets will still be here.' });
+}
+
 function bindR8(root) {
   if (!root) return;
   root.querySelectorAll('[data-office-bot]').forEach((el) => {

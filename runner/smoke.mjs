@@ -88,6 +88,13 @@ try {
   if (await page.locator('details[data-fold="home-detail"][open]').count()) fails.push('desk detail should start collapsed');
   if (!(await page.locator('section.callit').count())) fails.push('call-it card missing on the desk');
   if (!(await page.locator('#bellBtn').count())) fails.push('alerts bell missing');
+  await page.locator('[data-tabjump="coach"]').first().click();
+  await page.waitForSelector('.cx-verdict', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  const coachText = await page.locator('#view').innerText();
+  if (!/not financial advice/i.test(coachText) || !/(edge)/i.test(coachText)) fails.push('trade coach\n' + coachText.slice(0, 300));
+  if (/execute|go live|start live/i.test(coachText)) fails.push('coach must not offer a live control');
+  await page.locator('.desk-sw button[data-desk-seg="home"]').click();
+  await page.waitForSelector('section.hero2 .hero2-num', { timeout: 6000 }).catch((e) => logs.push(e.message));
   await page.locator('details[data-fold="home-detail"] > summary').click();
   await page.waitForSelector('text=Cockpit', { timeout: 4000 }).catch((e) => logs.push(e.message));
   await page.waitForSelector('section.today', { timeout: 6000 }).catch((e) => logs.push(e.message));

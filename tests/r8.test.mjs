@@ -196,7 +196,9 @@ test('wiring: new pages are cached by the service worker and the app confirms be
   const app = fs.readFileSync('app.js', 'utf8');
   const confirm = app.slice(app.indexOf('function paintDraft'), app.indexOf('function bindR8'));
   assert.match(confirm, /ok\.onclick = \(\) => \{[\s\S]*placeTrainerCall/, 'recording happens only inside the Confirm tap');
-  assert.equal((app.match(/placeTrainerCall\(/g) || []).length, 5, 'no new silent recording paths');
+  assert.equal((app.match(/placeTrainerCall\(/g) || []).length, 6, 'no new silent recording paths (the sixth is the trade coach Confirm)');
+  const coach = app.slice(app.indexOf('function paintCoachTrade'), app.indexOf('function bindCoach'));
+  assert.match(coach, /ok\.onclick = \(\) => \{[\s\S]*ACKS\.every[\s\S]*placeTrainerCall/, 'the coach records only inside Confirm, after the checklist');
   const html = fs.readFileSync('index.html', 'utf8');
   assert.equal((html.match(/class="intro-k">Promise \d of 3/g) || []).length, 3);
 });
