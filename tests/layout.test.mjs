@@ -27,9 +27,9 @@ test('CSS switches to the sidebar at the same 900px breakpoint', () => {
 });
 
 test('shortcuts: 1-5 tabs, / search, Esc close, ignored while typing or with modifiers', () => {
-  assert.deepEqual(shortcutFor({ key: '2' }), { type: 'tab', tab: 'grow' });
+  assert.deepEqual(shortcutFor({ key: '3' }), { type: 'tab', tab: 'grow' });
   assert.deepEqual(shortcutFor({ key: 'b' }), { type: 'tab', tab: 'bets' });
-  assert.deepEqual(shortcutFor({ key: '5' }), { type: 'tab', tab: 'me' });
+  assert.deepEqual(shortcutFor({ key: '6' }), { type: 'tab', tab: 'me' });
   assert.deepEqual(shortcutFor({ key: '/' }), { type: 'search' });
   assert.deepEqual(shortcutFor({ key: 'Escape', targetTag: 'INPUT' }), { type: 'close' });
   assert.equal(shortcutFor({ key: '2', targetTag: 'INPUT' }), null);

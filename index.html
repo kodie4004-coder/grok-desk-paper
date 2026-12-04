@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07090C">
 <script>try{if(localStorage.getItem('gd.intro')==='1')document.documentElement.classList.add('intro-done')}catch(e){}</script>
-<meta name="description" content="Questpenny: learn money, play smart, practice on paper. Money hub, academy, trade coach and mini games. Educational, paper only, not financial advice.">
+<meta name="description" content="Questpenny: your road to financial freedom. Freedom roadmap, smart savings, career paths, academy, mini games and a paper trading lab. Educational, paper only, not financial advice.">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Questpenny">
 <title>Questpenny · Learn money, play smart</title>
 <meta property="og:title" content="Questpenny · Paper">
-<meta property="og:description" content="Questpenny: learn money, play smart, practice on paper. Money hub, academy, trade coach and mini games. Educational, paper only, not financial advice.">
+<meta property="og:description" content="Questpenny: your road to financial freedom. Freedom roadmap, smart savings, career paths, academy, mini games and a paper trading lab. Educational, paper only, not financial advice.">
 <meta property="og:image" content="https://kodie4004-coder.github.io/grok-desk-paper/social/og-image.webp">
 <meta property="og:image:type" content="image/webp">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <meta property="og:image:alt" content="Questpenny. A gold Q coin with a mint trail climbing to a flag, on black.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Questpenny · Paper">
-<meta name="twitter:description" content="Questpenny: learn money, play smart, practice on paper. Money hub, academy, trade coach and mini games. Educational, paper only, not financial advice.">
+<meta name="twitter:description" content="Questpenny: your road to financial freedom. Freedom roadmap, smart savings, career paths, academy, mini games and a paper trading lab. Educational, paper only, not financial advice.">
 <meta name="twitter:image" content="https://kodie4004-coder.github.io/grok-desk-paper/social/og-image.webp">
 <meta name="twitter:image" content="https://kodie4004-coder.github.io/grok-desk-paper/social/og-image.png">
 <link rel="manifest" href="manifest.json">
@@ -41,6 +41,7 @@
 <header class="top">
   <h1 class="brand"><img src="icons/icon-192.png" width="32" height="32" alt="">Questpenny</h1>
   <div id="modeBadge" class="badge paper">PAPER MODE · fake money</div>
+  <nav class="hdr-x" aria-label="Tools"><button type="button" class="hdr-go" data-go="desk" aria-label="Trading lab"><span aria-hidden="true">◈</span>Lab</button><button type="button" class="hdr-go" data-go="me" aria-label="Me"><span aria-hidden="true">◎</span></button></nav>
   <button type="button" id="bellBtn" class="bell" aria-label="Alerts"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 16a1 1 0 0 0 .9 1.5h13.6a1 1 0 0 0 .9-1.5L18 12.6V9a6 6 0 0 0-6-6Zm-2.3 16a2.4 2.4 0 0 0 4.6 0Z" fill="currentColor"/></svg><span id="bellN" class="bell-n" hidden></span></button>
 </header>
 <div id="replayBanner" class="replay hidden"></div>
@@ -59,10 +60,10 @@
         <p>Every amount here is paper. We never hold your money, there is no wallet or deposit, and live trading is locked.</p>
       </article>
       <article class="intro-page">
-        <img class="intro-art" src="onboarding/onb-bots.webp" width="720" height="542" alt="Four small neon bots holding little charts, like a team scoreboard." loading="lazy">
+        <img class="intro-art" src="brand/freedom-sm.webp" width="720" height="542" alt="A glowing path of stepping stones climbing to a mountain summit with a gold flag." loading="lazy" style="object-fit:cover">
         <p class="intro-k">Promise 2 of 3</p>
-        <h2>Real bots, real records</h2>
-        <p>Every "trader" is a labeled paper bot with its full after-fee record, losses included. No fake traders, no leverage, no copied trades.</p>
+        <h2>Your road to financial freedom</h2>
+        <p>A freedom number, smart-savings planners, career paths and lessons. The paper trading lab is there when you want to practice: labeled bots with full after-fee records.</p>
       </article>
       <article class="intro-page">
         <img class="intro-art" src="onboarding/onb-safety.webp" width="720" height="542" alt="A neon shield with a check mark next to a coin under a magnifying glass." loading="lazy">
@@ -88,13 +89,15 @@
 <nav class="tabs" aria-label="Primary">
   <p class="nav-brand" aria-hidden="true"><img src="icons/icon-192.png" width="28" height="28" alt="">Questpenny<small>Paper</small></p>
   <button data-tab="hub" class="on" aria-keyshortcuts="1"><span>◉</span>Home<kbd>1</kbd></button>
-  <button data-tab="grow" aria-keyshortcuts="2"><span>↗</span>Grow<kbd>2</kbd></button>
-  <button data-tab="desk" aria-keyshortcuts="3"><span>◈</span>Desk<kbd>3</kbd></button>
+  <button data-tab="save" aria-keyshortcuts="2"><span>◍</span>Save<kbd>2</kbd></button>
+  <button data-tab="grow" aria-keyshortcuts="3"><span>↗</span>Invest<kbd>3</kbd></button>
   <button data-tab="learn" aria-keyshortcuts="4"><span>✦</span>Learn<kbd>4</kbd></button>
-  <button data-tab="me" aria-keyshortcuts="5"><span>◎</span>Me<kbd>5</kbd></button>
+  <p class="nav-sep" aria-hidden="true">Tools</p>
+  <button data-tab="desk" class="nav-x" aria-keyshortcuts="5"><span>◈</span>Trading lab<kbd>5</kbd></button>
+  <button data-tab="me" class="nav-x" aria-keyshortcuts="6"><span>◎</span>Me<kbd>6</kbd></button>
   <span class="tab-indicator" aria-hidden="true"></span>
   <div class="nav-foot"><button type="button" class="nav-ctl" id="navControls" aria-keyshortcuts="c"><span aria-hidden="true">⚙</span>Buy-ins &amp; limits<kbd>C</kbd></button><p>Educational · paper only<br>Not financial advice</p></div>
 </nav>
-<script type="module" src="app.js?v=44"></script>
+<script type="module" src="app.js?v=45"></script>
 </body>
 </html>
