@@ -1,4 +1,4 @@
-// "How Grok Desk works / Why trust us" and the Data status page. Plain words,
+// "How Questpenny works / Why trust us" and the Data status page. Plain words,
 // each promise paired with the reason it holds. Data status reads the same
 // update times the freshness badges use; nothing here is estimated.
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -6,7 +6,7 @@ export const REPO_URL = 'https://github.com/kodie4004-coder/grok-desk-paper';
 
 export const PROMISES = Object.freeze([
   { id: 'paper', icon: '◎', title: 'Paper money only', body: 'Every amount in the app is paper. There is no deposit, no wallet and no card on file.', proof: 'Live trading is a constant false in engine/mode.js, and a test fails the build if order code appears.' },
-  { id: 'custody', icon: '⌂', title: 'We never hold your money', body: 'Grok Desk has no accounts to fund and keeps no keys. Your balances on Home are numbers you type in, saved only on this device.', proof: 'No exchange keys exist in the app, the repo or your browser.' },
+  { id: 'custody', icon: '⌂', title: 'We never hold your money', body: 'Questpenny has no accounts to fund and keeps no keys. Your balances on Home are numbers you type in, saved only on this device.', proof: 'No exchange keys exist in the app, the repo or your browser.' },
   { id: 'fees', icon: '¢', title: 'After-fee honesty', body: 'Every result counts the real fee: Kalshi\'s 0.07 × C × P × (1 − P) taker fee, and 1.25% each way plus slippage on coins. Losses are shown as loudly as wins.', proof: 'The same fee function scores the bots, the tickets and your practice calls.' },
   { id: 'bots', icon: '▣', title: 'No fake traders', body: 'Every "trader" here is a labeled, rule-based paper bot with its full record. There are no made-up people, no influencer feeds and no copied trades.', proof: 'Bot records come straight from the runner\'s journal, losers included.' },
   { id: 'leverage', icon: '⚖', title: 'No leverage, small size', body: 'Bots record every line at $2. Nothing borrows, nothing is multiplied, and a loss never makes the next bet bigger.', proof: 'Size controls only re-scale the view; they never feed strategy logic or the edge gate.' },
@@ -23,13 +23,13 @@ export const HOW_STEPS = Object.freeze([
 ]);
 
 export function trustHtml({ liveCount = 0, botCount = null } = {}) {
-  return `<section class="tr-hero"><img src="office/trust.webp" alt="" width="1280" height="720" class="tr-art" decoding="async"><div><p class="eyebrow">How Grok Desk works</p><h2>A practice desk you can check</h2><p>Grok Desk is a free, open-source paper-trading desk and money guide. It shows what a strategy would really have earned after fees, so you can learn without risking a dollar.</p></div></section>
+  return `<section class="tr-hero"><img src="office/trust.webp" alt="" width="1280" height="720" class="tr-art" decoding="async"><div><p class="eyebrow">How Questpenny works</p><h2>A practice desk you can check</h2><p>Questpenny is a free, open-source paper-trading desk and money guide. It shows what a strategy would really have earned after fees, so you can learn without risking a dollar.</p></div></section>
   <ol class="tr-steps">${HOW_STEPS.map(([t, b], i) => `<li><span class="tr-n">${i + 1}</span><b>${esc(t)}</b><p>${esc(b)}</p></li>`).join('')}</ol>
   <h2 class="sec">Why trust us</h2>
   <ul class="tr-list">${PROMISES.map((p) => `<li class="tr-item"><span class="tr-ic" aria-hidden="true">${p.icon}</span><div><b>${esc(p.title)}</b><p>${esc(p.body)}</p><small>${esc(p.proof)}</small></div></li>`).join('')}</ul>
   <section class="card tr-facts"><h3>Right now</h3><ul><li><b>${liveCount}</b> bots live</li>${botCount != null ? `<li><b>${botCount}</b> paper bots with public records</li>` : ''}<li><b>$0</b> of your money held</li><li><b>0</b> ads or affiliate links</li></ul></section>
   <section class="card tr-open"><h3>Read the code</h3><p>Every rule, fee formula and gate is public. If a number looks wrong, you can trace it.</p><a class="btn" href="${REPO_URL}" target="_blank" rel="noopener">Open the source on GitHub</a> <button type="button" class="btn ghost" data-tabjump="status">Data status</button></section>
-  <p class="mh-notice">Not financial advice · educational · paper only. Grok Desk is not a broker, exchange, bank or adviser.</p>`;
+  <p class="mh-notice">Not financial advice · educational · paper only. Questpenny is not a broker, exchange, bank or adviser.</p>`;
 }
 
 // One feed's freshness. freshMs / staleMs are per feed: the runner snapshot

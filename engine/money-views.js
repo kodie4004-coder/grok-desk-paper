@@ -1,4 +1,4 @@
-// Grok Desk 2.0 views: Home hub, Grow (rate board, Time Machine, avenues),
+// Money hub 2.0 views: Home hub, Grow (rate board, Time Machine, avenues),
 // Learn and the Me notice. Pure HTML builders; app.js binds them.
 import { KINDS, kindOf, GOAL_SOURCES, ringSvg } from './money.js';
 import { AVENUES, AVENUE_GROUPS, avenueById } from './avenues.js';

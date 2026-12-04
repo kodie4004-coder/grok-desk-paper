@@ -183,7 +183,7 @@ test('money: net worth, goals and the debt-first nudge stay on the device', () =
   assert.equal(cleanAccount({ kind: 'debt', balance: -50 }).balance, 50);
   const app = fs.readFileSync('app.js', 'utf8');
   assert.match(app, /localStorage\.setItem\('gd\.accounts'/);
-  assert.doesNotMatch(app.slice(app.indexOf('Grok Desk 2.0: Home, Grow')), /fetch\([^)]*accounts/, 'accounts never leave the browser');
+  assert.doesNotMatch(app.slice(app.indexOf('Money hub 2.0: Home, Grow')), /fetch\([^)]*accounts/, 'accounts never leave the browser');
 });
 
 test('views: sourced, dated, with the notice; avenues carry loss odds', () => {

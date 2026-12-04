@@ -5,7 +5,7 @@ The bell in the header opens the alerts inbox and rules.
 ## What works now (in the app)
 
 Rules are kept on this device (localStorage) and checked every 15 seconds
-while Grok Desk is open:
+while Questpenny is open:
 
 | Rule | Fires when |
 | --- | --- |
