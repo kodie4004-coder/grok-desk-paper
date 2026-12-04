@@ -18,3 +18,9 @@ test('names the bots that still bet', () => {
   assert.match(line, /^a is in shadow/);
   assert.match(line, /Other bots keep the \$2 bets \(b\)/);
 });
+
+test('the coin-flip control never counts as taking $2 bets', () => {
+  const line = shadowDecisionLine(['a', 'b'], { a: 0, b: 0, flip: 1 });
+  assert.ok(!line.includes('Other bots keep'));
+  assert.ok(line.includes('No bot takes $2 bets until one passes repair.'));
+});
