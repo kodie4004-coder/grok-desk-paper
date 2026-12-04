@@ -68,6 +68,8 @@ import { cleanSavings, toggleStep, SAVINGS_KEY, CHALLENGES } from './engine/savi
 import { saveHtml } from './engine/savings-view.js';
 import { validCareers, raiseEffect } from './engine/careers.js';
 import { earnHtml, careerSheetHtml } from './engine/careers-view.js';
+import { RESUME_KEY, EXAMPLE_RESUME, cleanResume, setPath, getPath, summaryDraft, resumeText, buildDocx, fileBase, GUIDED_STEPS, isEmpty as resumeEmpty } from './engine/resume.js';
+import { resumeHtml, resumeDocHtml, checksHtml } from './engine/resume-view.js';
 import { marketBrief, longRun, personalRead, moneyMovesList } from './engine/analyst.js';
 import { investHeroHtml, movesHtml, analystHtml } from './engine/analyst-view.js';
 
@@ -2315,6 +2317,7 @@ function mountSheet() {
 function bind() {
   mountSheet();
   bindFreedom(document.getElementById('view'));
+  bindResume(document.getElementById('view'));
   document.querySelectorAll('[data-tf]').forEach((b) => (b.onclick = () => { ui.tf = b.dataset.tf; render(); }));
   document.querySelectorAll('[data-mkt]').forEach((b) => (b.onclick = () => { ui.market = b.dataset.mkt; render(); }));
   document.querySelectorAll('[data-lf]').forEach((b) => (b.onclick = () => { ui.logFilter = b.dataset.lf; render(); }));
@@ -3449,9 +3452,112 @@ function loadCareers() {
   ui.careersBusy = true;
   fetch('data/careers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { ui.careersBusy = false; if (validCareers(d)) { ui.careers = d; if (ui.tab === 'earn') softRender(); } else ui.careersFailed = true; });
 }
+function resumeStore() { if (!ui.rsDoc) { try { ui.rsDoc = cleanResume(JSON.parse(localStorage.getItem(RESUME_KEY) || 'null')); } catch { ui.rsDoc = cleanResume(null); } } return ui.rsDoc; }
+// Autosave on every edit. The raw (uncleaned) doc is kept while typing so spaces are not eaten mid-word.
+function saveResume(r) { ui.rsDoc = cleanResume({ ...r, updated: Date.now() }); try { localStorage.setItem(RESUME_KEY, JSON.stringify(ui.rsDoc)); } catch { /* full */ } }
+function loadCareerSkills() {
+  if (ui.cskills || ui.cskillsBusy) return;
+  ui.cskillsBusy = true;
+  fetch('data/career-skills.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { ui.cskillsBusy = false; if (d?.occ) { ui.cskills = d; if (ui.tab === 'earn' && ui.earn === 'resume') softRenderKeep(); } });
+}
+function careerByTitle(t) { const q = String(t || '').trim().toLowerCase(); return q ? (ui.careers?.rows || []).find((r) => r.title.toLowerCase() === q) || null : null; }
+function skillSuggest(r) {
+  const row = careerByTitle(r.target);
+  const o = row && ui.cskills?.occ?.[row.soc];
+  if (!o) return null;
+  return { title: row.title, items: [...o.tech.slice(0, 8), ...o.skills.slice(0, 8).map((x) => x[0])] };
+}
+function resumeView() {
+  loadCareerSkills();
+  const st = ui.rs || (ui.rs = { mode: 'guided', step: 0, help: '', duties: [] });
+  const r = resumeStore();
+  return resumeHtml({ mode: st.mode, r, step: st.step, help: st.help, suggest: skillSuggest(r), careers: ui.careers, duties: st.duties, extra: '' });
+}
+function rsPaint() {
+  const p = document.querySelector('[data-rs-preview]');
+  if (p) p.innerHTML = resumeDocHtml(resumeStore());
+  const ck = document.querySelector('.rs-checks');
+  if (ck) ck.outerHTML = checksHtml(resumeStore());
+}
+function rsDownload(name, data, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+function printResume() {
+  let el = document.getElementById('rsPrint');
+  if (!el) { el = document.createElement('div'); el.id = 'rsPrint'; document.body.appendChild(el); }
+  el.innerHTML = resumeDocHtml(resumeStore(), { print: true });
+  document.documentElement.classList.add('rs-printing');
+  const done = () => { document.documentElement.classList.remove('rs-printing'); window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  window.print();
+  setTimeout(done, 1500);
+}
+function bindResume(root) {
+  if (!root || !root.querySelector('.rs')) return;
+  const st = ui.rs;
+  const edit = (fn) => { saveResume(fn(structuredClone(resumeStore()))); };
+  const rerender = () => softRenderKeep();
+  root.querySelectorAll('[data-rs-mode]').forEach((b) => (b.onclick = () => { haptic(6); st.mode = b.dataset.rsMode; st.help = ''; render(); window.scrollTo(0, 0); }));
+  root.querySelectorAll('[data-rs-f]').forEach((inp) => {
+    inp.oninput = () => { const path = inp.dataset.rsF; ui.rsDoc = setPath(resumeStore(), path, inp.value); clearTimeout(ui.rsT); ui.rsT = setTimeout(() => { saveResume(resumeStore()); rsPaint(); }, 250); };
+    inp.onchange = () => { clearTimeout(ui.rsT); saveResume(resumeStore()); rsPaint(); if (inp.dataset.rsF === 'target') rerender(); };
+  });
+  root.querySelectorAll('[data-rs-duty]').forEach((inp) => {
+    inp.oninput = () => { st.duties[+inp.dataset.rsDuty] = inp.value; };
+    inp.onchange = () => { st.duties[+inp.dataset.rsDuty] = inp.value; rerender(); };
+    inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); st.duties[+inp.dataset.rsDuty] = inp.value; rerender(); } };
+  });
+  root.querySelectorAll('[data-rs-help]').forEach((b) => (b.onclick = () => { haptic(6); st.help = st.help === b.dataset.rsHelp ? '' : b.dataset.rsHelp; rerender(); }));
+  root.querySelectorAll('[data-rs-use]').forEach((b) => (b.onclick = () => { haptic([8, 16, 8]); edit((r) => setPath(r, b.dataset.rsUse, b.dataset.rsVal)); st.help = ''; rerender(); toast({ text: 'Bullet updated. Swap the [brackets] for your real numbers.' }); }));
+  root.querySelectorAll('[data-rs-push]').forEach((b) => (b.onclick = () => {
+    haptic([8, 16, 8]);
+    edit((r) => { if (!r.exp.length) r.exp.push({ title: '', org: '', where: '', start: '', end: '', bullets: [] }); const list = getPath(r, b.dataset.rsPush) || []; if (!list.includes(b.dataset.rsVal)) list.push(b.dataset.rsVal); return setPath(r, b.dataset.rsPush, list); });
+    rerender();
+  }));
+  root.querySelectorAll('[data-rs-add]').forEach((b) => (b.onclick = () => {
+    haptic(6);
+    const path = b.dataset.rsAdd;
+    const blank = { exp: { title: '', org: '', where: '', start: '', end: '', bullets: [] }, edu: { school: '', degree: '', field: '', year: '' }, certs: { name: '', org: '', year: '' } }[path];
+    edit((r) => { const list = getPath(r, path) || []; list.push(blank ? { ...blank } : ''); return setPath(r, path, list); });
+    rerender();
+  }));
+  root.querySelectorAll('[data-rs-rm]').forEach((b) => (b.onclick = () => {
+    haptic(10);
+    const keys = b.dataset.rsRm.split('.'); const idx = +keys.pop(); const parent = keys.join('.');
+    edit((r) => { const list = getPath(r, parent) || []; list.splice(idx, 1); return setPath(r, parent, list); });
+    if (st.help.startsWith(b.dataset.rsRm)) st.help = '';
+    rerender();
+  }));
+  const sf = root.querySelector('[data-rs-skillform]');
+  if (sf) sf.onsubmit = (e) => { e.preventDefault(); const add = String(sf.s.value || '').split(/[,;\n]/).map((x) => x.trim()).filter(Boolean); if (!add.length) return; edit((r) => ({ ...r, skills: [...r.skills, ...add] })); rerender(); };
+  root.querySelectorAll('[data-rs-skill]').forEach((b) => (b.onclick = () => { haptic(6); edit((r) => ({ ...r, skills: [...r.skills, b.dataset.rsSkill] })); rerender(); }));
+  root.querySelectorAll('[data-rs-step]').forEach((b) => (b.onclick = () => {
+    haptic(6);
+    st.step = Math.max(0, Math.min(GUIDED_STEPS.length - 1, st.step + Number(b.dataset.rsStep)));
+    if (GUIDED_STEPS[st.step].id === 'done' && !resumeStore().summary) edit((r) => ({ ...r, summary: summaryDraft(r) }));
+    render(); document.querySelector('.rs-guided')?.scrollIntoView({ block: 'start', behavior: novaReduced() ? 'auto' : 'smooth' });
+  }));
+  root.querySelectorAll('[data-rs-redraft]').forEach((b) => (b.onclick = () => { haptic(8); const d = summaryDraft(resumeStore()); if (!d) { toast({ text: 'Add a job title or a few skills first, then I can draft it.' }); return; } edit((r) => ({ ...r, summary: d })); rerender(); toast({ text: 'Summary drafted from your own answers. Edit it to sound like you.' }); }));
+  root.querySelectorAll('[data-rs-tpl]').forEach((b) => (b.onclick = () => { haptic(6); edit((r) => ({ ...r, template: b.dataset.rsTpl })); rerender(); }));
+  root.querySelectorAll('[data-rs-export]').forEach((b) => (b.onclick = async () => {
+    haptic(8);
+    const r = resumeStore(); const k = b.dataset.rsExport;
+    if (resumeEmpty(r)) { toast({ text: 'Add some details first.' }); return; }
+    if (k === 'pdf') printResume();
+    else if (k === 'docx') rsDownload(`${fileBase(r)}.docx`, buildDocx(r), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    else if (k === 'txt') rsDownload(`${fileBase(r)}.txt`, resumeText(r), 'text/plain');
+    else if (k === 'copy') { try { await navigator.clipboard.writeText(resumeText(r)); toast({ text: 'Resume text copied.' }); } catch { toast({ text: 'Copy is blocked here. Use Plain text instead.' }); } }
+  }));
+  root.querySelectorAll('[data-rs-example]').forEach((b) => (b.onclick = () => { haptic(8); saveResume(EXAMPLE_RESUME); st.mode = 'preview'; render(); toast({ text: 'Example data loaded. It is not yours: edit it or delete it anytime.' }); }));
+  root.querySelectorAll('[data-rs-del]').forEach((b) => (b.onclick = () => {
+    if (!confirm('Delete your resume from this device? This cannot be undone.')) return;
+    try { localStorage.removeItem(RESUME_KEY); } catch { /* ignore */ }
+    ui.rsDoc = null; ui.rs = { mode: 'guided', step: 0, help: '', duties: [] }; ui.rsMatch = null;
+    haptic(14); render(); toast({ text: 'Resume deleted from this device.' });
+  }));
+}
 function earnView() {
   loadCareers();
   const plan = freedomPlan(freedomProfile(), accounts());
+  if (ui.earn === 'resume') return earnHtml({ seg: 'resume', doc: ui.careers || null, custom: resumeView() });
   return earnHtml({ seg: ui.earn || 'explore', doc: ui.careers || null, filters: ui.erf || {}, raise: plan.ready ? raiseEffect(plan, 300, yearsToTarget) : null });
 }
 function openFreedomSheet() {
