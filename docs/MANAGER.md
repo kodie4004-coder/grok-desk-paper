@@ -66,7 +66,7 @@ Clear wording never reaches the model, so most messages cost nothing.
    npx wrangler@latest deploy
    ```
    `login` opens a browser to approve. `deploy` prints a URL like `https://grok-desk-nova.<your-subdomain>.workers.dev`.
-3. Put that URL in `nova-config.json` as `"endpoint"` and commit it. A URL is not a secret.
+3. Put that URL in `nova-config.json` as `"endpoint"` and commit it. A URL is not a secret. This is now set to `https://grok-desk-nova.kodie4004-5e9knf.workers.dev`.
 4. Open Nova and type something loose, like "toss a hundy at the trip". The preview should carry the **AI** tag.
 
 To switch AI off for everyone, set `"endpoint": ""`. To switch it off on one device, use "Turn AI off" in Nova.
