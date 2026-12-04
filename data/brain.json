@@ -81,7 +81,8 @@
     "2026-11-29",
     "2026-11-30",
     "2026-12-01",
-    "2026-12-02"
+    "2026-12-02",
+    "2026-12-03"
   ],
   "addedAt": {
     "late-fee": "2026-11-20T23:20:00.000Z",
@@ -93,7 +94,8 @@
     "late-fair": "2026-11-23T14:30:00.000Z",
     "scalp-guard": "2026-11-26T14:30:00.000Z",
     "fair-guard": "2026-11-26T14:30:00.000Z",
-    "maker-guard": "2026-11-26T14:30:00.000Z"
+    "maker-guard": "2026-11-26T14:30:00.000Z",
+    "mom-cheap-late": "2026-12-04T00:00:00.000Z"
   },
   "weights": {
     "late": 0,
@@ -112,7 +114,7 @@
     "scalp-stop": 0,
     "scalp-time": 0,
     "scalp-fee": 0,
-    "flip": 0,
+    "flip": 1,
     "rest-maker": 0,
     "mom-settle": 0,
     "scalp-95": 0,
@@ -126,36 +128,16 @@
     "mom-cheap-late": 0
   },
   "decisions": [
-    "Holdout 2026-12-02 was already judged. It was not used to retune.",
-    "late is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "late-loose is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "late-tight is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "late-early is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "revert is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "revert-wide is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "scalp is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "scalp-tight is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "scalp-tp is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "scalp-stop is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "scalp-time is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "mom is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "mom-strict is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "revert-no-longshot is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "rest-maker is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "mom-settle is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "scalp-95 is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "pairs-lag is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "fair-spot is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "fair-spot-v2 is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "fair-guard is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "maker-guard is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "scalp-guard is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "late-fee is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "scalp-fee is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day.",
-    "late-fair is in shadow after its own paper loss. Other bots keep the $2 bets. It can come back on a later train day."
+    "Late favorite keeps late-tight. The 2026-12-03 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Momentum, cheap-late pocket was added on 2026-12-04. 2026-12-03 is not after that day, so it cannot promote this challenger.",
+    "Momentum vs target keeps mom-settle. The 2026-12-03 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Mean revert keeps revert. The 2026-12-03 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Intra-window scalp keeps scalp. The 2026-12-03 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Resting maker has no champion. A challenger stays at the starter weight until the holdout can compare it.",
+    "27 bots are in shadow after their own paper losses: late, late-loose, late-tight, late-early, revert, revert-wide, scalp, scalp-tight, scalp-tp, scalp-stop, scalp-time, mom, mom-strict, revert-no-longshot, rest-maker, mom-settle, scalp-95, pairs-lag, fair-spot, fair-spot-v2, fair-guard, maker-guard, scalp-guard, late-fee, scalp-fee, late-fair, mom-cheap-late. Other bots keep the $2 bets (flip). They can come back on a later train day."
   ],
-  "holdout": "2026-12-02",
-  "reviewedAt": "2026-12-03T09:00:30.353Z",
+  "holdout": "2026-12-03",
+  "reviewedAt": "2026-12-04T00:02:08.697Z",
   "lessons": [],
   "shadowReturned": {
     "revert-wide": "2026-11-19",
