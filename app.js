@@ -37,7 +37,9 @@ import { cleanAccount, netWorth, priciestDebt, cleanGoal, goalProgress, STARTER_
 import { CURVE_URL, IBOND_URL, AUCTIONS_URL, CPI_URL, yyyymm, parseCurveXml, parseIbond, parseAuctions, parseCpi, boardRows, curveRate } from './engine/rates.js';
 import { fitResult, FIT_QUESTIONS } from './engine/fit-quiz.js';
 import { lessonById, answerLesson, learnProgress } from './engine/lessons.js';
-import { hubHtml, deskPnlHtml, accountsSheetHtml, goalsSheetHtml, rateBoardHtml, timeMachineHtml, tmOutHtml, tmControlsHtml, TM_DEFAULT, avenuesHtml, fitSheetHtml, learnHtml, lessonSheetHtml, meTopHtml, segHtml, dayLabel } from './engine/money-views.js';
+import { academySummary, academyBadges, playerStart, playerNext, playerPick, playerAdvance } from './engine/academy.js';
+import { academyHtml, lessonPlayerHtml } from './engine/academy-view.js';
+import { hubHtml, deskPnlHtml, accountsSheetHtml, goalsSheetHtml, rateBoardHtml, timeMachineHtml, tmOutHtml, tmControlsHtml, TM_DEFAULT, avenuesHtml, fitSheetHtml, meTopHtml, segHtml, dayLabel } from './engine/money-views.js';
 import { emptyTrainer, placeTrainerCall, settleTrainer, trainerStats, trainerTips, brierVerdict, lessonText, feeBreakEvenTable, feeAskNote, TRAINER_STAKE, callStreak } from './engine/trainer.js';
 import { resolveMode, liveReadiness } from './engine/mode.js';
 import { preTradeCheck, preTradeCoin, ticketHtml } from './engine/ticket.js';
@@ -3401,7 +3403,8 @@ function tmParams() { if (!ui.tm) ui.tm = { ...TM_DEFAULT, ...readJson('gd.tm', 
 function learnView() {
   const book = loadTrainer();
   const s = callStreak(book, Date.now(), localOffset());
-  return learnHtml({ progress: learnProgress(book), streak: s, xp: book.xp || 0, level: levelOf(book.xp || 0) });
+  const summary = academySummary(book);
+  return academyHtml({ summary, streak: s, xp: book.xp || 0, level: levelOf(book.xp || 0), badges: academyBadges(summary, s), open: ui.acOpen || '', reduced: novaReduced() });
 }
 
 function meView(st) {
@@ -3451,18 +3454,37 @@ function paintFit() {
   b.querySelectorAll('[data-fit-av]').forEach((x) => (x.onclick = () => { closeSheet(); ui.tab = 'grow'; ui.grow = 'avenues'; ui.avGroup = 'all'; ui.mhOpen = `av:${x.dataset.fitAv}`; render(); requestAnimationFrame(() => document.querySelector(`[data-av="${x.dataset.fitAv}"]`)?.scrollIntoView({ block: 'center' })); }));
   b.querySelectorAll('[data-fit-lesson]').forEach((x) => (x.onclick = () => openLesson(x.dataset.fitLesson)));
 }
-function openLesson(id, picked = null, right = null) {
-  const l = lessonById(id);
-  if (!l) return;
-  openSheet(lessonSheetHtml(l, { picked, right }), 'lesson');
-  $('#sheetBody').querySelectorAll('[data-ls-pick]').forEach((x) => (x.onclick = () => {
+// Academy lesson player (R11): cards, then each question; XP on a full pass.
+function openLesson(id) {
+  const st = playerStart(id);
+  if (!st) return;
+  ui.lp = st;
+  paintLesson();
+}
+function paintLesson() {
+  const st = ui.lp;
+  if (!st) return;
+  openSheet(lessonPlayerHtml(st, { reduced: novaReduced() }), 'lesson');
+  const b = $('#sheetBody');
+  const next = b.querySelector('[data-lp-next]');
+  if (next) { next.onclick = () => { haptic(6); ui.lp = playerNext(ui.lp); paintLesson(); }; if (!novaReduced()) next.focus({ preventScroll: true }); }
+  b.querySelectorAll('[data-lp-pick]').forEach((x) => (x.onclick = () => {
     const book = loadTrainer();
-    const res = answerLesson(book, id, Number(x.dataset.lsPick), Date.now());
-    if (res.right) { saveTrainer(); haptic([10, 20, 10]); toast({ text: res.xp ? `Right. +${res.xp} XP, and today counts toward your streak.` : 'Right. Today counts toward your streak.' }); if (res.xp) burst('level'); }
-    else haptic(20);
-    openLesson(id, Number(x.dataset.lsPick), res.right);
-    if (ui.tab === 'learn') render();
+    const res = playerPick(ui.lp, Number(x.dataset.lpPick), book, Date.now());
+    ui.lp = res;
+    if (res.right) {
+      haptic([10, 20, 10]);
+      if (res.done) { saveTrainer(); if (res.xp) burst('level'); toast({ text: res.xp ? `Lesson done. +${res.xp} XP and today counts toward your streak.` : 'Lesson passed. Today counts toward your streak.' }); if (ui.tab === 'learn') render(); }
+    } else haptic(20);
+    paintLesson();
+    b.querySelector('.ls-res')?.classList.add(res.right ? 'is-pop' : 'is-shake');
   }));
+  const adv = b.querySelector('[data-lp-advance]');
+  if (adv) adv.onclick = () => { ui.lp = playerAdvance(ui.lp); paintLesson(); };
+  const nl = b.querySelector('[data-lp-nextlesson]');
+  if (nl) nl.onclick = () => { const n = academySummary(loadTrainer()).next; if (n) openLesson(n.id); else closeSheet(); };
+  const cl = b.querySelector('[data-lp-close]');
+  if (cl) cl.onclick = () => closeSheet();
 }
 
 function bindR7(root) {
@@ -3479,6 +3501,7 @@ function bindR7(root) {
   root.querySelectorAll('[data-mh-open]').forEach((b) => (b.onclick = () => { const k = b.dataset.mhOpen; ui.mhOpen = ui.mhOpen === k ? '' : k; haptic(6); render(); }));
   root.querySelectorAll('[data-av-group]').forEach((b) => (b.onclick = () => { ui.avGroup = b.dataset.avGroup; ui.mhOpen = ''; render(); }));
   root.querySelectorAll('[data-lesson]').forEach((b) => (b.onclick = () => openLesson(b.dataset.lesson)));
+  root.querySelectorAll('[data-ac-course]').forEach((b) => (b.onclick = () => { const k = b.dataset.acCourse; ui.acOpen = ui.acOpen === k ? '' : k; haptic(6); render(); }));
   root.querySelectorAll('[data-mh-me]').forEach((b) => (b.onclick = () => {
     const k = b.dataset.mhMe;
     if (k === 'controls') openControls();

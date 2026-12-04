@@ -24,7 +24,9 @@ export const LESSONS = Object.freeze([
   { id: 'taxes', title: 'Tax accounts', icon: '⛉', points: ['Common order: 401(k) to the match, pay off high-interest debt, HSA, Roth IRA, more 401(k), then taxable.', '2026 limits: 401(k) $24,500, IRA $7,500, HSA $4,400 / $8,750.', 'Accounts are wrappers; what you hold inside still matters.'],
     q: 'A Roth IRA is…', options: ['An investment', 'A tax wrapper you hold investments in', 'A savings account'], answer: 1, source: { name: 'IRS IR-2025-111', url: 'https://content.govdelivery.com/accounts/USIRS/bulletins/3fb3d4b', asOf: '2025-11' } },
 ]);
-export const lessonById = (id) => LESSONS.find((l) => l.id === id) || null;
+import { NEW_LESSONS } from './academy-content.js';
+export const ALL_LESSONS = Object.freeze([...LESSONS, ...NEW_LESSONS]);
+export const lessonById = (id) => ALL_LESSONS.find((l) => l.id === id) || null;
 
 // Record a quiz answer. XP only the first time a lesson is passed; every pass
 // logs a dated entry so a lesson day keeps the streak alive.
