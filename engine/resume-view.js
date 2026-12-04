@@ -5,7 +5,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 // Preview text: escape, then highlight [fill-ins].
 const pv = (s) => esc(s).replace(/\[([^\]]+)\]/g, '<mark class="rs-fill">[$1]</mark>');
 
-export const RS_MODES = Object.freeze([['guided', 'Guided'], ['form', 'Full form'], ['preview', 'Preview & export']]);
+export const RS_MODES = Object.freeze([['guided', 'Guided'], ['form', 'Full form'], ['preview', 'Preview & export'], ['import', 'Import'], ['match', 'Career match']]);
 
 // ---------- The resume itself (ATS-friendly: one column, real text, standard headings) ----------
 export function resumeDocHtml(r, { print = false } = {}) {

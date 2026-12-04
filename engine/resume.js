@@ -44,6 +44,7 @@ export function cleanResume(x) {
     edu: arr(r.edu, 5, cleanEdu),
     skills: [...new Set(arr(r.skills, 40, (s) => str(s, LIM.skill) || null))],
     certs: arr(r.certs, 10, cleanCert),
+    pay: Number.isFinite(r.pay) && r.pay > 0 && r.pay < 1e7 ? Math.round(r.pay) : null,
   };
 }
 // Blank rows are kept while editing; every output uses compact() instead.

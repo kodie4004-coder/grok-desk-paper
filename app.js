@@ -70,6 +70,9 @@ import { validCareers, raiseEffect } from './engine/careers.js';
 import { earnHtml, careerSheetHtml } from './engine/careers-view.js';
 import { RESUME_KEY, EXAMPLE_RESUME, cleanResume, setPath, getPath, summaryDraft, resumeText, buildDocx, fileBase, GUIDED_STEPS, isEmpty as resumeEmpty } from './engine/resume.js';
 import { resumeHtml, resumeDocHtml, checksHtml } from './engine/resume-view.js';
+import { IMPORT_MAX_BYTES, kindOf, docxToText, pdfToText, parseResumeText } from './engine/resume-parse.js';
+import { extractProfile, matchCareers, raiseMove, lessonsFor, resumeIntent } from './engine/resume-match.js';
+import { importHtml, matchHtml, novaRead } from './engine/match-view.js';
 import { marketBrief, longRun, personalRead, moneyMovesList } from './engine/analyst.js';
 import { investHeroHtml, movesHtml, analystHtml } from './engine/analyst-view.js';
 
@@ -3471,7 +3474,54 @@ function resumeView() {
   loadCareerSkills();
   const st = ui.rs || (ui.rs = { mode: 'guided', step: 0, help: '', duties: [] });
   const r = resumeStore();
-  return resumeHtml({ mode: st.mode, r, step: st.step, help: st.help, suggest: skillSuggest(r), careers: ui.careers, duties: st.duties, extra: '' });
+  const extra = st.mode === 'import' ? importHtml({ parsed: ui.rsImp, busy: ui.rsImpBusy, error: ui.rsImpErr }) : st.mode === 'match' ? matchView() : '';
+  return resumeHtml({ mode: st.mode, r, step: st.step, help: st.help, suggest: skillSuggest(r), careers: ui.careers, duties: st.duties, extra });
+}
+// Career match: all on the device. Nothing from the resume is sent anywhere.
+function careerMatch(src = ui.rsMatchSrc || resumeStore(), raw = ui.rsMatchSrc ? ui.rsImpText || '' : '') {
+  if (!ui.careers || !ui.cskills || resumeEmpty(src)) return null;
+  const profile = extractProfile(src, raw);
+  const res = matchCareers(profile, ui.careers, ui.cskills);
+  const pay = resumeStore().pay ?? src.pay ?? null;
+  let move = null;
+  for (const m of res.top.slice(0, 3)) { const mv = raiseMove(m, { currentPay: pay, current: res.current }); if (mv?.kind === 'raise') { move = { ...mv, match: m }; break; } }
+  if (!move && res.top[0]) move = { ...raiseMove(res.top[0], { currentPay: pay, current: res.current }), match: res.top[0] };
+  if (move) move.lessons = lessonsFor(move.match, move);
+  return { profile, res, move, pay };
+}
+function matchView() {
+  loadCareers(); loadCareerSkills();
+  const src = ui.rsMatchSrc || resumeStore();
+  if (resumeEmpty(src)) return matchHtml({ empty: true });
+  const cm = careerMatch(src);
+  if (!cm) return matchHtml({ empty: false, ready: false });
+  const plan = freedomPlan(freedomProfile(), accounts());
+  const raise = plan.ready && cm.move?.kind === 'raise' ? raiseEffect(plan, cm.move.save, yearsToTarget) : null;
+  const note = ui.rsMatchSrc?.example ? '<p class="rs-warn">Example data: this match is for the sample resume, not yours.</p>' : ui.rsMatchSrc ? '<p class="note">Matching the resume you just imported (not saved yet).</p>' : '';
+  return note + matchHtml({ empty: false, ready: true, profile: cm.profile, res: cm.res, move: cm.move, plan: plan.ready ? plan : null, raise, sources: { bls: ui.careers?.sources?.table }, payInput: cm.pay });
+}
+async function readResumeFile(file) {
+  ui.rsImpErr = ''; ui.rsImp = null;
+  if (!file) return;
+  const kind = kindOf(file.name, file.type);
+  if (file.size > IMPORT_MAX_BYTES) { ui.rsImpErr = 'That file is over 5 MB. Try a smaller PDF or paste the text.'; softRenderKeep(); return; }
+  if (kind === 'doc') { ui.rsImpErr = 'Old .doc files cannot be read here. Save it as .docx or PDF, or paste the text.'; softRenderKeep(); return; }
+  if (!kind) { ui.rsImpErr = 'Use a .pdf, .docx or .txt file, or paste the text.'; softRenderKeep(); return; }
+  ui.rsImpBusy = true; softRenderKeep();
+  try {
+    let text = '';
+    if (kind === 'txt') text = await file.text();
+    else if (kind === 'docx') text = await docxToText(new Uint8Array(await file.arrayBuffer()));
+    else {
+      const pdfjs = await import('./vendor/pdfjs/pdf.min.mjs');
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL('vendor/pdfjs/pdf.worker.min.mjs', location.href).href;
+      text = await pdfToText(new Uint8Array(await file.arrayBuffer()), pdfjs);
+    }
+    if (String(text).replace(/\s/g, '').length < 40) throw new Error(kind === 'pdf' ? 'No text found. This PDF may be a scanned image. Paste the text instead.' : 'No text found in that file.');
+    ui.rsImp = parseResumeText(text); ui.rsImpText = ui.rsImp.text;
+    haptic([10, 20, 10]);
+  } catch (e) { ui.rsImpErr = e?.message || 'Could not read that file. Paste the text instead.'; }
+  ui.rsImpBusy = false; softRenderKeep();
 }
 function rsPaint() {
   const p = document.querySelector('[data-rs-preview]');
@@ -3546,11 +3596,38 @@ function bindResume(root) {
     else if (k === 'txt') rsDownload(`${fileBase(r)}.txt`, resumeText(r), 'text/plain');
     else if (k === 'copy') { try { await navigator.clipboard.writeText(resumeText(r)); toast({ text: 'Resume text copied.' }); } catch { toast({ text: 'Copy is blocked here. Use Plain text instead.' }); } }
   }));
+  const file = root.querySelector('[data-rs-file]');
+  if (file) file.onchange = () => readResumeFile(file.files?.[0]);
+  const drop = root.querySelector('[data-rs-drop]');
+  if (drop) {
+    drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('is-over'); };
+    drop.ondragleave = () => drop.classList.remove('is-over');
+    drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('is-over'); readResumeFile(e.dataTransfer?.files?.[0]); };
+  }
+  root.querySelectorAll('[data-rs-imp]').forEach((b) => (b.onclick = () => {
+    haptic(8);
+    const k = b.dataset.rsImp;
+    if (k === 'paste') { const t = root.querySelector('[data-rs-paste]')?.value || ''; if (t.replace(/\s/g, '').length < 40) { ui.rsImpErr = 'Paste a bit more of your resume first.'; softRenderKeep(); return; } ui.rsImpErr = ''; ui.rsImp = parseResumeText(t); ui.rsImpText = ui.rsImp.text; softRenderKeep(); return; }
+    if (!ui.rsImp) return;
+    if (k === 'discard') { ui.rsImp = null; ui.rsImpText = ''; ui.rsMatchSrc = null; softRenderKeep(); return; }
+    if (k === 'edit') {
+      if (!resumeEmpty(resumeStore()) && !confirm('Replace the resume in your builder with the imported one?')) return;
+      saveResume({ ...ui.rsImp.resume, template: resumeStore().template, pay: resumeStore().pay });
+      ui.rsImp = null; ui.rsMatchSrc = null; st.mode = 'form'; render(); window.scrollTo(0, 0);
+      toast({ text: 'Imported into the builder. Check dates and titles, then export.' });
+      return;
+    }
+    if (k === 'match') { ui.rsMatchSrc = ui.rsImp.resume; st.mode = 'match'; render(); window.scrollTo(0, 0); }
+  }));
+  const pf = root.querySelector('[data-rs-payform]');
+  if (pf) pf.onsubmit = (e) => { e.preventDefault(); const v = Number(pf.pay.value); saveResume({ ...resumeStore(), pay: Number.isFinite(v) && v > 0 ? v : null }); haptic(8); softRenderKeep(); };
+  root.querySelectorAll('[data-rs-lesson]').forEach((b) => (b.onclick = () => { haptic(8); openLesson(b.dataset.rsLesson); }));
+  root.querySelectorAll('[data-rs-example-match]').forEach((b) => (b.onclick = () => { haptic(8); ui.rsMatchSrc = EXAMPLE_RESUME; ui.rsImpText = ''; softRenderKeep(); }));
   root.querySelectorAll('[data-rs-example]').forEach((b) => (b.onclick = () => { haptic(8); saveResume(EXAMPLE_RESUME); st.mode = 'preview'; render(); toast({ text: 'Example data loaded. It is not yours: edit it or delete it anytime.' }); }));
   root.querySelectorAll('[data-rs-del]').forEach((b) => (b.onclick = () => {
     if (!confirm('Delete your resume from this device? This cannot be undone.')) return;
     try { localStorage.removeItem(RESUME_KEY); } catch { /* ignore */ }
-    ui.rsDoc = null; ui.rs = { mode: 'guided', step: 0, help: '', duties: [] }; ui.rsMatch = null;
+    ui.rsDoc = null; ui.rs = { mode: 'guided', step: 0, help: '', duties: [] }; ui.rsMatchSrc = null; ui.rsImp = null; ui.rsImpText = '';
     haptic(14); render(); toast({ text: 'Resume deleted from this device.' });
   }));
 }
@@ -4476,6 +4553,8 @@ function novaAsk(text) {
   const q = String(text || '').trim();
   if (!q) return;
   st.feed.push({ kind: 'me', text: q });
+  const ri = resumeIntent(q);
+  if (ri) { novaResume(ri); return; }
   st.busy = true; novaMood('work'); paintNova();
   const t0 = Date.now();
   const ctx = novaCtx();
@@ -4487,6 +4566,24 @@ function novaAsk(text) {
       setTimeout(() => novaMood('idle'), 2400);
     }, wait);
   });
+}
+// "build my resume" / "what career fits me": answered on the device. The
+// resume is never sent to Nova's model endpoint.
+function novaResume(kind, tries = 0) {
+  const st = novaState();
+  const empty = resumeEmpty(resumeStore());
+  if (kind === 'build') st.feed.push({ kind: 'career', title: "Let's build your resume", text: 'Answer a few questions or fill in the full form. I turn plain duties into strong bullets, and it all stays on this device.', actions: [['guided', 'Start guided'], ['form', 'Full form'], ['import', 'Import mine']] });
+  else if (kind === 'import' || empty) st.feed.push({ kind: 'career', title: kind === 'import' ? 'Import your resume' : 'First I need a resume to read', text: 'Import a PDF, Word or text file, or build one in a few questions. I read it on this device; nothing is uploaded.', actions: kind === 'import' ? [['import', 'Import a resume'], ['guided', 'Build one instead']] : [['guided', 'Build my resume'], ['import', 'Import a resume']] });
+  else {
+    loadCareers(); loadCareerSkills();
+    const cm = careerMatch(resumeStore(), '');
+    if (!cm) { if (tries < 8) { st.busy = true; paintNova(); setTimeout(() => novaResume(kind, tries + 1), 400); return; } st.busy = false; st.feed.push({ kind: 'need', text: 'I could not load the career data. Try again in a moment.' }); paintNova(); return; }
+    st.feed.push({ kind: 'career', title: 'Careers that fit your resume', text: novaRead(cm.profile, cm.res), top: cm.res.top.slice(0, 3).map((m) => ({ title: m.row.title, pay: m.row.pay, growth: m.row.growth, score: m.score })), actions: [['match', 'See skills to build and the money move'], ['form', 'Edit my resume']] });
+  }
+  st.busy = false;
+  if (st.feed.length > 40) st.feed = st.feed.slice(-40);
+  novaMood('happy'); setTimeout(() => novaMood('idle'), 1800);
+  paintNova();
 }
 function novaRun(action, ctx = novaCtx()) {
   const st = novaState();
@@ -4549,6 +4646,7 @@ function novaDownload(name, text, type) {
 }
 function bindNova(root) {
   root.querySelectorAll('[data-nova-close]').forEach((b) => (b.onclick = closeNova));
+  root.querySelectorAll('[data-nv-rs]').forEach((b) => (b.onclick = () => { haptic(8); closeNova(); ui.tab = 'earn'; ui.earn = 'resume'; ui.rs = { ...(ui.rs || { step: 0, help: '', duties: [] }), mode: b.dataset.nvRs }; render(); window.scrollTo(0, 0); }));
   root.querySelectorAll('[data-nv-cmd]').forEach((b) => (b.onclick = () => { const c = b.dataset.nvCmd; if (c === 'open accounts') { closeNova(); openAccounts(); return; } novaAsk(c); }));
   root.querySelectorAll('[data-nv-confirm]').forEach((b) => (b.onclick = () => novaApply(b.dataset.nvConfirm)));
   root.querySelectorAll('[data-nv-cancel]').forEach((b) => (b.onclick = () => { const e = novaState().feed.find((x) => x.id === b.dataset.nvCancel); if (e) e.state = 'cancelled'; haptic(6); paintNova({ scroll: false }); }));
