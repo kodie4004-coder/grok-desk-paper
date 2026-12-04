@@ -729,6 +729,7 @@ function scoreView(st, tabs, sound) {
     ${tabs ? `<div class="seg">${tabs}</div>` : ''}</div>`;
 }
 function repairCard(st) {
+  if (ui.deskRepair === undefined) loadDeskRepair();
   const desk = ui.deskRepair;
   const session = repairGate(st.repairClosed || []);
   const halted = !!st.halted;
@@ -1361,6 +1362,8 @@ function brainView() {
   </section>`;
 }
 async function loadDeskRepair() {
+  if (ui.deskRepairBusy) return;
+  ui.deskRepairBusy = true;
   try {
     const text = await fetch('data/meme-journal.jsonl?v=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.text() : ''));
     const rows = String(text || '').trim() ? String(text).trim().split('\n').filter(Boolean).map((line) => { try { return JSON.parse(line); } catch { return null; } }).filter(Boolean) : [];
@@ -1368,6 +1371,7 @@ async function loadDeskRepair() {
   } catch {
     ui.deskRepair = null;
   }
+  ui.deskRepairBusy = false;
   if (state && ui.tab === 'home') render();
 }
 async function loadCoins() {
@@ -2588,7 +2592,8 @@ function mountSplash() {
     const el = document.createElement('div');
     el.id = 'splash';
     el.setAttribute('aria-hidden', 'true');
-    const title = '<p class="splash-title"><img src="icons/icon-192.png" width="72" height="72" alt="">Questpenny<span>Learn money · play smart · paper only</span></p>';
+    const coin = splashMotionOk() ? '<video class="splash-coin" width="96" height="96" poster="icons/icon-192.png" muted autoplay loop playsinline preload="auto"><source src="brand/coin.webm" type="video/webm"><source src="brand/coin.mp4" type="video/mp4"></video>' : '<img src="icons/icon-192.png" width="72" height="72" alt="">';
+    const title = `<p class="splash-title">${coin}Questpenny<span>Learn money · play smart · paper only</span></p>`;
     if (splashMotionOk()) {
       el.innerHTML = `<video class="splash-media" width="720" height="1280" poster="splash/splash.webp" muted autoplay loop playsinline preload="metadata" fetchpriority="low"><source src="splash/splash.webm" type="video/webm"><source src="splash/splash.mp4" type="video/mp4"></video>${title}`;
       const video = el.querySelector('video');
@@ -2625,7 +2630,8 @@ function dismissSplash() {
   if (!live.slots) live.slots = emptySlots();
   if (!Array.isArray(live.decisions)) live.decisions = [];
   state = live; render();
-  loadDeskRepair();
+  // The coin journal is large; fetch it only when the desk needs it (perf budget).
+  if (groupOf(ui.tab) === 'desk') loadDeskRepair(); else setTimeout(() => (window.requestIdleCallback || setTimeout)(() => { if (ui.deskRepair === undefined) loadDeskRepair(); }), 15000);
   dismissSplash();
   const q = new URLSearchParams(location.search);
   if (q.get('shot')) ui.shotLock = true;
@@ -3394,7 +3400,7 @@ function hubView() {
     deskLine = `Desk: <b>${t.open}</b> open paper bets${t.todayNet != null ? `, <b class="${t.todayNet >= 0 ? 'g' : 'r'}">${betMoney(t.todayNet, true)}</b> today` : ''}. <button type="button" class="linkish" data-mh-desk="bets">Bets ›</button>`;
   } else deskCard = `<section class="bmini" aria-busy="true">${skelHtml('table', 2)}</section>`;
   const debt = priciestDebt(accts);
-  return hubHtml({ nw, accounts: accts, goals: goalRows(), brief: { chips, desk: deskLine, date: new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }, deskCard, callIt: callItCard(), debtTip: debt }).replace('</section>', () => `</section>${novaHomeCardHtml(novaBriefing(novaCtx()))}`) + trustStripHtml();
+  return hubHtml({ nw, accounts: accts, goals: goalRows(), brief: { chips, desk: deskLine, date: new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) }, deskCard, callIt: callItCard(), debtTip: debt }).replace('</section>', () => `</section>${novaHomeCardHtml(novaBriefing(novaCtx()))}${questStartHtml()}`) + trustStripHtml();
 }
 
 function growView() {
@@ -3970,8 +3976,18 @@ function showNudge(n) {
   setTimeout(() => el.remove(), 30e3);
 }
 setInterval(() => { if (!document.hidden) maybeNudge(); }, 60e3);
+function questStartHtml() {
+  const s = academySummary(loadTrainer());
+  const cards = [
+    ['learn', 'brand/academy-sm.webp', 'Academy', s.next ? `Next: ${s.next.title}` : 'Every course finished', `${s.finished}/${s.lessons} lessons`],
+    ['coach', 'brand/coach-sm.webp', 'Trade coach', 'Ideas with the math shown', 'Paper only'],
+    ['break', 'brand/break-sm.webp', 'Take a break', 'Breathe or play a money game', `${breakStore().xp} break XP`],
+  ];
+  return `<section class="qs" aria-label="Quick starts">${cards.map(([t, img, title, sub, tag], i) => `<button type="button" class="qs-card" data-qs="${t}" style="--i:${i}"><img src="${img}" alt="" width="480" height="268" loading="lazy" decoding="async"><span><b>${esc(title)}</b><small>${esc(sub)}</small><em>${esc(tag)}</em></span></button>`).join('')}</section>`;
+}
 function bindBreak(root) {
   if (!root) return;
+  root.querySelectorAll('[data-qs]').forEach((b) => (b.onclick = () => { haptic(8); ui.tab = b.dataset.qs; render(); window.scrollTo(0, 0); }));
   root.querySelectorAll('[data-learn-seg]').forEach((b) => (b.onclick = () => { ui.tab = b.dataset.learnSeg; haptic(6); render(); window.scrollTo(0, 0); }));
   root.querySelectorAll('[data-brk]').forEach((b) => (b.onclick = () => startGame(b.dataset.brk)));
 }

@@ -2121,3 +2121,18 @@ h1.brand img{box-shadow:var(--glow-gold)}
 @media (prefers-reduced-motion: reduce){.bk-orb-mini,.bk-game,.bk-float,.so-card,.sc-msg,.hl-card,.hl-reveal,.bk-end-art,.is-pop,.is-shake{animation:none}.bk-game,.bk-breathe-cta{transition:none}.bk-game:hover{transform:none}}
 @media (min-width:900px){.bk-hero{min-height:360px}.bk-art{inset:0;height:100%}.bk-hero::before{background:linear-gradient(90deg,#07090c 0%,#07090cee 38%,#07090c33 72%,#07090c00 100%)}.bk-hero-t{max-width:560px;padding:28px}.bk-float{bottom:24px}}
 .bk-quit{display:block;margin:10px auto 0;color:var(--mut)}
+
+/* ===== Polish (R11): quick starts, splash coin ===== */
+#splash .splash-title .splash-coin{display:block;width:96px;height:96px;margin:0 auto 12px;border-radius:50%;box-shadow:0 0 48px #ffd56a55;object-fit:cover}
+.qs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.qs-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border-radius:16px;overflow:hidden;border:1px solid #233041;background:#0e1218;animation:ac-in var(--dur-3) var(--ease-out) both;animation-delay:calc(var(--i) * 60ms);transition:transform var(--dur-2) var(--ease-spring),border-color var(--dur-2)}
+.qs-card:hover{transform:translateY(-2px);border-color:#4a3570}
+.qs-card:active{transform:scale(.97)}
+.qs-card:focus-visible{outline:2px solid var(--brand-mint);outline-offset:2px}
+.qs-card img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block}
+.qs-card>span{display:flex;flex-direction:column;gap:1px;padding:8px 10px 10px;min-width:0}
+.qs-card b{font-size:13.5px}
+.qs-card small{font-size:11px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qs-card em{font-style:normal;font:700 10px var(--mono);color:var(--brand-gold);margin-top:3px}
+@media (max-width:420px){.qs{grid-template-columns:1fr}.qs-card{flex-direction:row;align-items:center}.qs-card img{width:96px;aspect-ratio:1;flex:none}}
+@media (prefers-reduced-motion: reduce){.qs-card{animation:none;transition:none}.qs-card:hover{transform:none}}
