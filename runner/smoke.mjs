@@ -60,6 +60,13 @@ try {
   await page.locator('[data-earn-seg="paths"]').click();
   if (!/education pays/i.test(await page.locator('#view').innerText())) fails.push('education pays card');
   await page.locator('nav.tabs button[data-tab="grow"]').click();
+  await page.waitForSelector('.mv-card', { timeout: 6000 }).catch((e) => logs.push(e.message));
+  if ((await page.locator('.mv-card').count()) < 4) fails.push('money moves');
+  if (!/not personal advice/i.test(await page.locator('#view').innerText())) fails.push('money moves notice');
+  await page.locator('button[data-grow-seg="analyst"]').click();
+  await page.waitForSelector('.an-card', { timeout: 6000 }).catch((e) => logs.push(e.message));
+  if ((await page.locator('.an-card').count()) < 4) fails.push('analyst market brief');
+  await page.locator('button[data-grow-seg="rates"]').click();
   await page.waitForSelector('.mh-rates', { timeout: 6000 }).catch((e) => logs.push(e.message));
   const grow = await page.locator('#view').innerText();
   await page.waitForSelector('.mh-hk', { timeout: 8000 }).catch((e) => logs.push(e.message));
