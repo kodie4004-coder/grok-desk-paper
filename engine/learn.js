@@ -534,12 +534,14 @@ function practiceCleared(rows, variantId, start) {
 }
 
 // One honest line for the nightly decisions about bots resting in shadow.
-// Says other bots keep $2 bets only when some non-shadow bot still has weight.
+// Says other bots keep $2 bets only when some non-shadow, non-control bot still has weight.
+// The coin-flip control logs $0 lines, so it never counts as taking $2 bets.
 export function shadowDecisionLine(shadow, weights) {
   const ids = [...new Set(shadow || [])];
   if (!ids.length) return null;
   const set = new Set(ids);
-  const betting = Object.entries(weights || {}).filter(([id, w]) => !set.has(id) && Number(w) > 0).map(([id]) => id);
+  const controls = new Set(VARIANTS.filter((v) => v.role === 'control').map((v) => v.id));
+  const betting = Object.entries(weights || {}).filter(([id, w]) => !set.has(id) && !controls.has(id) && Number(w) > 0).map(([id]) => id);
   const who = ids.length === 1 ? `${ids[0]} is in shadow after its own paper loss.` : `${ids.length} bots are in shadow after their own paper losses: ${ids.join(', ')}.`;
   const rest = betting.length ? `Other bots keep the $2 bets (${betting.join(', ')}).` : 'No bot takes $2 bets until one passes repair.';
   return `${who} ${rest} They can come back on a later train day.`;
