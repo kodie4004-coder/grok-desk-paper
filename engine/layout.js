@@ -11,7 +11,7 @@ export const DESK_SEGS = Object.freeze(['home', 'office', 'bets', 'coins', 'brai
 export const DESK_LABELS = Object.freeze({ home: 'Desk', office: 'Office', bets: 'Bets', coins: 'Coins', brain: 'Bots' });
 export const DESK_EXTRA = Object.freeze(['coach', 'ladder', 'train', 'arena', 'calendar', 'predict', 'score', 'agents', 'activity', 'more']);
 export const GROW_SEGS = Object.freeze(['rates', 'time', 'avenues']);
-const GROUP = { hub: 'hub', grow: 'grow', learn: 'learn', me: 'me', settings: 'me', trust: 'me', status: 'me' };
+const GROUP = { hub: 'hub', grow: 'grow', learn: 'learn', break: 'learn', me: 'me', settings: 'me', trust: 'me', status: 'me' };
 for (const t of [...DESK_SEGS, ...DESK_EXTRA]) GROUP[t] = 'desk';
 export function groupOf(tab) {
   return GROUP[tab] || 'hub';
