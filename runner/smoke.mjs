@@ -34,7 +34,7 @@ try {
   await page.waitForSelector('.mh-hero-btn', { timeout: 6000 }).catch((e) => logs.push(e.message));
   const hub = await page.locator('#view').innerText();
   if (!/net worth/i.test(hub) || !/not financial advice/i.test(hub) || !/today/i.test(hub)) fails.push('home hub\n' + hub.slice(0, 400));
-  if ((await page.locator('nav.tabs button[data-tab]').count()) !== 6) fails.push('nav should have six tabs (four on phones plus the lab and Me)');
+  if ((await page.locator('nav.tabs button[data-tab]').count()) !== 7) fails.push('nav should have seven tabs (five on phones plus the lab and Me)');
   if (!(await page.locator('.fr-hero').count()) || !(await page.locator('.fr-ladder .fr-step').count())) fails.push('freedom roadmap missing on Home');
   await page.locator('[data-fr="example"]').click();
   await page.waitForSelector('.fr-chart', { timeout: 4000 }).catch((e) => logs.push(e.message));
@@ -48,6 +48,17 @@ try {
   await page.locator('[data-save-seg="hysa"]').click();
   await page.waitForSelector('.sv-vs', { timeout: 6000 }).catch((e) => logs.push(e.message));
   if (!/fdic/i.test(await page.locator('#view').innerText())) fails.push('high-yield planner must cite FDIC');
+  await page.locator('nav.tabs button[data-tab="earn"]').click();
+  await page.waitForSelector('.er-card', { timeout: 6000 }).catch((e) => logs.push(e.message));
+  if ((await page.locator('.er-card').count()) < 40) fails.push('career explorer should list the BLS careers');
+  await page.locator('[data-er-cat="trades"]').click();
+  if ((await page.locator('.er-card').count()) !== 6) fails.push('trades filter');
+  await page.locator('.er-card').first().click();
+  await page.waitForSelector('.er-sheet', { timeout: 4000 }).catch((e) => logs.push(e.message));
+  if (!/bls\.gov\/ooh/.test(await page.locator('.er-sheet').innerHTML().catch(() => ''))) fails.push('career sheet must cite BLS');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-earn-seg="paths"]').click();
+  if (!/education pays/i.test(await page.locator('#view').innerText())) fails.push('education pays card');
   await page.locator('nav.tabs button[data-tab="grow"]').click();
   await page.waitForSelector('.mh-rates', { timeout: 6000 }).catch((e) => logs.push(e.message));
   const grow = await page.locator('#view').innerText();

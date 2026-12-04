@@ -60,10 +60,12 @@ import { portfoliosHtml, portfolioSheetHtml, builderSheetHtml } from './engine/p
 import { interpret, plan as novaPlan, briefing as novaBriefing, summary as novaSummary, cleanBudgets, cleanPlans, cleanCheckin, cleanHustles, cleanTickerWatch, checkinIcs, checkinDue, record as novaRecord, undoLast, cleanHistory, HISTORY_KEY, STORES as NOVA_STORES, MANAGER_NAME } from './engine/manager.js';
 import { novaHtml, entryHtml, novaHomeCardHtml } from './engine/nova-view.js';
 import { understand, cleanEndpoint, AI_KEY } from './engine/nova-ai.js';
-import { cleanProfile, freedomPlan, moneyMoves, FREEDOM_KEY, EXAMPLE_PROFILE } from './engine/freedom.js';
+import { cleanProfile, freedomPlan, moneyMoves, yearsToTarget, FREEDOM_KEY, EXAMPLE_PROFILE } from './engine/freedom.js';
 import { freedomHeroHtml, nextMoveHtml, ladderHtml as moveLadderHtml, pathCardHtml, quickNavHtml, profileSheetHtml } from './engine/freedom-view.js';
 import { cleanSavings, toggleStep, SAVINGS_KEY, CHALLENGES } from './engine/savings.js';
 import { saveHtml } from './engine/savings-view.js';
+import { validCareers, raiseEffect } from './engine/careers.js';
+import { earnHtml, careerSheetHtml } from './engine/careers-view.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -1730,7 +1732,7 @@ function render() {
   if (!knownTab(ui.tab)) ui.tab = 'hub';
   const grp = groupOf(ui.tab);
   if (grp === 'desk') ui.deskLast = ui.tab;
-  v.innerHTML = grp === 'hub' ? hubView() : grp === 'save' ? saveView() : grp === 'grow' ? growView() : ui.tab === 'break' ? breakView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? (ui.tab === 'trust' ? trustView() : ui.tab === 'status' ? statusView() : meView(state)) : ui.tab === 'office' ? officeView() : ui.tab === 'ladder' ? ladderView() : ui.tab === 'coach' ? coachView() : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
+  v.innerHTML = grp === 'hub' ? hubView() : grp === 'save' ? saveView() : grp === 'earn' ? earnView() : grp === 'grow' ? growView() : ui.tab === 'break' ? breakView() : ui.tab === 'learn' ? learnView() : grp === 'me' ? (ui.tab === 'trust' ? trustView() : ui.tab === 'status' ? statusView() : meView(state)) : ui.tab === 'office' ? officeView() : ui.tab === 'ladder' ? ladderView() : ui.tab === 'coach' ? coachView() : deskSwitchHtml() + (ui.tab === 'bets' ? betsView() : ui.tab === 'more' ? moreView() : ui.tab === 'home' ? home(state) : ui.tab === 'arena' ? chartCard('spot:btc') + arenaView(state) : ui.tab === 'coins' ? coinsView() : ui.tab === 'score' ? `${scoreTop()}${foldWrap('score-detail', 'Full scoreboard', 'fees, gate table, research, phone arena', scoreView(state))}` : ui.tab === 'brain' ? `${botsTop()}${foldWrap('brain-detail', 'Lessons and research', 'what each bot learned, model vs market, upgrades', brainView())}` : ui.tab === 'predict' ? predictView(state) : ui.tab === 'train' ? trainerView(state) : ui.tab === 'calendar' ? calendarView() : ui.tab === 'agents' ? agents(state) : ui.tab === 'activity' ? activity(state) : moreView());
   if (tabChanged) {
     ui.paintedTab = ui.tab;
     if (ui.didPaint) {
@@ -3420,6 +3422,7 @@ function hubView() {
 function homeQuick() {
   return [
     ['save', 'brand/save-sm.webp', 'Smart savings', 'Budget, emergency fund, debt payoff'],
+    ['earn', 'brand/earn-sm.webp', 'Career paths', 'Real BLS pay and outlook'],
     ['grow', 'brand/invest-sm.webp', 'Invest', 'Rates, portfolios, time machine'],
     ['learn', 'brand/academy-sm.webp', 'Learn & play', 'Lessons and money games'],
     ['desk', 'brand/lab-sm.webp', 'Trading lab', 'Paper bots and the trade desk'],
@@ -3436,6 +3439,16 @@ function saveView() {
   const rows = ['hysa', 'mmf', 'cd-top', 'cd-avg'].map(pick).filter(Boolean).map((x) => ({ label: lbl[x.id], rate: Number(x.rate), source: x.source }));
   const acctDebts = accts.filter((a) => a.kind === 'debt' && a.balance > 0).map((a) => ({ name: a.name, balance: a.balance, apr: a.rate ?? 0, min: 0 }));
   return saveHtml({ seg: ui.save || 'budget', profile: freedomProfile(), cash: st.cash ?? nw.by.cash, store: st, rates: { hysa: pick('hysa') ? { rate: Number(pick('hysa').rate) } : null, rows }, acctDebts });
+}
+function loadCareers() {
+  if (ui.careers || ui.careersBusy) return;
+  ui.careersBusy = true;
+  fetch('data/careers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { ui.careersBusy = false; if (validCareers(d)) { ui.careers = d; if (ui.tab === 'earn') softRender(); } else ui.careersFailed = true; });
+}
+function earnView() {
+  loadCareers();
+  const plan = freedomPlan(freedomProfile(), accounts());
+  return earnHtml({ seg: ui.earn || 'explore', doc: ui.careers || null, filters: ui.erf || {}, raise: plan.ready ? raiseEffect(plan, 300, yearsToTarget) : null });
 }
 function openFreedomSheet() {
   openSheet(profileSheetHtml(freedomProfile()));
@@ -3464,6 +3477,12 @@ function bindFreedom(root) {
     else if (k === 'clear') { saveFreedom({}); render(); }
   }));
   root.querySelectorAll('[data-fr-go]').forEach((b) => (b.onclick = () => { haptic(6); goMove(b.dataset.frGo); }));
+  root.querySelectorAll('[data-earn-seg]').forEach((b) => (b.onclick = () => { haptic(6); ui.earn = b.dataset.earnSeg; render(); }));
+  root.querySelectorAll('[data-er-cat]').forEach((b) => (b.onclick = () => { haptic(6); ui.erf = { ...(ui.erf || {}), cat: b.dataset.erCat }; render(); }));
+  root.querySelectorAll('[data-er-sel]').forEach((el) => (el.onchange = () => { ui.erf = { ...(ui.erf || {}), [el.dataset.erSel]: el.value }; render(); }));
+  const erq = root.querySelector('[data-er-q]');
+  if (erq) erq.oninput = () => { ui.erf = { ...(ui.erf || {}), q: erq.value }; clearTimeout(ui.erqT); ui.erqT = setTimeout(() => { const pos = erq.selectionStart; render(); const n = document.querySelector('[data-er-q]'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } }, 180); };
+  root.querySelectorAll('[data-career]').forEach((b) => (b.onclick = () => { haptic(6); const r = ui.careers?.rows.find((x) => x.soc === b.dataset.career); openSheet(careerSheetHtml(r, ui.careers)); }));
   root.querySelectorAll('[data-save-seg]').forEach((b) => (b.onclick = () => { haptic(6); ui.save = b.dataset.saveSeg; render(); }));
   root.querySelectorAll('[data-sv-in]').forEach((inp) => (inp.onchange = () => {
     const k = inp.dataset.svIn; const v = inp.value === '' ? null : Number(inp.value);
