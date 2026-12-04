@@ -66,6 +66,8 @@ import { cleanSavings, toggleStep, SAVINGS_KEY, CHALLENGES } from './engine/savi
 import { saveHtml } from './engine/savings-view.js';
 import { validCareers, raiseEffect } from './engine/careers.js';
 import { earnHtml, careerSheetHtml } from './engine/careers-view.js';
+import { marketBrief, longRun, personalRead, moneyMovesList } from './engine/analyst.js';
+import { investHeroHtml, movesHtml, analystHtml } from './engine/analyst-view.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -3477,6 +3479,13 @@ function bindFreedom(root) {
     else if (k === 'clear') { saveFreedom({}); render(); }
   }));
   root.querySelectorAll('[data-fr-go]').forEach((b) => (b.onclick = () => { haptic(6); goMove(b.dataset.frGo); }));
+  root.querySelectorAll('[data-mv-go]').forEach((b) => (b.onclick = () => {
+    haptic(6);
+    const m = moneyMovesList({ ...investInputs() }).find((x) => x.id === b.dataset.mvGo) || { go: { tab: b.dataset.mvGo === 'debt' ? 'save' : 'grow', seg: b.dataset.mvGo === 'debt' ? 'debt' : 'rates' } };
+    const g = m.go;
+    if (g.tab === 'save') ui.save = g.seg; else if (g.tab === 'grow') ui.grow = g.seg;
+    ui.tab = g.tab; render(); window.scrollTo(0, 0);
+  }));
   root.querySelectorAll('[data-earn-seg]').forEach((b) => (b.onclick = () => { haptic(6); ui.earn = b.dataset.earnSeg; render(); }));
   root.querySelectorAll('[data-er-cat]').forEach((b) => (b.onclick = () => { haptic(6); ui.erf = { ...(ui.erf || {}), cat: b.dataset.erCat }; render(); }));
   root.querySelectorAll('[data-er-sel]').forEach((el) => (el.onchange = () => { ui.erf = { ...(ui.erf || {}), [el.dataset.erSel]: el.value }; render(); }));
@@ -3517,9 +3526,20 @@ function softRenderKeep() { const y = window.scrollY; render(); window.scrollTo(
 function labBannerHtml() {
   return '<button type="button" class="lab-banner" data-go="desk"><img src="brand/lab-sm.webp" alt="" width="480" height="268" loading="lazy" decoding="async"><span><b>Trading lab</b><small>Paper bots, prediction bets, coins and the trade coach</small></span><em>PAPER</em></button>';
 }
+const GROW_TABS = [['moves', 'Money moves'], ['analyst', 'Analyst'], ['rates', 'Rate board'], ['portfolios', 'Portfolios'], ['time', 'Time Machine'], ['avenues', 'Avenues']];
+function investInputs() {
+  loadRates(); loadPortfolioPrices(); loadReturns();
+  const r = ui.rates || {};
+  const cur = r.curated?.rows || [];
+  const num = (id) => { const x = cur.find((y) => y.id === id); return x ? Number(x.rate) : null; };
+  return { hysa: num('hysa'), cardApr: num('card-apr'), t3m: curveRate(r.curve, '3M'), t10y: curveRate(r.curve, '10Y'), cpiYoy: Number.isFinite(r.cpi?.yoy) ? r.cpi.yoy : null, priceDoc: ui.pfPrices || null, lr: longRun(ui.returns) };
+}
 function growView() {
-  const seg = ui.grow || 'rates';
-  const top = labBannerHtml() + segHtml([['rates', 'Rate board'], ['portfolios', 'Portfolios'], ['time', 'Time Machine'], ['avenues', 'Avenues']], seg, 'data-grow-seg');
+  const seg = ui.grow || 'moves';
+  const tabs = `<div class="seg sv-tabs" role="tablist" aria-label="Invest">${GROW_TABS.map(([k, l]) => `<button type="button" role="tab" data-grow-seg="${k}" class="${seg === k ? 'on' : ''}" aria-selected="${seg === k}">${l}</button>`).join('')}</div>`;
+  const top = (seg === 'moves' || seg === 'analyst' ? investHeroHtml() : '') + tabs + labBannerHtml();
+  if (seg === 'moves') { const x = investInputs(); const debt = priciestDebt(accounts()); return top + movesHtml(moneyMovesList({ ...x, debt: debt && (debt.rate ?? 0) >= 8 ? debt : null })); }
+  if (seg === 'analyst') { const x = investInputs(); const prof = freedomProfile(); return top + analystHtml({ brief: marketBrief(x), lr: x.lr, personal: personalRead({ nw: netWorth(accounts()), profile: prof.takeHome ? prof : null, priciest: priciestDebt(accounts()), hysa: x.hysa, lr: x.lr }), hasProfile: !!prof.takeHome }); }
   if (seg === 'portfolios') { loadPortfolioPrices(); return top + portfoliosHtml({ list: portfolios(), doc: ui.pfPrices, failed: !!ui.pfFailed }); }
   if (seg === 'rates') { loadRates(); const r = ui.rates || {}; return top + rateBoardHtml({ rows: rateRows(), curve: r.curve, cpi: r.cpi, auctions: r.auctions || [], curated: r.curated, yields: r.yields, status: { live: r.live }, open: ui.mhOpen || '' }); }
   if (seg === 'time') { loadReturns(); return top + timeMachineHtml(tmParams(), ui.returns); }
