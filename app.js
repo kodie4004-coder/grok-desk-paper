@@ -52,7 +52,9 @@ import { draftBet, draftSheetHtml } from './engine/draft.js';
 import { coachFeed, preTradeNudges, cleanJournal, addJournal, noteJournal, journalRows, journalStats, ACKS, COACH_JOURNAL_KEY } from './engine/coach.js';
 import { coachHtml, coachTicketHtml } from './engine/coach-view.js';
 import { BREAK_KEY, BREATH_CYCLES, breathAt, cleanBreak, recordPlay, breakBadges, stepAwayNudge, sortDeal, sortPick, scamDeal, scamPick, hiloDeal, hiloPick, hiloLesson, runnerStart, runnerYear, runnerCoin, runnerFee, runnerSummary, RUNNER_YEARS, SORT_ROUND } from './engine/break.js';
-import { breakHtml, breatheHtml, runnerHtml, sortHtml, scamHtml, hiloHtml } from './engine/break-view.js';
+import { breakHtml, breatheHtml, runnerHtml, sortHtml, scamHtml, hiloHtml, endHtml as breakEndHtml } from './engine/break-view.js';
+import { ARCADE_KEY, cleanArcade, addScore, checkDaily, dailyStreakNow, levelInfo, newUnlocks, unlocked, comboPoints, cardLimit, DAILY_XP, freedomStart, freedomTurn, freedomEvent, freedomScore, fiTarget, tyStart, tyBuy, tyMonth, tyWorth } from './engine/arcade.js';
+import { freedomPickHtml, freedomTurnHtml, tycoonHtml } from './engine/arcade-view.js';
 import { loadFollows, saveFollows, toggleBot, toggleCoin, followEvents } from './engine/follow.js';
 import { trustHtml, statusHtml, dataFeeds, ageText } from './engine/trust-view.js';
 import { cleanPortfolio, cleanTicker, splitBuyIn, validDoc as validPriceDoc } from './engine/portfolio.js';
@@ -3929,33 +3931,128 @@ function bindCoach(root) {
 // gd.break on this device. Nothing here reads or writes money, bots or trades.
 function learnSwitch() { return `<nav class="lrn-sw" aria-label="Learn pages">${segHtml([['learn', 'Academy'], ['break', 'Take a break']], ui.tab, 'data-learn-seg')}</nav>`; }
 function breakStore() { if (!ui.brkS) { try { ui.brkS = cleanBreak(JSON.parse(localStorage.getItem(BREAK_KEY) || 'null')); } catch { ui.brkS = cleanBreak(null); } } return ui.brkS; }
+function arcadeStore() { if (!ui.arc) { try { ui.arc = cleanArcade(JSON.parse(localStorage.getItem(ARCADE_KEY) || 'null')); } catch { ui.arc = cleanArcade(null); } } return ui.arc; }
+function saveArcade(a) { ui.arc = cleanArcade(a); try { localStorage.setItem(ARCADE_KEY, JSON.stringify(ui.arc)); } catch { /* full */ } }
+const todayKey = () => new Date().toLocaleDateString('en-CA');
+// Game sounds: tiny WebAudio synth, no files. Off with the arcade mute toggle.
+function sfx(name, n = 0) {
+  if (!arcadeStore().sfx || !ui.gestured) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  try {
+    const ctx = audioCtx || (audioCtx = new Ctx());
+    if (ctx.state === 'suspended') ctx.resume();
+    const t = ctx.currentTime;
+    const tone = (f, at, dur, type = 'sine', vol = 0.06) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t + at); g.gain.setValueAtTime(0.0001, t + at); g.gain.exponentialRampToValueAtTime(vol, t + at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + at + dur); o.connect(g); g.connect(ctx.destination); o.start(t + at); o.stop(t + at + dur + 0.03); };
+    const arp = (fs, gap, dur, vol) => fs.forEach((f, i) => tone(f, i * gap, dur, 'triangle', vol));
+    const S = {
+      ok: () => { tone(660, 0, 0.12, 'triangle'); tone(990, 0.07, 0.16, 'triangle'); },
+      combo: () => { const b = 523 * 2 ** (Math.min(n, 8) / 12); arp([b, b * 1.26, b * 1.5, b * 2], 0.05, 0.14, 0.05); },
+      bad: () => { tone(196, 0, 0.18, 'sawtooth', 0.035); tone(147, 0.08, 0.22, 'sawtooth', 0.03); },
+      coin: () => { tone(988, 0, 0.07, 'square', 0.025); tone(1319, 0.06, 0.12, 'square', 0.025); },
+      gold: () => arp([1047, 1319, 1568, 2093], 0.04, 0.12, 0.04),
+      fee: () => tone(110, 0, 0.22, 'sawtooth', 0.045),
+      jump: () => tone(440, 0, 0.08, 'sine', 0.03),
+      buy: () => { tone(740, 0, 0.08, 'triangle'); tone(1110, 0.05, 0.12, 'triangle'); },
+      end: () => arp([523, 659, 784], 0.09, 0.2, 0.05),
+      best: () => arp([523, 659, 784, 1047], 0.08, 0.26, 0.06),
+      level: () => arp([392, 523, 659, 784, 1047, 1319], 0.08, 0.32, 0.06),
+    };
+    S[name]?.();
+  } catch { /* audio blocked */ }
+}
+// Score juice: a floating "+150 ×2" over the card. Skipped with reduced motion.
+function juice(text, cls = '') {
+  const b = $('#sheetBody');
+  const host = b?.querySelector('.so-card, .sc-msg, .hl-card, .fg-ev, .ty-shop, .fg-hud');
+  if (!host) return;
+  const el = document.createElement('span');
+  el.className = `jz-pop ${cls}`; el.textContent = text; el.setAttribute('aria-hidden', 'true');
+  host.appendChild(el);
+  setTimeout(() => el.remove(), novaReduced() ? 700 : 1100);
+}
+function countUp(el) {
+  if (!el || novaReduced()) return;
+  const to = Number(el.dataset.count) || 0; const txt = el.textContent; if (to < 10) return;
+  const money = /\$/.test(txt); const t0 = performance.now();
+  const step = (now) => { const k = Math.min(1, (now - t0) / 700); const v = Math.round(to * (1 - (1 - k) ** 3)); el.textContent = money ? `$${v.toLocaleString('en-US')}` : `${v.toLocaleString('en-US')} pts`; if (k < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = txt; };
+  requestAnimationFrame(step);
+}
 function saveBreak(st) { ui.brkS = cleanBreak(st); try { localStorage.setItem(BREAK_KEY, JSON.stringify(ui.brkS)); } catch {} }
-function breakView() { loadReturns(); const st = breakStore(); return learnSwitch() + breakHtml({ store: st, badges: breakBadges(st), reduced: novaReduced(), nudge: ui.brkNudge || null }); }
+function breakView() { loadReturns(); const st = breakStore(); const a = arcadeStore(); const day = todayKey(); return learnSwitch() + breakHtml({ store: st, badges: breakBadges(st), reduced: novaReduced(), nudge: ui.brkNudge || null, arcade: a, day, streak: dailyStreakNow(a, day), level: levelInfo(st.xp).level, lb: ui.azLb || 'freedom' }); }
 function openBreak(from) {
   ui.brkFrom = from || '';
   if (ui.sheetKey) closeSheet();
   ui.tab = 'break'; render(); window.scrollTo(0, 0);
 }
-function stopBreakTimers() { clearInterval(ui.brTimer); ui.brTimer = null; if (ui.rnRaf) cancelAnimationFrame(ui.rnRaf); ui.rnRaf = null; ui.rnJump = null; }
+function stopBreakTimers() { clearTimeout(ui.cardTimer); ui.cardTimer = null; clearInterval(ui.brTimer); ui.brTimer = null; if (ui.rnRaf) cancelAnimationFrame(ui.rnRaf); ui.rnRaf = null; ui.rnJump = null; }
 function finishGame(game, score, max, extra = {}) {
   const before = new Set(breakBadges(breakStore()).filter((b) => b.earned).map((b) => b.id));
+  const xpBefore = breakStore().xp;
   const res = recordPlay(breakStore(), game, { score, max, perfect: !!extra.perfect });
-  saveBreak(res.store);
-  const nb = breakBadges(res.store).filter((b) => b.earned && !before.has(b.id)).map((b) => b.title);
+  let st = res.store; let xp = res.xp;
+  const day = todayKey();
+  const lbScore = extra.pts ?? score;
+  const lb = addScore(arcadeStore(), game, lbScore, day, extra.note);
+  const d = checkDaily(lb.store, game, lbScore, day);
+  if (d.done) { st = { ...st, xp: st.xp + DAILY_XP }; xp += DAILY_XP; }
+  saveBreak(st); saveArcade(d.store);
+  const nb = breakBadges(st).filter((b) => b.earned && !before.has(b.id)).map((b) => b.title);
+  const lvA = levelInfo(st.xp);
+  const levelUp = lvA.level > levelInfo(xpBefore).level ? lvA : null;
+  const unlocks = newUnlocks(xpBefore, st.xp);
   haptic([10, 20, 10]);
-  if (nb.length || res.isBest) burst('level');
+  sfx(levelUp ? 'level' : res.isBest || lb.rank === 1 ? 'best' : 'end');
+  if (nb.length || res.isBest || levelUp || d.done) burst('level');
   if (ui.tab === 'break') softRender();
-  return { xp: res.xp, isBest: res.isBest, newBadges: nb };
+  return { xp, isBest: res.isBest, newBadges: nb, rank: lbScore > 0 ? lb.rank : null, daily: d.done, dstreak: d.streak, levelUp, unlocks, pts: extra.pts ?? null };
 }
+function armCardTimer(g) {
+  clearTimeout(ui.cardTimer);
+  if (!g || !g.limit || g.last || g.done || !['sort', 'scam', 'hilo'].includes(g.game)) return;
+  if (g.armedFor === g.i) return;
+  g.armedFor = g.i; g.cardT0 = performance.now();
+  const idx = g.i;
+  ui.cardTimer = setTimeout(() => { if (ui.brk === g && g.i === idx && !g.last && !g.done) quizAnswer(g, null); }, g.limit);
+}
+function quizAnswer(g, pick) {
+  clearTimeout(ui.cardTimer);
+  const ms = performance.now() - (g.cardT0 || performance.now());
+  let res;
+  if (g.game === 'sort') { const it = g.deck[g.i]; res = pick == null ? { ...sortPick(it, '__none'), timeout: true } : sortPick(it, pick); }
+  else if (g.game === 'scam') { const c = g.deck[g.i]; res = pick == null ? { ...scamPick(c, !c.scam), timeout: true } : scamPick(c, pick === '1'); }
+  else { const r = g.deck[g.i]; if (pick == null) { const up = hiloPick(r, true); res = { ...(up.right ? hiloPick(r, false) : up), timeout: true }; } else res = hiloPick(r, pick === '1'); }
+  const cp = comboPoints({ right: res.right, combo: g.combo || 0, ms, limit: g.limit || 8000, hard: g.hard });
+  g.last = res; if (res.right) g.score += 1;
+  g.pts = (g.pts || 0) + cp.pts; g.combo = cp.combo; g.maxCombo = Math.max(g.maxCombo || 0, cp.combo);
+  haptic(res.right ? [8, 16, 8] : 20);
+  sfx(res.right ? (cp.combo >= 3 ? 'combo' : 'ok') : 'bad', cp.combo);
+  paintBreakGame();
+  const card = $('#sheetBody')?.querySelector('.so-card, .sc-msg, .hl-card');
+  card?.classList.add(res.right ? 'is-pop' : 'is-shake');
+  if (res.right) juice(`+${cp.pts}${cp.mult > 1 ? ` ×${cp.mult}` : ''}${cp.speed >= 30 ? ' ⚡' : ''}`, cp.combo >= 3 ? 'is-hot' : '');
+  else juice(res.timeout ? 'Too slow!' : 'Combo lost', 'is-bad');
+}
+function quizNext(g) { g.last = null; g.i += 1; g.limit = cardLimit(g.game, g.i, { hard: g.hard, relaxed: g.relaxed }); }
+function quizMode(game) { const a = arcadeStore(); const hard = a.hard && unlocked(breakStore().xp, 'hard'); return { pts: 0, combo: 0, maxCombo: 0, hard, relaxed: a.relaxed, limit: cardLimit(game, 0, { hard, relaxed: a.relaxed }) }; }
 function startGame(id) {
   stopBreakTimers();
   if (id === 'breathe') ui.brk = { game: 'breathe', t0: performance.now(), cycles: BREATH_CYCLES };
-  else if (id === 'sort') ui.brk = { game: 'sort', deck: sortDeal(), i: 0, score: 0, last: null };
-  else if (id === 'scam') ui.brk = { game: 'scam', deck: scamDeal(), i: 0, score: 0, last: null };
+  else if (id === 'sort') ui.brk = { game: 'sort', deck: sortDeal(), i: 0, score: 0, last: null, ...quizMode('sort') };
+  else if (id === 'scam') ui.brk = { game: 'scam', deck: scamDeal(), i: 0, score: 0, last: null, ...quizMode('scam') };
   else if (id === 'hilo') {
     if (!ui.returns) { loadReturns(); toast({ text: 'Loading real market history…' }); setTimeout(() => { if (ui.returns) startGame('hilo'); }, 1500); return; }
-    ui.brk = { game: 'hilo', deck: hiloDeal(ui.returns), i: 0, score: 0, last: null };
+    ui.brk = { game: 'hilo', deck: hiloDeal(ui.returns), i: 0, score: 0, last: null, ...quizMode('hilo') };
   } else if (id === 'runner') ui.brk = { game: 'runner', ...runnerStart(), started: false };
+  else if (id === 'freedom') {
+    loadCareers();
+    if (!ui.returns || !ui.careers) { loadReturns(); if (!ui.fgWait) toast({ text: 'Loading real careers and market history…' }); ui.fgWait = (ui.fgWait || 0) + 1; if (ui.fgWait < 8) setTimeout(() => { if (ui.fgWait) startGame('freedom'); }, 600); else ui.fgWait = 0; return; }
+    ui.fgWait = 0;
+    const rows = ui.careers.rows.slice();
+    const choices = [];
+    while (choices.length < 3 && rows.length) choices.push(rows.splice(Math.floor(Math.random() * rows.length), 1)[0]);
+    ui.brk = { game: 'freedom', phase: 'pick', choices, seed: (Date.now() % 1e9) | 1 };
+  } else if (id === 'tycoon') ui.brk = { game: 'tycoon', st: tyStart((Date.now() % 1e9) | 1) };
   else return;
   haptic(8);
   paintBreakGame();
@@ -3983,7 +4080,11 @@ function paintBreakGame() {
   else if (g.game === 'scam') openSheet(scamHtml(g), 'break');
   else if (g.game === 'hilo') openSheet(hiloHtml(g), 'break');
   else if (g.game === 'runner') openSheet(runnerHtml(g), 'break');
+  else if (g.game === 'freedom') openSheet(g.done ? breakEndHtml('freedom', g) : g.phase === 'pick' ? freedomPickHtml(g.choices, ui.careers?.sources?.table) : freedomTurnHtml(g.st, freedomEvent(g.st)), 'break');
+  else if (g.game === 'tycoon') openSheet(g.done ? breakEndHtml('tycoon', g) : tycoonHtml(g.st), 'break');
   bindBreakSheet();
+  armCardTimer(g);
+  if (g.done) countUp($('#sheetBody')?.querySelector('.bk-big'));
 }
 function bindBreakSheet() {
   const b = $('#sheetBody');
@@ -3992,16 +4093,45 @@ function bindBreakSheet() {
   b.querySelectorAll('[data-brk-close]').forEach((x) => (x.onclick = () => { stopBreakTimers(); ui.brk = null; closeSheet(); }));
   b.querySelectorAll('[data-brk-again]').forEach((x) => (x.onclick = () => startGame(g.game)));
   const next = (sel, fn) => b.querySelectorAll(sel).forEach((x) => (x.onclick = fn));
-  const end = (score, max, text, lesson, extra) => { const r = finishGame(g.game, score, max, extra); Object.assign(g, { done: true, max, text, lesson, ...r }); paintBreakGame(); };
+  const end = (score, max, text, lesson, extra = {}) => { clearTimeout(ui.cardTimer); const quizPts = ['sort', 'scam', 'hilo'].includes(g.game) ? g.pts || 0 : undefined; const r = finishGame(g.game, score, max, { pts: quizPts, ...extra }); Object.assign(g, { done: true, max, text, lesson, ...r, pts: r.pts ?? g.pts }); paintBreakGame(); };
   if (g.game === 'sort') {
-    next('[data-so-pick]', (e) => { const res = sortPick(g.deck[g.i], e.currentTarget.dataset.soPick); g.last = res; if (res.right) g.score += 1; haptic(res.right ? [8, 16, 8] : 20); paintBreakGame(); b.querySelector('.so-card')?.classList.add(res.right ? 'is-pop' : 'is-shake'); });
-    next('[data-so-next]', () => { g.last = null; g.i += 1; if (g.i >= g.deck.length) return end(g.score, g.deck.length, g.score === g.deck.length ? 'A perfect budget. Needs first, then future you, then the fun.' : `${g.deck.length - g.score} to review. Needs come first, then savings, then wants.`, 'A common rough guide is 50% needs, 30% wants, 20% savings and extra debt payments.', { perfect: g.score === g.deck.length }); paintBreakGame(); });
+    next('[data-so-pick]', (e) => quizAnswer(g, e.currentTarget.dataset.soPick));
+    next('[data-so-next]', () => { quizNext(g); if (g.i >= g.deck.length) return end(g.score, g.deck.length, g.score === g.deck.length ? 'A perfect budget. Needs first, then future you, then the fun.' : `${g.deck.length - g.score} to review. Needs come first, then savings, then wants.`, 'A common rough guide is 50% needs, 30% wants, 20% savings and extra debt payments.', { perfect: g.score === g.deck.length }); paintBreakGame(); });
   } else if (g.game === 'scam') {
-    next('[data-sc-pick]', (e) => { const res = scamPick(g.deck[g.i], e.currentTarget.dataset.scPick === '1'); g.last = res; if (res.right) g.score += 1; haptic(res.right ? [8, 16, 8] : 20); paintBreakGame(); b.querySelector('.sc-msg')?.classList.add(res.right ? 'is-pop' : 'is-shake'); });
-    next('[data-sc-next]', () => { g.last = null; g.i += 1; if (g.i >= g.deck.length) return end(g.score, g.deck.length, 'The big tells: pressure to act now, payment by gift card, crypto or wire, a stranger offering returns, and requests for passwords or your SSN.', 'When in doubt, contact the company through a number or app you already trust.'); paintBreakGame(); });
+    next('[data-sc-pick]', (e) => quizAnswer(g, e.currentTarget.dataset.scPick));
+    next('[data-sc-next]', () => { quizNext(g); if (g.i >= g.deck.length) return end(g.score, g.deck.length, 'The big tells: pressure to act now, payment by gift card, crypto or wire, a stranger offering returns, and requests for passwords or your SSN.', 'When in doubt, contact the company through a number or app you already trust.'); paintBreakGame(); });
   } else if (g.game === 'hilo') {
-    next('[data-hl-pick]', (e) => { const res = hiloPick(g.deck[g.i], e.currentTarget.dataset.hlPick === '1'); g.last = res; if (res.right) g.score += 1; haptic(res.right ? [8, 16, 8] : 20); paintBreakGame(); });
-    next('[data-hl-next]', () => { g.last = null; g.i += 1; if (g.i >= g.deck.length) return end(g.score, g.deck.length, hiloLesson(g.score, g.deck.length), 'Over long stretches US stocks have risen, but any single year is close to a coin flip.'); paintBreakGame(); });
+    next('[data-hl-pick]', (e) => quizAnswer(g, e.currentTarget.dataset.hlPick));
+    next('[data-hl-next]', () => { quizNext(g); if (g.i >= g.deck.length) return end(g.score, g.deck.length, hiloLesson(g.score, g.deck.length), 'Over long stretches US stocks have risen, but any single year is close to a coin flip.'); paintBreakGame(); });
+  } else if (g.game === 'freedom' && !g.done) {
+    next('[data-fg-career]', (e) => {
+      const c = g.choices[Number(e.currentTarget.dataset.fgCareer)];
+      const H = ui.returns;
+      g.st = freedomStart({ career: c, seed: g.seed, history: { sp500: H.series.sp500, cpi: H.series.cpi, start: H.start } });
+      g.phase = 'play'; haptic(8); sfx('buy'); paintBreakGame();
+    });
+    next('[data-fg-pick]', (e) => {
+      g.st = freedomTurn(g.st, e.currentTarget.dataset.fgPick);
+      const yrs = g.st.lastEvent?.years || [];
+      const down = yrs.some((y) => y.mk < 0);
+      sfx(down ? 'bad' : 'ok'); haptic(down ? 18 : 8);
+      if (g.st.done) {
+        const st = g.st; const pts = freedomScore(st);
+        const pct = Math.round(Math.min(1, Math.max(0, st.invest + st.cash - st.debt) / fiTarget(st)) * 100);
+        return end(pts, 5000, st.won ? `Financially free at ${st.age} as a ${st.career.toLowerCase()}. Joy ${Math.round(st.joy)}.` : `Age ${st.age} and ${pct}% of the way to freedom.`, 'Savings rate, low fees, no high-interest debt and staying invested through crashes did most of the work. Market luck mattered less than habits.', { pts, note: st.won ? `Free at ${st.age}` : `${pct}% at ${st.age}` });
+      }
+      paintBreakGame();
+      juice(down ? 'Rough market' : 'Good years', down ? 'is-bad' : '');
+    });
+  } else if (g.game === 'tycoon' && !g.done) {
+    next('[data-ty-buy]', (e) => { const before = g.st.cash; g.st = tyBuy(g.st, e.currentTarget.dataset.tyBuy); if (g.st.cash !== before) { sfx('buy'); haptic(8); paintBreakGame(); juice(`−$${(before - g.st.cash).toLocaleString('en-US')}`); } else { sfx('bad'); haptic(14); } });
+    next('[data-ty-next]', (e) => {
+      g.st = tyMonth(g.st, Number(e.currentTarget.dataset.tyNext) || 0);
+      const l = g.st.last; sfx(l && l.gross > l.cost ? 'coin' : 'bad');
+      if (g.st.done) { const w = tyWorth(g.st); g.worth = w; return end(w, 12000, `Worth ${'$' + w.toLocaleString('en-US')} after 12 months: ${'$' + g.st.cash.toLocaleString('en-US')} cash, ${'$' + Math.round(g.st.paid).toLocaleString('en-US')} paid to you.`, 'Upgrades that pay back in a few months compound. Insurance is boring until the month it saves you.', { pts: w, note: `${g.st.owned.length} upgrades` }); }
+      paintBreakGame();
+      if (l) juice(`+$${Math.max(0, l.gross - l.cost).toLocaleString('en-US')}`, l.gross > l.cost ? '' : 'is-bad');
+    });
   } else if (g.game === 'runner') {
     const cv = b.querySelector('[data-rn-canvas]');
     const start = b.querySelector('[data-rn-start]');
@@ -4035,7 +4165,7 @@ function drawRunner(cv, w) {
   if (!w) return;
   for (const it of w.items) {
     if (it.k === 'coin') {
-      ctx.fillStyle = '#3dff9a'; ctx.shadowColor = '#3dff9a'; ctx.shadowBlur = w.reduced ? 0 : 12;
+      ctx.fillStyle = it.gold ? '#ffd56a' : '#3dff9a'; ctx.shadowColor = it.gold ? '#ffd56a' : '#3dff9a'; ctx.shadowBlur = w.reduced ? 0 : 12;
       ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
       ctx.fillStyle = '#04150c'; ctx.font = '800 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', it.x, it.y + 1);
     } else {
@@ -4056,26 +4186,30 @@ function runRunner(cv) {
   if (!cv || !g || g.game !== 'runner') return;
   const reduced = novaReduced();
   const W = cv.clientWidth || 600, H = Math.round(W * 0.46), ground = H - 34;
-  const img = new Image(); img.src = 'brand/mark-96.webp';
+  const skin = arcadeStore().skin; const xpNow = breakStore().xp;
+  const img = new Image(); img.src = skin === 'nova' && unlocked(xpNow, 'skin-nova') ? 'nova/nova-96.webp' : 'brand/mark-96.webp';
+  const goldTrail = skin === 'gold' && unlocked(xpNow, 'skin-gold');
   const w = { t: 0, items: [], parts: [], p: { x: 64, y: ground, vy: 0, r: 17 }, img, reduced, flash: 0 };
-  const speed = reduced ? 170 : 250;
+  const base = reduced ? 170 : 240;
   let spawn = 0.4, yearT = 0, last = performance.now();
-  ui.rnJump = () => { if (w.p.y >= ground - 0.5) { w.p.vy = -580; haptic(4); } };
+  ui.rnJump = () => { if (w.p.y >= ground - 0.5) { w.p.vy = -580; w.jumps = 1; haptic(4); sfx('jump'); } else if (w.jumps === 1) { w.p.vy = -470; w.jumps = 2; haptic(4); sfx('jump'); } };
   const hud = () => { const b = $('#sheetBody'); if (!b) return; const s = (k, v) => { const el = b.querySelector(`[data-rn-${k}]`); if (el) el.textContent = v; }; s('year', g.year); s('bal', `$${Math.round(g.balance).toLocaleString('en-US')}`); s('fee', `$${Math.round(g.fees).toLocaleString('en-US')}`); };
   const step = (now) => {
     if (ui.brk !== g || g.done || ui.sheetKey !== 'break') return stopBreakTimers();
     const dt = Math.min(0.05, (now - last) / 1000); last = now; w.t += dt;
+    const speed = base + g.year * (reduced ? 2 : 6);
+    if (goldTrail && !reduced && Math.random() < 0.5) w.parts.push({ x: w.p.x - 14, y: w.p.y - w.p.r, txt: '•', c: '#ffd56a', life: 0.6 });
     yearT += dt;
-    if (yearT >= 1) { yearT -= 1; Object.assign(g, runnerYear(g)); hud(); if (g.year >= RUNNER_YEARS) { stopBreakTimers(); const s = runnerSummary(g); const r = finishGame('runner', Math.round(s.balance), 60000); Object.assign(g, { done: true, text: s.text, lesson: s.lesson, ...r }); return paintBreakGame(); } }
+    if (yearT >= 1) { yearT -= 1; Object.assign(g, runnerYear(g)); hud(); if (g.year >= RUNNER_YEARS) { stopBreakTimers(); const s = runnerSummary(g); const r = finishGame('runner', Math.round(s.balance), 60000, { pts: Math.round(s.balance), note: `${g.coins} coins, ${g.hits} fees` }); Object.assign(g, { done: true, text: s.text, lesson: s.lesson, ...r }); return paintBreakGame(); } }
     spawn -= dt;
-    if (spawn <= 0) { spawn = 0.5 + Math.random() * 0.55; const fee = Math.random() < 0.34; w.items.push(fee ? { k: 'fee', x: W + 20, y: ground, w: 28, h: 30 } : { k: 'coin', x: W + 20, y: Math.random() < 0.5 ? ground - 16 : ground - 104, r: 11 }); }
+    if (spawn <= 0) { spawn = 0.5 + Math.random() * 0.55; const fee = Math.random() < 0.34; const gold = !fee && Math.random() < 0.1; w.items.push(fee ? { k: 'fee', x: W + 20, y: ground, w: 28, h: 30 } : { k: 'coin', gold, x: W + 20, y: Math.random() < 0.5 ? ground - 16 : ground - 104, r: gold ? 13 : 11 }); spawn = Math.max(0.32, spawn - g.year * 0.008); }
     w.p.vy += 1500 * dt; w.p.y = Math.min(ground, w.p.y + w.p.vy * dt); if (w.p.y >= ground) w.p.vy = 0;
     const cx = w.p.x, cy = w.p.y - w.p.r;
     for (const it of w.items) {
       it.x -= speed * dt;
       if (it.hit) continue;
-      if (it.k === 'coin' && Math.hypot(it.x - cx, it.y - cy) < w.p.r + it.r) { it.hit = true; Object.assign(g, runnerCoin(g)); hud(); if (!reduced) w.parts.push({ x: it.x, y: it.y - 10, txt: '+$500', c: '#3dff9a', life: 1 }); }
-      if (it.k === 'fee' && Math.abs(cx - (it.x + it.w / 2)) < w.p.r + it.w / 2 - 6 && w.p.y > ground - it.h + 4) { it.hit = true; Object.assign(g, runnerFee(g)); hud(); haptic(18); w.flash = 1; if (!reduced) w.parts.push({ x: it.x, y: it.y - it.h - 8, txt: '−1%', c: '#ff5d6c', life: 1 }); }
+      if (it.k === 'coin' && Math.hypot(it.x - cx, it.y - cy) < w.p.r + it.r) { it.hit = true; Object.assign(g, runnerCoin(g, it.gold ? 1000 : undefined)); hud(); sfx(it.gold ? 'gold' : 'coin'); if (!reduced) w.parts.push({ x: it.x, y: it.y - 10, txt: it.gold ? '+$1,000 match!' : '+$500', c: it.gold ? '#ffd56a' : '#3dff9a', life: 1 }); }
+      if (it.k === 'fee' && Math.abs(cx - (it.x + it.w / 2)) < w.p.r + it.w / 2 - 6 && w.p.y > ground - it.h + 4) { it.hit = true; Object.assign(g, runnerFee(g)); hud(); haptic(18); sfx('fee'); w.flash = 1; if (!reduced) w.parts.push({ x: it.x, y: it.y - it.h - 8, txt: '−1%', c: '#ff5d6c', life: 1 }); }
     }
     w.items = w.items.filter((it) => it.x > -40 && !(it.hit && it.k === 'coin'));
     for (const p of w.parts) { p.y -= 40 * dt; p.life -= dt * 1.4; }
@@ -4123,7 +4257,11 @@ function bindBreak(root) {
   if (!root) return;
   root.querySelectorAll('[data-qs]').forEach((b) => (b.onclick = () => { haptic(8); ui.tab = b.dataset.qs; render(); window.scrollTo(0, 0); }));
   root.querySelectorAll('[data-learn-seg]').forEach((b) => (b.onclick = () => { ui.tab = b.dataset.learnSeg; haptic(6); render(); window.scrollTo(0, 0); }));
-  root.querySelectorAll('[data-brk]').forEach((b) => (b.onclick = () => startGame(b.dataset.brk)));
+  root.querySelectorAll('[data-brk]').forEach((b) => (b.onclick = () => { if (b.dataset.locked) { haptic(14); sfx('bad'); toast({ text: `Reach level ${b.dataset.locked} to unlock. Every game you finish earns XP.` }); return; } startGame(b.dataset.brk); }));
+  const tgl = (sel, key) => root.querySelectorAll(sel).forEach((b) => (b.onclick = () => { const a = arcadeStore(); saveArcade({ ...a, [key]: !a[key] }); haptic(6); if (key === 'sfx' && !a.sfx) { ui.gestured = true; sfx('ok'); } render(); }));
+  tgl('[data-az-sfx]', 'sfx'); tgl('[data-az-relaxed]', 'relaxed'); tgl('[data-az-hard]', 'hard');
+  root.querySelectorAll('[data-az-skin]').forEach((b) => (b.onclick = () => { const xp = breakStore().xp; const opts = ['coin', ...(unlocked(xp, 'skin-nova') ? ['nova'] : []), ...(unlocked(xp, 'skin-gold') ? ['gold'] : [])]; const a = arcadeStore(); saveArcade({ ...a, skin: opts[(opts.indexOf(a.skin) + 1) % opts.length] }); haptic(6); sfx('buy'); render(); }));
+  root.querySelectorAll('[data-az-lb]').forEach((b) => (b.onclick = () => { ui.azLb = b.dataset.azLb; haptic(6); render(); }));
 }
 
 function bindR8(root) {
