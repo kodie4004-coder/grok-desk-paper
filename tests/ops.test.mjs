@@ -11,7 +11,7 @@ test('snapshot pushes retry, and Actions run on a current Node runtime', () => {
   assert.doesNotMatch(filings, /\bgit push\b/);
   assert.doesNotMatch(lessons, /\bgit push\b/);
   assert.match(push, /git fetch --depth=50 origin main/);
-  assert.match(push, /git rebase origin\/main/);
+  assert.match(push, /git rebase --autostash origin\/main/);
   assert.match(push, /git checkout --theirs/);
   for (const name of readdirSync(new URL('../.github/workflows/', import.meta.url))) {
     const text = readFileSync(new URL('../.github/workflows/' + name, import.meta.url), 'utf8');
