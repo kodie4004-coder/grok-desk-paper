@@ -38,7 +38,10 @@ git commit -m "$message"
 
 rebase_onto_main() {
   git fetch --depth=50 origin main
-  if git rebase origin/main; then
+  # Jobs leave files they do not own modified in the tree (lessons run
+  # 2026-12-05 16:20Z died on "cannot rebase: You have unstaged changes").
+  # Stash them around the rebase so only the owned files decide the push.
+  if git rebase --autostash origin/main; then
     return 0
   fi
   local conflicts=()
