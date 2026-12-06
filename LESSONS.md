@@ -4,7 +4,7 @@ Paper only, after fees. Lessons do not move the edge gate, raise size, or turn o
 
 ## Plain English
 
-All settled lines: n 72647, win rate 66%, net −$4949.97 after fees, mean −$0.07, 90% interval −$0.10 to −$0.04.
+All settled lines: n 74802, win rate 66%, net −$5197.95 after fees, mean −$0.07, 90% interval −$0.10 to −$0.04.
 
 Allocated $2 picks: n 376, net −$39.33, mean −$0.10, 90% interval −$0.32 to +$0.10. uncertain. Shadows are logged and are not a second bet.
 
@@ -12,21 +12,21 @@ Mean revert: n 4811, win rate 34%, mean −$0.07, 90% interval −$0.20 to +$0.0
 
 Late favorite: n 12198, win rate 93%, mean −$0.02, 90% interval −$0.04 to −$0.01. clear.
 
-Momentum vs target: n 21132, win rate 77%, mean +$0.00, 90% interval −$0.01 to +$0.01. uncertain.
+Momentum vs target: n 22025, win rate 77%, mean +$0.00, 90% interval −$0.01 to +$0.01. uncertain.
 
 Intra-window scalp: n 4658, win rate 75%, mean −$0.10, 90% interval −$0.13 to −$0.07. clear.
 
-Coin-flip control: n 26244, win rate 50%, mean −$0.13, 90% interval −$0.17 to −$0.07. clear.
+Coin-flip control: n 27504, win rate 50%, mean −$0.13, 90% interval −$0.17 to −$0.08. clear.
 
 Resting maker: n 266, win rate 24%, mean −$1.01, 90% interval −$1.16 to −$0.91. clear.
 
-Clearest loss: Resting maker loses when the ask is below 0.60 and 5 to 10 minutes are left. n 119, win rate 14%, mean −$1.10 after fees, 90% interval −$1.40 to −$0.86. Sample: clear. Best bucket: Momentum vs target makes money when the ask is below 0.60 and 2 to 5 minutes are left. n 269, win rate 54%, mean +$0.46 after fees, 90% interval +$0.20 to +$0.80. Sample: clear. Momentum’s point estimate is positive, and its 90% interval still includes zero, so that gain is not clear. Buckets under 20 trades are noise.
+Clearest loss: Resting maker loses when the ask is below 0.60 and 5 to 10 minutes are left. n 119, win rate 14%, mean −$1.10 after fees, 90% interval −$1.40 to −$0.86. Sample: clear. Best bucket: Momentum vs target makes money when the ask is below 0.60 and 2 to 5 minutes are left. n 300, win rate 53%, mean +$0.38 after fees, 90% interval +$0.09 to +$0.70. Sample: clear. Momentum’s point estimate is positive, and its 90% interval still includes zero, so that gain is not clear. Buckets under 20 trades are noise.
 
-16 finished UTC days have been judged as holdouts, latest 2026-12-04. Champions: Late favorite late-tight, Momentum vs target mom-settle, Mean revert revert, Intra-window scalp scalp, Coin-flip control flip. Bots taking $2 allocated paper bets now: 1 of 28; the rest log $0 shadows. The edge gate was not touched. Live execution stays off.
+17 finished UTC days have been judged as holdouts, latest 2026-12-05. Champions: Late favorite late-tight, Momentum vs target mom-settle, Mean revert revert, Intra-window scalp scalp, Coin-flip control flip. Bots taking $2 allocated paper bets now: 1 of 28; the rest log $0 shadows. The edge gate was not touched. Live execution stays off.
 
 ## Filters
 
-- Skipped signals: n 5701, mean −$0.06 after fees, 90% interval −$0.15 to +$0.01. Taking them would have lost $365.91, so the filters saved that amount. Sample: uncertain.
+- Skipped signals: n 5704, mean −$0.06 after fees, 90% interval −$0.15 to +$0.01. Taking them would have lost $369.62, so the filters saved that amount. Sample: uncertain.
 
 ## This week from the journal
 
@@ -54,7 +54,7 @@ Clearest loss: Resting maker loses when the ask is below 0.60 and 5 to 10 minute
 
 - Mean revert loses when the ask is below 0.60 and 5 to 10 minutes are left. n 2675, win rate 32%, mean −$0.23 after fees, 90% interval −$0.34 to −$0.09. Sample: clear. This describes paper trades. It does not change the rule.
 
-- Coin-flip control loses when the ask is below 0.60 and more than 10 minutes are left. n 16808, win rate 37%, mean −$0.15 after fees, 90% interval −$0.22 to −$0.09. Sample: clear. This describes paper trades. It does not change the rule.
+- Coin-flip control loses when the ask is below 0.60 and more than 10 minutes are left. n 17596, win rate 37%, mean −$0.15 after fees, 90% interval −$0.23 to −$0.09. Sample: clear. This describes paper trades. It does not change the rule.
 
 - fair loses when the ask is below 0.60 and 5 to 10 minutes are left. n 890, win rate 30%, mean −$0.12 after fees, 90% interval −$0.13 to −$0.10. Sample: clear. This describes paper trades. It does not change the rule.
 
@@ -68,13 +68,13 @@ Clearest loss: Resting maker loses when the ask is below 0.60 and 5 to 10 minute
 
 - Intra-window scalp loses when the ask is below 0.60 and 5 to 10 minutes are left. n 361, win rate 50%, mean −$0.09 after fees, 90% interval −$0.36 to +$0.17. Sample: uncertain. This describes paper trades. It does not change the rule.
 
-- Coin-flip control loses when the ask is from 0.60 to 0.85 and more than 10 minutes are left. n 7130, win rate 68%, mean −$0.09 after fees, 90% interval −$0.10 to −$0.07. Sample: clear. This describes paper trades. It does not change the rule.
+- Coin-flip control loses when the ask is from 0.60 to 0.85 and more than 10 minutes are left. n 7458, win rate 68%, mean −$0.09 after fees, 90% interval −$0.11 to −$0.07. Sample: clear. This describes paper trades. It does not change the rule.
 
-- Coin-flip control loses when the ask is above 0.95 and more than 10 minutes are left. n 497, win rate 93%, mean −$0.09 after fees, 90% interval −$0.10 to +$0.07. Sample: uncertain. This describes paper trades. It does not change the rule.
+- Coin-flip control loses when the ask is above 0.95 and more than 10 minutes are left. n 527, win rate 93%, mean −$0.09 after fees, 90% interval −$0.10 to +$0.07. Sample: uncertain. This describes paper trades. It does not change the rule.
 
 - fair loses when the ask is from 0.60 to 0.85 and 5 to 10 minutes are left. n 174, win rate 68%, mean −$0.08 after fees, 90% interval −$0.16 to −$0.00. Sample: clear. This describes paper trades. It does not change the rule.
 
-- Coin-flip control loses when the ask is from 0.85 to 0.95 and more than 10 minutes are left. n 1783, win rate 86%, mean −$0.08 after fees, 90% interval −$0.10 to −$0.02. Sample: clear. This describes paper trades. It does not change the rule.
+- Coin-flip control loses when the ask is from 0.85 to 0.95 and more than 10 minutes are left. n 1897, win rate 86%, mean −$0.07 after fees, 90% interval −$0.09 to −$0.01. Sample: clear. This describes paper trades. It does not change the rule.
 
 - Late favorite loses when the ask is above 0.95 and 5 to 10 minutes are left. n 300, win rate 94%, mean −$0.07 after fees, 90% interval −$0.12 to −$0.00. Sample: clear. This describes paper trades. It does not change the rule.
 
@@ -84,27 +84,27 @@ Clearest loss: Resting maker loses when the ask is below 0.60 and 5 to 10 minute
 
 - scalp95 loses when the ask is above 0.95 and 5 to 10 minutes are left. n 676, win rate 95%, mean −$0.05 after fees, 90% interval −$0.08 to −$0.04. Sample: clear. This describes paper trades. It does not change the rule.
 
-- Momentum vs target loses when the ask is from 0.60 to 0.85 and 5 to 10 minutes are left. n 8983, win rate 72%, mean −$0.04 after fees, 90% interval −$0.06 to −$0.03. Sample: clear. This describes paper trades. It does not change the rule.
+- Momentum vs target loses when the ask is from 0.60 to 0.85 and 5 to 10 minutes are left. n 9361, win rate 72%, mean −$0.04 after fees, 90% interval −$0.06 to −$0.03. Sample: clear. This describes paper trades. It does not change the rule.
 
 - Intra-window scalp loses when the ask is from 0.60 to 0.85 and 5 to 10 minutes are left. n 1445, win rate 72%, mean −$0.04 after fees, 90% interval −$0.07 to +$0.01. Sample: uncertain. This describes paper trades. It does not change the rule.
 
 - Late favorite loses when the ask is from 0.85 to 0.95 and 2 to 5 minutes are left. n 4659, win rate 89%, mean −$0.03 after fees, 90% interval −$0.06 to −$0.00. Sample: clear. This describes paper trades. It does not change the rule.
 
-- Momentum vs target loses when the ask is from 0.85 to 0.95 and 2 to 5 minutes are left. n 611, win rate 90%, mean −$0.02 after fees, 90% interval −$0.05 to +$0.02. Sample: uncertain. This describes paper trades. It does not change the rule.
+- Momentum vs target loses when the ask is from 0.85 to 0.95 and 5 to 10 minutes are left. n 4742, win rate 90%, mean −$0.02 after fees, 90% interval −$0.04 to −$0.00. Sample: clear. This describes paper trades. It does not change the rule.
 
-- Momentum vs target loses when the ask is from 0.85 to 0.95 and 5 to 10 minutes are left. n 4512, win rate 90%, mean −$0.02 after fees, 90% interval −$0.04 to −$0.00. Sample: clear. This describes paper trades. It does not change the rule.
+- Momentum vs target loses when the ask is from 0.85 to 0.95 and 2 to 5 minutes are left. n 613, win rate 90%, mean −$0.02 after fees, 90% interval −$0.05 to +$0.02. Sample: uncertain. This describes paper trades. It does not change the rule.
 
 - Intra-window scalp loses when the ask is above 0.95 and 2 to 5 minutes are left. n 441, win rate 97%, mean −$0.02 after fees, 90% interval −$0.06 to +$0.03. Sample: uncertain. This describes paper trades. It does not change the rule.
 
 - pairs loses when the ask is from 0.60 to 0.85 and 2 to 5 minutes are left. n 20, win rate 75%, mean −$0.01 after fees, 90% interval −$0.36 to +$0.22. Sample: uncertain. This describes paper trades. It does not change the rule.
 
-- Momentum vs target loses when the ask is above 0.95 and 5 to 10 minutes are left. n 2153, win rate 97%, mean −$0.01 after fees, 90% interval −$0.02 to +$0.00. Sample: uncertain. This describes paper trades. It does not change the rule.
-
 - Intra-window scalp loses when the ask is above 0.95 and 5 to 10 minutes are left. n 451, win rate 96%, mean −$0.01 after fees, 90% interval −$0.03 to +$0.01. Sample: uncertain. This describes paper trades. It does not change the rule.
+
+- Momentum vs target loses when the ask is above 0.95 and 5 to 10 minutes are left. n 2281, win rate 98%, mean −$0.01 after fees, 90% interval −$0.01 to +$0.01. Sample: uncertain. This describes paper trades. It does not change the rule.
 
 - Late favorite loses when the ask is above 0.95 and 2 to 5 minutes are left. n 6263, win rate 98%, mean −$0.00 after fees, 90% interval −$0.01 to +$0.01. Sample: uncertain. This describes paper trades. It does not change the rule.
 
-- Momentum vs target loses when the ask is above 0.95 and 2 to 5 minutes are left. n 795, win rate 99%, mean −$0.00 after fees, 90% interval −$0.01 to +$0.01. Sample: uncertain. This describes paper trades. It does not change the rule.
+- Momentum vs target loses when the ask is above 0.95 and 2 to 5 minutes are left. n 797, win rate 99%, mean −$0.00 after fees, 90% interval −$0.01 to +$0.01. Sample: uncertain. This describes paper trades. It does not change the rule.
 
 - fair makes money when the ask is from 0.85 to 0.95 and 5 to 10 minutes are left. n 81, win rate 90%, mean +$0.00 after fees, 90% interval −$0.06 to +$0.13. Sample: uncertain. This describes paper trades. It does not change the rule.
 
@@ -114,15 +114,15 @@ Clearest loss: Resting maker loses when the ask is below 0.60 and 5 to 10 minute
 
 - Intra-window scalp makes money when the ask is from 0.85 to 0.95 and 2 to 5 minutes are left. n 347, win rate 92%, mean +$0.03 after fees, 90% interval −$0.04 to +$0.07. Sample: uncertain. This describes paper trades. It does not change the rule.
 
-- Momentum vs target makes money when the ask is from 0.60 to 0.85 and 2 to 5 minutes are left. n 679, win rate 76%, mean +$0.03 after fees, 90% interval −$0.02 to +$0.09. Sample: uncertain. This describes paper trades. It does not change the rule.
+- Momentum vs target makes money when the ask is from 0.60 to 0.85 and 2 to 5 minutes are left. n 684, win rate 76%, mean +$0.03 after fees, 90% interval −$0.01 to +$0.09. Sample: uncertain. This describes paper trades. It does not change the rule.
 
 - fair makes money when the ask is above 0.95 and 5 to 10 minutes are left. n 11, win rate 100%, mean +$0.06 after fees, 90% interval +$0.06 to +$0.08. Sample: noise. This describes paper trades. It does not change the rule.
 
-- fair makes money when the ask is from 0.85 to 0.95 and 2 to 5 minutes are left. n 48, win rate 96%, mean +$0.11 after fees, 90% interval +$0.03 to +$0.17. Sample: clear. This describes paper trades. It does not change the rule.
+- fair makes money when the ask is from 0.85 to 0.95 and 2 to 5 minutes are left. n 50, win rate 96%, mean +$0.12 after fees, 90% interval +$0.04 to +$0.17. Sample: clear. This describes paper trades. It does not change the rule.
 
 - fair makes money when the ask is below 0.60 and more than 10 minutes are left. n 424, win rate 39%, mean +$0.13 after fees, 90% interval +$0.02 to +$0.23. Sample: clear. This describes paper trades. It does not change the rule.
 
-- Momentum vs target makes money when the ask is below 0.60 and 5 to 10 minutes are left. n 3130, win rate 53%, mean +$0.13 after fees, 90% interval +$0.08 to +$0.17. Sample: clear. This describes paper trades. It does not change the rule.
+- Momentum vs target makes money when the ask is below 0.60 and 5 to 10 minutes are left. n 3247, win rate 54%, mean +$0.13 after fees, 90% interval +$0.08 to +$0.18. Sample: clear. This describes paper trades. It does not change the rule.
 
 - Mean revert makes money when the ask is below 0.60 and more than 10 minutes are left. n 2135, win rate 36%, mean +$0.13 after fees, 90% interval −$0.03 to +$0.29. Sample: uncertain. This describes paper trades. It does not change the rule.
 
@@ -130,9 +130,9 @@ Clearest loss: Resting maker loses when the ask is below 0.60 and 5 to 10 minute
 
 - pairs makes money when the ask is from 0.85 to 0.95 and 5 to 10 minutes are left. n 15, win rate 100%, mean +$0.25 after fees, 90% interval +$0.24 to +$0.26. Sample: noise. This describes paper trades. It does not change the rule.
 
-- Coin-flip control makes money when the ask is from 0.60 to 0.85 and 5 to 10 minutes are left. n 10, win rate 90%, mean +$0.38 after fees, 90% interval −$0.08 to +$0.70. Sample: noise. This describes paper trades. It does not change the rule.
+- Momentum vs target makes money when the ask is below 0.60 and 2 to 5 minutes are left. n 300, win rate 53%, mean +$0.38 after fees, 90% interval +$0.09 to +$0.70. Sample: clear. This describes paper trades. It does not change the rule.
 
-- Momentum vs target makes money when the ask is below 0.60 and 2 to 5 minutes are left. n 269, win rate 54%, mean +$0.46 after fees, 90% interval +$0.20 to +$0.80. Sample: clear. This describes paper trades. It does not change the rule.
+- Coin-flip control makes money when the ask is from 0.60 to 0.85 and 5 to 10 minutes are left. n 10, win rate 90%, mean +$0.38 after fees, 90% interval −$0.08 to +$0.70. Sample: noise. This describes paper trades. It does not change the rule.
 
 ## Model vs market
 
@@ -142,7 +142,7 @@ Clearest loss: Resting maker loses when the ask is below 0.60 and 5 to 10 minute
 
 - fair-spot-v2's prices were less accurate than Kalshi's own (Brier 0.178 vs 0.174). It expected 373.0 wins, Kalshi's asks implied 301.8, and it won 324 of 817. Mean -$0.06 per $2 line after fees. Lower Brier is better.
 
-- late-fair's prices were more accurate than Kalshi's own (Brier 0.003 vs 0.012). It expected 22.8 wins, Kalshi's asks implied 21.5, and it won 24 of 24. Mean $0.19 per $2 line after fees. Small sample. Lower Brier is better.
+- late-fair's prices were more accurate than Kalshi's own (Brier 0.003 vs 0.012). It expected 24.8 wins, Kalshi's asks implied 23.3, and it won 26 of 26. Mean $0.19 per $2 line after fees. Small sample. Lower Brier is better.
 
 - pairs-lag's prices were less accurate than Kalshi's own (Brier 0.248 vs 0.202). It expected 286.4 wins, Kalshi's asks implied 205.3, and it won 211 of 393. Mean -$0.06 per $2 line after fees. Lower Brier is better.
 
@@ -182,15 +182,13 @@ Shadow challengers that skip asks under 0.60 with 2 to 10 minutes left. Rows cou
 
 ## Champion check
 
-- Late favorite keeps late-tight. The 2026-12-04 holdout did not clear n 20 for both bots with a higher after-fee mean.
+- Late favorite keeps late-tight. The 2026-12-05 holdout did not clear n 20 for both bots with a higher after-fee mean.
 
-- Momentum, cheap-late pocket was added on 2026-12-04. 2026-12-04 is not after that day, so it cannot promote this challenger.
+- Momentum vs target keeps mom-settle. The 2026-12-05 holdout did not clear n 20 for both bots with a higher after-fee mean.
 
-- Momentum vs target keeps mom-settle. The 2026-12-04 holdout did not clear n 20 for both bots with a higher after-fee mean.
+- Mean revert keeps revert. The 2026-12-05 holdout did not clear n 20 for both bots with a higher after-fee mean.
 
-- Mean revert keeps revert. The 2026-12-04 holdout did not clear n 20 for both bots with a higher after-fee mean.
-
-- Intra-window scalp keeps scalp. The 2026-12-04 holdout did not clear n 20 for both bots with a higher after-fee mean.
+- Intra-window scalp keeps scalp. The 2026-12-05 holdout did not clear n 20 for both bots with a higher after-fee mean.
 
 - Resting maker has no champion. A challenger stays at the starter weight until the holdout can compare it.
 
