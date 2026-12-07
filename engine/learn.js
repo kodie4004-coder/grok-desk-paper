@@ -536,6 +536,12 @@ function practiceCleared(rows, variantId, start) {
 // One honest line for the nightly decisions about bots resting in shadow.
 // Says other bots keep $2 bets only when some non-shadow, non-control bot still has weight.
 // The coin-flip control logs $0 lines, so it never counts as taking $2 bets.
+export function benchReturnLine(back) {
+  if (!back || !back.length) return null;
+  const parts = back.map((b) => `${b.id} (${b.n} practice trades, mean ${usd(b.mean)} after fees)`);
+  return `Back from the bench after passing shadow practice: ${parts.join(', ')}. Size stays $2 and the edge gate is unchanged.`;
+}
+
 export function shadowDecisionLine(shadow, weights) {
   const ids = [...new Set(shadow || [])];
   if (!ids.length) return null;
@@ -571,10 +577,14 @@ export function riskShadow(brain, rows, now) {
       if (!since[variant.id]) since[variant.id] = mark;
     }
   }
+  const benchedNow = new Set(brain?.benched || []);
   for (const id of [...shadow]) {
     const start = since[id];
-    if (!start) continue;
-    if (!practiceCleared(rows, id, start)) continue;
+    // A shadow id with no start date was written by the snapshot from another
+    // rule (bench, focus). The bench has its own release. Focus and retired bots
+    // are quieted again by their own rules on every snapshot.
+    if (!start && benchedNow.has(id)) continue;
+    if (!practiceCleared(rows, id, start || null)) continue;
     shadow.delete(id);
     delete since[id];
     if (lastDay) returned[id] = lastDay;
@@ -700,6 +710,23 @@ export function splitWindows(rows, now) {
   return { holdout, trainKeys, groups };
 }
 
+// A benched bot comes back only after its settled $0 practice since the bench
+// passes the repair gate (20+ rows, mean above zero after fees) and its last 30
+// practice rows also average above zero. Train rows only: the holdout is not used.
+// Skipped (vetoed) rows are not practice. Size, caps and the edge gate are unchanged.
+export function benchRelease(benched, benchedSince, trainRows) {
+  const out = [];
+  for (const id of benched) {
+    const variant = VARIANTS.find((v) => v.id === id);
+    if (!variant || variant.role === 'control' || variant.retired) continue;
+    const since = benchedSince?.[id] || null;
+    const gate = repairGate(shadowPractice(trainRows, id, since));
+    if (!gate.pass || !practiceCleared(trainRows, id, since)) continue;
+    out.push({ id, n: gate.n, mean: gate.mean });
+  }
+  return out;
+}
+
 export function reviewBrain(brain, rows, now, opts = {}) {
   const base = { ...defaultBrain(), ...brain, champions: { ...defaultBrain().champions, ...(brain?.champions || {}) }, judged: [...(brain?.judged || [])] };
   const { holdout, trainKeys, groups } = splitWindows(rows, now);
@@ -707,15 +734,26 @@ export function reviewBrain(brain, rows, now, opts = {}) {
   const holdRows = holdout ? groups.get(holdout) || [] : [];
   const weights = {};
   const benched = new Set((base.benched || []).filter((id) => VARIANTS.some((v) => v.id === id && v.role !== 'control')));
+  const benchedSince = { ...(base.benchedSince || {}) };
+  const benchReturned = { ...(base.benchReturned || {}) };
   const decisions = [];
+  const backFromBench = benchRelease(benched, benchedSince, train);
+  for (const back of backFromBench) {
+    benched.delete(back.id);
+    delete benchedSince[back.id];
+    benchReturned[back.id] = trainKeys.length ? trainKeys[trainKeys.length - 1] : dayKey(now);
+  }
   for (const variant of VARIANTS) {
     if (variant.role === 'control') {
       weights[variant.id] = 1;
       continue;
     }
-    const mine = eligibleRows(variant, train);
+    const back = benchReturned[variant.id];
+    // Pre-bench losses already cost this bot its bench. After it returns, only newer rows can bench it again.
+    const mine = eligibleRows(variant, train).filter((row) => !back || String(row.window || dayKey(row.closeTime) || '') > back);
     const stats = windowStats(mine, opts.iters || 200);
     const losing = stats.n >= HOLD_MIN && !(stats.mean > 0) && !(stats.lo > 0);
+    if (losing && !benched.has(variant.id)) benchedSince[variant.id] = dayKey(now);
     if (losing) benched.add(variant.id);
     const mean = stats.mean == null ? 0 : Math.max(-0.1, Math.min(0.1, stats.mean));
     weights[variant.id] = variant.retired || benched.has(variant.id) || isFocusBenched(variant.id) || !pinCleared(variant, rows) ? 0 : Math.exp(mean / 0.02);
@@ -763,6 +801,9 @@ export function reviewBrain(brain, rows, now, opts = {}) {
     paper: true,
     champions,
     benched: [...benched],
+    benchedSince,
+    benchReturned,
+    backFromBench,
     judged: base.judged,
     weights,
     holdout,
