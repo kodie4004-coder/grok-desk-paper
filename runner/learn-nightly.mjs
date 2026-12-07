@@ -1,6 +1,6 @@
 // Nightly paper post-mortem. Writes lessons. Does not edit strategy thresholds.
 import fs from 'node:fs';
-import { reviewBrain, riskShadow, shadowDecisionLine, lessonsDocument, lessonsMarkdown, morningReport, defaultBrain } from '../engine/learn.js';
+import { reviewBrain, riskShadow, shadowDecisionLine, benchReturnLine, lessonsDocument, lessonsMarkdown, morningReport, defaultBrain } from '../engine/learn.js';
 import { GATE_PRIOR } from '../engine/gate-prior.js';
 import { loadRollingBench } from './rolling-bench.mjs';
 
@@ -23,6 +23,8 @@ if (!reviewed.experimentSince) {
   const opened = rows.map((row) => row.openedAt).filter(Boolean).sort();
   reviewed.experimentSince = opened[0] || new Date(now).toISOString();
 }
+{ const back = benchReturnLine(reviewed.backFromBench); if (back) reviewed.decisions.push(back); }
+delete reviewed.backFromBench;
 { const line = shadowDecisionLine(risk.shadow, reviewed.weights); if (line) reviewed.decisions.push(line); }
 const doc = lessonsDocument(rows, GATE_PRIOR, reviewed, now, memeRows);
 fs.mkdirSync('data', { recursive: true });
