@@ -44,8 +44,12 @@ try {
   await page.locator('nav.tabs button[data-tab="save"]').click();
   await page.waitForSelector('.sv-stack', { timeout: 4000 }).catch((e) => logs.push(e.message));
   for (const seg of ['emergency', 'hysa', 'debt', 'challenges']) { await page.locator(`[data-save-seg="${seg}"]`).click(); await page.waitForTimeout(80); }
-  await page.locator('.sv-cell').first().click();
-  if (!(await page.locator('.sv-cell.on').count())) fails.push('savings challenge check-in');
+  // Savings challenges: start one, check in from Today, see XP and the streak.
+  await page.locator('[data-ch-start="day5"]').click();
+  await page.locator('[data-ch-go="day5"]').click();
+  const chs = await page.evaluate(() => JSON.parse(localStorage.getItem('gd.challenges') || '{}'));
+  if (chs.xp !== 10 || chs.streak?.n !== 1 || chs.active?.day5?.done?.length !== 1) fails.push('challenge check-in ' + JSON.stringify(chs).slice(0, 200));
+  if (!/Done for today/.test(await page.locator('#view').innerText())) fails.push('challenge Today card after check-in');
   await page.locator('[data-save-seg="hysa"]').click();
   await page.waitForSelector('.sv-vs', { timeout: 6000 }).catch((e) => logs.push(e.message));
   if (!/fdic/i.test(await page.locator('#view').innerText())) fails.push('high-yield planner must cite FDIC');

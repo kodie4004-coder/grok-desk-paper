@@ -81,8 +81,9 @@ function challengesHtml({ store }) {
   return `<section class="card sv-card"><h3>Savings challenges</h3><p class="sv-lead">Small, game-like habits. Tap a square when you finish a step. Progress stays on this device.</p><div class="sv-chs">${cards}</div></section>`;
 }
 
-export function saveHtml({ seg = 'budget', profile = {}, cash = 0, store, rates, acctDebts = [] }) {
+export function saveHtml({ seg = 'budget', profile = {}, cash = 0, store, rates, acctDebts = [], challenges = null }) {
   const tabs = `<div class="seg sv-tabs" role="tablist">${SAVE_SEGS.map(([k, l]) => `<button type="button" role="tab" data-save-seg="${k}" class="${seg === k ? 'on' : ''}" aria-selected="${seg === k}">${esc(l)}</button>`).join('')}</div>`;
+  if (seg === 'challenges' && challenges) return `${challenges.hero}${tabs}${challenges.body}<p class="mh-notice">${esc(SAVE_NOTICE)}</p>`;
   const body = seg === 'emergency' ? emergencyHtml({ profile, cash, store }) : seg === 'hysa' ? hysaHtml({ store, rates }) : seg === 'debt' ? debtHtml({ store, acctDebts }) : seg === 'challenges' ? challengesHtml({ store }) : budgetHtml({ profile });
   return `${heroHtml()}${tabs}${body}<p class="mh-notice">${esc(SAVE_NOTICE)}</p>`;
 }
