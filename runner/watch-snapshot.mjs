@@ -4,7 +4,7 @@
 // opened when the 2026-11-20T04:48Z push was rejected and nothing
 // dispatched the next pass.
 
-import { ACTIVE_STATUSES } from './queue-next.mjs';
+import { ACTIVE_STATUSES, isGhost } from './queue-next.mjs';
 
 export const STALE_MS = 10 * 60 * 1000;
 
@@ -17,7 +17,7 @@ function stamp(run) {
 /** @param {unknown} runs @param {number} now @param {number} [staleMs] */
 export function watchdogDecision(runs, now, staleMs = STALE_MS) {
   if (!Array.isArray(runs) || !Number.isFinite(now)) throw new Error('run list is missing');
-  if (runs.some((run) => ACTIVE_STATUSES.has(run?.status))) return 'skip';
+  if (runs.some((run) => ACTIVE_STATUSES.has(run?.status) && !isGhost(run, now))) return 'skip';
   const times = runs.map(stamp).filter((t) => t != null);
   if (!times.length) return 'dispatch';
   const latest = Math.max(...times);
