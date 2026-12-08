@@ -65,6 +65,8 @@ import { understand, cleanEndpoint, AI_KEY } from './engine/nova-ai.js';
 import { cleanProfile, freedomPlan, moneyMoves, yearsToTarget, FREEDOM_KEY, EXAMPLE_PROFILE } from './engine/freedom.js';
 import { freedomHeroHtml, nextMoveHtml, ladderHtml as moveLadderHtml, pathCardHtml, quickNavHtml, profileSheetHtml } from './engine/freedom-view.js';
 import { cleanSavings, toggleStep, SAVINGS_KEY, CHALLENGES } from './engine/savings.js';
+import { CH_KEY, cleanChallenges, migrateOld, startChallenge, quitChallenge, checkIn, progressOf } from './engine/challenges.js';
+import { challengesPageHtml, celebrateHtml } from './engine/challenges-view.js';
 import { saveHtml } from './engine/savings-view.js';
 import { validCareers, raiseEffect } from './engine/careers.js';
 import { earnHtml, careerSheetHtml } from './engine/careers-view.js';
@@ -2320,6 +2322,7 @@ function mountSheet() {
 function bind() {
   mountSheet();
   bindFreedom(document.getElementById('view'));
+  bindChallenges(document.getElementById('view'));
   bindResume(document.getElementById('view'));
   document.querySelectorAll('[data-tf]').forEach((b) => (b.onclick = () => { ui.tf = b.dataset.tf; render(); }));
   document.querySelectorAll('[data-mkt]').forEach((b) => (b.onclick = () => { ui.market = b.dataset.mkt; render(); }));
@@ -3402,6 +3405,62 @@ function deskSwitchHtml() {
 
 function freedomProfile() { if (!ui.freedom) ui.freedom = cleanProfile(readJson(FREEDOM_KEY, {})); return ui.freedom; }
 function saveFreedom(p) { ui.freedom = cleanProfile(p); try { localStorage.setItem(FREEDOM_KEY, JSON.stringify(ui.freedom)); } catch { /* full */ } }
+function chStore() {
+  if (!ui.ch) { const raw = readJson(CH_KEY, null); ui.ch = raw ? cleanChallenges(raw) : migrateOld({}, savingsStore()); }
+  return ui.ch;
+}
+function saveCh(x) { ui.ch = cleanChallenges(x); try { localStorage.setItem(CH_KEY, JSON.stringify(ui.ch)); } catch { /* full */ } }
+// Run the result of a check-in: XP pop, haptics and sound, and a full-screen
+// moment for milestones. Celebrations queue so two never stack.
+function chEvents(id, events) {
+  const big = events.find((e) => e.kind === 'complete') || events.find((e) => e.kind === 'milestone');
+  if (events.some((e) => e.kind === 'undo')) { haptic(4); return; }
+  haptic(big ? [14, 40, 14, 40, 24] : 12); sfx(big ? 'level' : 'coin');
+  if (events.some((e) => e.kind === 'freeze-used')) toast({ text: 'Streak freeze used. Your streak is safe.' });
+  if (!big) { xpPop(`+${events.find((e) => e.kind === 'xp')?.xp || 10} XP`); return; }
+  const run = chStore().active[id]; const p = run && progressOf(id, run); if (!p) return;
+  const host = document.createElement('div'); host.innerHTML = celebrateHtml(big, p); const el = host.firstElementChild;
+  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('is-in'));
+  const ok = el.querySelector('[data-ch-celeok]'); ok.focus();
+  const close = () => { el.classList.remove('is-in'); setTimeout(() => el.remove(), 220); };
+  ok.onclick = () => { close(); if (big.kind === 'complete') document.querySelector('.ch-catalog')?.scrollIntoView({ behavior: motionOn() ? 'smooth' : 'auto', block: 'start' }); };
+  el.onkeydown = (e) => { if (e.key === 'Escape') close(); };
+}
+function xpPop(text) {
+  if (!motionOn()) return;
+  const el = document.createElement('div'); el.className = 'xp-pop'; el.textContent = text; el.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1100);
+}
+function bindChallenges(root) {
+  const go = (id, i) => {
+    const run = chStore().active[id]; const p = run && progressOf(id, run); if (!p) return;
+    const done = run.done.includes(i);
+    if (!done && !p.c.amount) { ui.chLog = id; render(); setTimeout(() => document.querySelector(`[data-ch-log="${id}"] input`)?.focus(), 30); return; }
+    const r = checkIn(chStore(), id, i); saveCh(r.store); render(); chEvents(id, r.events);
+  };
+  root.querySelectorAll('[data-ch-go]').forEach((b) => (b.onclick = () => { const id = b.dataset.chGo; const p = progressOf(id, chStore().active[id]); if (p && p.next != null) go(id, p.next); }));
+  root.querySelectorAll('[data-ch-step]').forEach((b) => (b.onclick = () => {
+    const [id, i] = b.dataset.chStep.split(':'); const n = Number(i);
+    const run = chStore().active[id]; const p = run && progressOf(id, run); if (!p) return;
+    if (!('chAny' in b.dataset) && !run.done.includes(n) && n !== p.next) { haptic(4); return; }
+    go(id, n);
+  }));
+  root.querySelectorAll('[data-ch-log]').forEach((f) => (f.onsubmit = (e) => {
+    e.preventDefault(); const id = f.dataset.chLog; const v = Math.max(0, Number(new FormData(f).get('v')) || 0);
+    const p = progressOf(id, chStore().active[id]); if (!p || p.next == null) return;
+    const r = checkIn(chStore(), id, p.next, { logged: v }); ui.chLog = null; saveCh(r.store); render(); chEvents(id, r.events);
+  }));
+  root.querySelectorAll('[data-ch-logcancel]').forEach((b) => (b.onclick = () => { ui.chLog = null; render(); }));
+  root.querySelectorAll('[data-ch-start]').forEach((b) => (b.onclick = () => { haptic(10); const r = startChallenge(chStore(), b.dataset.chStart); saveCh(r.store); render(); document.querySelector('.ch-list')?.scrollIntoView({ block: 'start' }); }));
+  root.querySelectorAll('[data-ch-startper]').forEach((f) => (f.onsubmit = (e) => { e.preventDefault(); const per = Number(new FormData(f).get('per')) || 0; if (per <= 0) return; const r = startChallenge(chStore(), f.dataset.chStartper, { per }); saveCh(r.store); render(); }));
+  root.querySelectorAll('[data-ch-custom]').forEach((f) => (f.onsubmit = (e) => {
+    e.preventDefault(); const d = new FormData(f);
+    const custom = { name: String(d.get('name') || '').trim() || 'My goal', target: Number(d.get('target')) || 0, steps: Number(d.get('steps')) || 12, unit: String(d.get('unit') || 'week') };
+    if (custom.target < 10) return;
+    const r = startChallenge(chStore(), 'custom', { custom }); saveCh(r.store); haptic(10); render();
+  }));
+  root.querySelectorAll('[data-ch-quit]').forEach((b) => (b.onclick = () => { if (!confirm('Stop this challenge? Its check-ins on this device are removed.')) return; saveCh(quitChallenge(chStore(), b.dataset.chQuit)); render(); }));
+}
 function savingsStore() { if (!ui.savings) ui.savings = cleanSavings(readJson(SAVINGS_KEY, {})); return ui.savings; }
 function saveSavings(x) { ui.savings = cleanSavings(x); try { localStorage.setItem(SAVINGS_KEY, JSON.stringify(ui.savings)); } catch { /* full */ } }
 function hubView() {
@@ -3448,7 +3507,8 @@ function saveView() {
   const lbl = { hysa: 'Top high-yield savings', mmf: 'Money market funds (avg)', 'cd-top': 'Top 1-year CDs', 'cd-avg': 'National average 12-month CD' };
   const rows = ['hysa', 'mmf', 'cd-top', 'cd-avg'].map(pick).filter(Boolean).map((x) => ({ label: lbl[x.id], rate: Number(x.rate), source: x.source }));
   const acctDebts = accts.filter((a) => a.kind === 'debt' && a.balance > 0).map((a) => ({ name: a.name, balance: a.balance, apr: a.rate ?? 0, min: 0 }));
-  return saveHtml({ seg: ui.save || 'budget', profile: freedomProfile(), cash: st.cash ?? nw.by.cash, store: st, rates: { hysa: pick('hysa') ? { rate: Number(pick('hysa').rate) } : null, rows }, acctDebts });
+  const challenges = (ui.save || 'budget') === 'challenges' ? challengesPageHtml(chStore(), { logFor: ui.chLog || null }) : null;
+  return saveHtml({ seg: ui.save || 'budget', profile: freedomProfile(), cash: st.cash ?? nw.by.cash, store: st, rates: { hysa: pick('hysa') ? { rate: Number(pick('hysa').rate) } : null, rows }, acctDebts, challenges });
 }
 function loadCareers() {
   if (ui.careers || ui.careersBusy) return;
