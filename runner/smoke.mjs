@@ -252,6 +252,14 @@ try {
   await page.locator('header [data-go="me"]').click();
   if (!/not financial advice/i.test(await page.locator('.mh-me-notice').innerText().catch(() => ''))) fails.push('me notice missing');
   if (!/paper · live off/i.test(await page.locator('.live-ready').innerText().catch(() => ''))) fails.push('live readiness card missing');
+  // Mascot options are a preview on Me: open, pick one, and the app keeps Nova.
+  await page.locator('[data-ms-open]').click().catch((e) => logs.push(e.message));
+  await page.waitForSelector('.ms-opt', { timeout: 4000 }).catch((e) => logs.push(e.message));
+  if ((await page.locator('.ms-opt').count()) !== 3) fails.push('three mascot options');
+  await page.locator('[data-ms-pick="cappy"]').click().catch((e) => logs.push(e.message));
+  if ((await page.evaluate(() => localStorage.getItem('gd.mascotPick'))) !== 'cappy') fails.push('mascot pick should save on the device');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(300);
   await page.locator('header [data-go="desk"]').click();
   await page.locator('.desk-x button[data-tabjump="calendar"]').click();
   await page.waitForSelector('.pcal .cal-grid', { timeout: 8000 }).catch((e) => logs.push(e.message));
