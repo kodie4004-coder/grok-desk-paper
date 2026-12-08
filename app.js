@@ -54,6 +54,8 @@ import { coachHtml, coachTicketHtml } from './engine/coach-view.js';
 import { BREAK_KEY, BREATH_CYCLES, breathAt, cleanBreak, recordPlay, breakBadges, stepAwayNudge, sortDeal, sortPick, scamDeal, scamPick, hiloDeal, hiloPick, hiloLesson, runnerStart, runnerYear, runnerCoin, runnerFee, runnerSummary, RUNNER_YEARS, SORT_ROUND } from './engine/break.js';
 import { breakHtml, breatheHtml, runnerHtml, sortHtml, scamHtml, hiloHtml, rideHtml, catchHtml, endHtml as breakEndHtml } from './engine/break-view.js';
 import { rideWindow, rideResult, mountRide, mountCatch } from './engine/play.js';
+import { LP_KEY, cleanLifePath, hasAnswers, rankPaths, mergeIntoResume } from './engine/lifepath.js';
+import { lifePathHtml } from './engine/lifepath-view.js';
 import { ARCADE_KEY, cleanArcade, addScore, checkDaily, dailyStreakNow, levelInfo, newUnlocks, unlocked, comboPoints, cardLimit, DAILY_XP, freedomStart, freedomTurn, freedomEvent, freedomScore, fiTarget, tyStart, tyBuy, tyMonth, tyWorth } from './engine/arcade.js';
 import { freedomPickHtml, freedomTurnHtml, tycoonHtml } from './engine/arcade-view.js';
 import { loadFollows, saveFollows, toggleBot, toggleCoin, followEvents } from './engine/follow.js';
@@ -2324,6 +2326,7 @@ function bind() {
   mountSheet();
   bindFreedom(document.getElementById('view'));
   bindChallenges(document.getElementById('view'));
+  if (ui.tab === 'earn' && ui.earn === 'lifepath') bindLifePath(document.getElementById('view'));
   bindResume(document.getElementById('view'));
   document.querySelectorAll('[data-tf]').forEach((b) => (b.onclick = () => { ui.tf = b.dataset.tf; render(); }));
   document.querySelectorAll('[data-mkt]').forEach((b) => (b.onclick = () => { ui.market = b.dataset.mkt; render(); }));
@@ -3520,7 +3523,7 @@ function saveView() {
 function loadCareers() {
   if (ui.careers || ui.careersBusy) return;
   ui.careersBusy = true;
-  fetch('data/careers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { ui.careersBusy = false; if (validCareers(d)) { ui.careers = d; if (ui.tab === 'earn') softRender(); } else ui.careersFailed = true; });
+  fetch('data/careers.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { ui.careersBusy = false; if (validCareers(d)) { ui.careers = d; if (ui.tab === 'earn' && !lfTyping()) softRender(); } else ui.careersFailed = true; });
 }
 function resumeStore() { if (!ui.rsDoc) { try { ui.rsDoc = cleanResume(JSON.parse(localStorage.getItem(RESUME_KEY) || 'null')); } catch { ui.rsDoc = cleanResume(null); } } return ui.rsDoc; }
 // Autosave on every edit. The raw (uncleaned) doc is kept while typing so spaces are not eaten mid-word.
@@ -3528,7 +3531,7 @@ function saveResume(r) { ui.rsDoc = cleanResume({ ...r, updated: Date.now() }); 
 function loadCareerSkills() {
   if (ui.cskills || ui.cskillsBusy) return;
   ui.cskillsBusy = true;
-  fetch('data/career-skills.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { ui.cskillsBusy = false; if (d?.occ) { ui.cskills = d; if (ui.tab === 'earn' && ui.earn === 'resume') softRenderKeep(); } });
+  fetch('data/career-skills.json').then((r) => (r.ok ? r.json() : null)).catch(() => null).then((d) => { ui.cskillsBusy = false; if (d?.occ) { ui.cskills = d; if (ui.tab === 'earn' && (ui.earn === 'resume' || ui.earn === 'lifepath') && !lfTyping()) softRenderKeep(); } });
 }
 function careerByTitle(t) { const q = String(t || '').trim().toLowerCase(); return q ? (ui.careers?.rows || []).find((r) => r.title.toLowerCase() === q) || null : null; }
 function skillSuggest(r) {
@@ -3698,7 +3701,45 @@ function bindResume(root) {
     haptic(14); render(); toast({ text: 'Resume deleted from this device.' });
   }));
 }
+// ---------- Nova life path (all on the device) ----------
+function lpStore() { if (!ui.lp) { try { ui.lp = cleanLifePath(JSON.parse(localStorage.getItem(LP_KEY) || 'null')); } catch { ui.lp = cleanLifePath(null); } } return ui.lp; }
+function saveLp(x) { ui.lp = cleanLifePath({ ...x, updated: Date.now() }); try { localStorage.setItem(LP_KEY, JSON.stringify(ui.lp)); } catch { /* full */ } }
+const lfTyping = () => ui.tab === 'earn' && ui.earn === 'lifepath' && (ui.lfEdit || !hasAnswers(lpStore()));
+function lifePathView() {
+  loadCareers(); loadCareerSkills();
+  const lp = lpStore(); const ready = !!(ui.careers && ui.cskills);
+  const ranked = ready && hasAnswers(lp) ? rankPaths(lp, ui.careers, ui.cskills) : null;
+  return lifePathHtml({ lp: ui.lfDraft || lp, ranked, ready, editing: !!ui.lfEdit, jobs: ui.lfJobs || 1, resumeHas: !resumeEmpty(resumeStore()) });
+}
+function lfFormData(f) {
+  const d = new FormData(f); const work = [];
+  for (let i = 0; i < 4; i++) if (d.has(`w${i}title`)) work.push({ title: d.get(`w${i}title`), org: d.get(`w${i}org`), years: d.get(`w${i}years`) === '' ? null : Number(String(d.get(`w${i}years`)).replace(',', '.')), did: d.get(`w${i}did`) });
+  return { work, school: d.get('school'), field: d.get('field'), enjoy: d.get('enjoy'), goals: d.getAll('goal'), location: d.get('location') };
+}
+function bindLifePath(root) {
+  const f = root.querySelector('[data-lf-form]');
+  if (f) {
+    f.onsubmit = (e) => {
+      e.preventDefault();
+      const x = cleanLifePath(lfFormData(f));
+      if (!hasAnswers(x)) { toast({ text: 'Add one job, a field of study, or what you enjoy, and Nova can suggest paths.' }); f.querySelector('input,textarea')?.focus(); return; }
+      saveLp(x); ui.lfEdit = false; ui.lfDraft = null; ui.lfJobs = 1; haptic([10, 20, 10]); sfx('level'); burst('level'); render(); window.scrollTo(0, 0);
+    };
+    root.querySelector('[data-lf-addjob]')?.addEventListener('click', () => { ui.lfDraft = lfFormData(f); ui.lfJobs = Math.min(4, (ui.lfDraft.work.length || 1) + 1); ui.lfEdit = true; softRenderKeep(); root.querySelector(`[name="w${ui.lfJobs - 1}title"]`)?.focus(); });
+    root.querySelector('[data-lf-cancel]')?.addEventListener('click', () => { ui.lfEdit = false; ui.lfDraft = null; render(); window.scrollTo(0, 0); });
+  }
+  root.querySelector('[data-lf-edit]')?.addEventListener('click', () => { ui.lfEdit = true; ui.lfDraft = null; render(); window.scrollTo(0, 0); });
+  root.querySelector('[data-lf-clear]')?.addEventListener('click', () => { if (!confirm('Clear your life path answers from this device?')) return; try { localStorage.removeItem(LP_KEY); } catch { /* private mode */ } ui.lp = null; ui.lfEdit = false; ui.lfDraft = null; render(); });
+  root.querySelectorAll('[data-lf-resume]').forEach((b) => (b.onclick = () => {
+    const row = (ui.careers?.rows || []).find((r) => r.soc === b.dataset.lfResume); if (!row) return;
+    saveResume(mergeIntoResume(resumeStore(), lpStore(), row.title));
+    ui.earn = 'resume'; ui.rs = { mode: 'guided', step: 0, help: '', duties: [] };
+    haptic(8); render(); window.scrollTo(0, 0);
+    toast({ text: `Resume started for ${row.title.toLowerCase()}. Add numbers where you see [#].` });
+  }));
+}
 function earnView() {
+  if (ui.earn === 'lifepath') return earnHtml({ seg: 'lifepath', doc: ui.careers || null, custom: lifePathView() });
   loadCareers();
   const plan = freedomPlan(freedomProfile(), accounts());
   if (ui.earn === 'resume') return earnHtml({ seg: 'resume', doc: ui.careers || null, custom: resumeView() });
@@ -4729,9 +4770,16 @@ function novaApply(id) {
   haptic([10, 20, 10]);
   if (p.nav?.open === 'draft') { closeNova(); openDraft(); return; }
   if (p.nav?.open === 'fit') { closeNova(); openFit(); return; }
+  if (p.nav?.open === 'lifepath') {
+    closeNova(); ui.tab = 'earn'; ui.earn = 'lifepath';
+    const lp = lpStore(); const loc = p.nav.location || lp.location;
+    if (p.nav.location && hasAnswers(lp)) saveLp({ ...lp, location: p.nav.location });
+    if (!hasAnswers(lp)) ui.lfDraft = { ...lp, location: loc, field: p.nav.title || lp.field };
+    render(); window.scrollTo(0, 0); return;
+  }
   if (p.nav?.tab) {
     const tab = p.nav.tab;
-    if (['rates', 'portfolios', 'time', 'avenues'].includes(tab)) { ui.grow = tab; ui.tab = 'grow'; } else ui.tab = tab;
+    if (['rates', 'portfolios', 'time', 'avenues'].includes(tab)) { ui.grow = tab; ui.tab = 'grow'; } else if (tab === 'games') ui.tab = 'break'; else if (tab === 'challenges') { ui.tab = 'save'; ui.save = 'challenges'; } else if (tab === 'lifepath') { ui.tab = 'earn'; ui.earn = 'lifepath'; } else ui.tab = tab;
     if (!p.ops.length) { closeNova(); window.scrollTo(0, 0); return; }
   }
   if (p.type === 'portfolio.create' || p.type === 'portfolio.rebalance') ui.grow = 'portfolios';

@@ -98,6 +98,21 @@ try {
   await page.locator('[data-rs-del]').click();
   await page.waitForTimeout(300);
   if (await page.evaluate(() => localStorage.getItem('gd.resume'))) fails.push('delete my resume');
+  // Nova life path: answers -> three paths with real job-search links -> a resume aimed at one.
+  await page.locator('[data-earn-seg="lifepath"]').click();
+  await page.waitForSelector('[data-lf-form]', { timeout: 4000 }).catch((e) => logs.push(e.message));
+  await page.fill('[name="w0title"]', 'Warehouse associate');
+  await page.fill('[name="w0did"]', 'Forklift; inventory counts; shipping and receiving');
+  await page.locator('.lf-chip:has(input[value="pay"])').click();
+  await page.fill('[name="location"]', 'Tampa, FL');
+  await page.locator('[data-lf-form] button[type="submit"]').click();
+  await page.waitForSelector('.lf-path', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  if ((await page.locator('.lf-path').count()) !== 3) fails.push('life path should show three paths');
+  if (!(await page.locator('.lf-path a[href*="indeed.com/jobs?q="][href*="Tampa"]').count())) fails.push('life path Indeed link near the location');
+  if (!/stay on this device/i.test(await page.locator('#view').innerText())) fails.push('life path privacy note');
+  await page.locator('[data-lf-resume]').first().click();
+  await page.waitForTimeout(400);
+  if (!(await page.locator('[data-earn-seg="resume"].on').count())) fails.push('life path resume button should open the resume');
   await page.locator('[data-earn-seg="paths"]').click();
   if (!/education pays/i.test(await page.locator('#view').innerText())) fails.push('education pays card');
   await page.locator('nav.tabs button[data-tab="grow"]').click();
