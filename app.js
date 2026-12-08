@@ -52,7 +52,8 @@ import { draftBet, draftSheetHtml } from './engine/draft.js';
 import { coachFeed, preTradeNudges, cleanJournal, addJournal, noteJournal, journalRows, journalStats, ACKS, COACH_JOURNAL_KEY } from './engine/coach.js';
 import { coachHtml, coachTicketHtml } from './engine/coach-view.js';
 import { BREAK_KEY, BREATH_CYCLES, breathAt, cleanBreak, recordPlay, breakBadges, stepAwayNudge, sortDeal, sortPick, scamDeal, scamPick, hiloDeal, hiloPick, hiloLesson, runnerStart, runnerYear, runnerCoin, runnerFee, runnerSummary, RUNNER_YEARS, SORT_ROUND } from './engine/break.js';
-import { breakHtml, breatheHtml, runnerHtml, sortHtml, scamHtml, hiloHtml, endHtml as breakEndHtml } from './engine/break-view.js';
+import { breakHtml, breatheHtml, runnerHtml, sortHtml, scamHtml, hiloHtml, rideHtml, catchHtml, endHtml as breakEndHtml } from './engine/break-view.js';
+import { rideWindow, rideResult, mountRide, mountCatch } from './engine/play.js';
 import { ARCADE_KEY, cleanArcade, addScore, checkDaily, dailyStreakNow, levelInfo, newUnlocks, unlocked, comboPoints, cardLimit, DAILY_XP, freedomStart, freedomTurn, freedomEvent, freedomScore, fiTarget, tyStart, tyBuy, tyMonth, tyWorth } from './engine/arcade.js';
 import { freedomPickHtml, freedomTurnHtml, tycoonHtml } from './engine/arcade-view.js';
 import { loadFollows, saveFollows, toggleBot, toggleCoin, followEvents } from './engine/follow.js';
@@ -3349,6 +3350,12 @@ function loadReturns() {
 }
 // Grow > Portfolios: paper baskets valued on data/portfolio-prices.json (real
 // daily closes from the runner). Saved in localStorage only; nothing trades.
+const RIDE_FLOOR = 1000;
+function loadSpotCandles() {
+  if (ui.spot || ui.spotBusy || ui.spotFailed) return;
+  ui.spotBusy = true;
+  fetch(`data/spot-candles.json?v=${Math.floor(Date.now() / 600e3)}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).then((d) => { if (d && d.closes && typeof d.closes === 'object') ui.spot = d; else ui.spotFailed = true; }).catch(() => { ui.spotFailed = true; }).finally(() => { ui.spotBusy = false; });
+}
 function loadPortfolioPrices() {
   if (ui.pfPrices || ui.pfBusy || ui.pfFailed) return;
   ui.pfBusy = true;
@@ -4228,7 +4235,7 @@ function openBreak(from) {
   if (ui.sheetKey) closeSheet();
   ui.tab = 'break'; render(); window.scrollTo(0, 0);
 }
-function stopBreakTimers() { clearTimeout(ui.cardTimer); ui.cardTimer = null; clearInterval(ui.brTimer); ui.brTimer = null; if (ui.rnRaf) cancelAnimationFrame(ui.rnRaf); ui.rnRaf = null; ui.rnJump = null; }
+function stopBreakTimers() { ui.play?.stop(); ui.play = null; clearTimeout(ui.cardTimer); ui.cardTimer = null; clearInterval(ui.brTimer); ui.brTimer = null; if (ui.rnRaf) cancelAnimationFrame(ui.rnRaf); ui.rnRaf = null; ui.rnJump = null; }
 function finishGame(game, score, max, extra = {}) {
   const before = new Set(breakBadges(breakStore()).filter((b) => b.earned).map((b) => b.id));
   const xpBefore = breakStore().xp;
@@ -4287,6 +4294,15 @@ function startGame(id) {
     if (!ui.returns) { loadReturns(); toast({ text: 'Loading real market history…' }); setTimeout(() => { if (ui.returns) startGame('hilo'); }, 1500); return; }
     ui.brk = { game: 'hilo', deck: hiloDeal(ui.returns), i: 0, score: 0, last: null, ...quizMode('hilo') };
   } else if (id === 'runner') ui.brk = { game: 'runner', ...runnerStart(), started: false };
+  else if (id === 'ride') {
+    // Real closes: stock and ETF daily history, plus Coinbase minute closes for crypto.
+    loadPortfolioPrices(); loadSpotCandles();
+    if (!ui.pfPrices && !ui.pfFailed) { if (!ui.rdWait) toast({ text: 'Loading real price history…' }); ui.rdWait = (ui.rdWait || 0) + 1; if (ui.rdWait < 10) setTimeout(() => { if (ui.rdWait) startGame('ride'); }, 600); return; }
+    ui.rdWait = 0;
+    const win = rideWindow({ stocks: ui.pfPrices, crypto: ui.spot }, Date.now() % 1e9);
+    if (!win) { toast({ text: 'Price history is not available offline yet. Try again once you are online.' }); return; }
+    ui.brk = { game: 'ride', win, started: false };
+  } else if (id === 'catch') ui.brk = { game: 'catch', started: false };
   else if (id === 'freedom') {
     loadCareers();
     if (!ui.returns || !ui.careers) { loadReturns(); if (!ui.fgWait) toast({ text: 'Loading real careers and market history…' }); ui.fgWait = (ui.fgWait || 0) + 1; if (ui.fgWait < 8) setTimeout(() => { if (ui.fgWait) startGame('freedom'); }, 600); else ui.fgWait = 0; return; }
@@ -4323,6 +4339,8 @@ function paintBreakGame() {
   else if (g.game === 'scam') openSheet(scamHtml(g), 'break');
   else if (g.game === 'hilo') openSheet(hiloHtml(g), 'break');
   else if (g.game === 'runner') openSheet(runnerHtml(g), 'break');
+  else if (g.game === 'ride') openSheet(rideHtml(g), 'break');
+  else if (g.game === 'catch') openSheet(catchHtml(g), 'break');
   else if (g.game === 'freedom') openSheet(g.done ? breakEndHtml('freedom', g) : g.phase === 'pick' ? freedomPickHtml(g.choices, ui.careers?.sources?.table) : freedomTurnHtml(g.st, freedomEvent(g.st)), 'break');
   else if (g.game === 'tycoon') openSheet(g.done ? breakEndHtml('tycoon', g) : tycoonHtml(g.st), 'break');
   bindBreakSheet();
@@ -4375,6 +4393,44 @@ function bindBreakSheet() {
       paintBreakGame();
       if (l) juice(`+$${Math.max(0, l.gross - l.cost).toLocaleString('en-US')}`, l.gross > l.cost ? '' : 'is-bad');
     });
+  } else if (g.game === 'ride' && !g.done) {
+    const cv = b.querySelector('[data-rd-canvas]'); const hb = b.querySelector('[data-rd-hold]'); const hud = b.querySelector('[data-rd-hud]');
+    const go = () => {
+      if (g.started) return; g.started = true; b.querySelector('[data-rd-start]')?.remove();
+      ui.play = mountRide(cv, g.win, {
+        reduced: novaReduced(), haptic, sfx,
+        onHud: (st, on) => { if (hb) { hb.setAttribute('aria-pressed', String(on)); hb.classList.toggle('is-on', on); hb.textContent = on ? 'Riding · let go' : 'Hold to ride'; } if (hud && st.last && !on) hud.textContent = `Last ride ${st.last.pnl >= 0 ? '+' : '−'}$${Math.abs(st.last.pnl).toFixed(2)} (${st.last.pct < 0 ? '−' : '+'}${Math.abs(st.last.pct * 100).toFixed(1)}%)${st.combo > 1 ? ` · ×${st.combo} winning streak` : ''}`; },
+        onEnd: (st, res) => {
+          ui.play = null;
+          const r = finishGame('ride', Math.round(res.you), Math.round(Math.max(res.hold, RIDE_FLOOR) * 1.1), { pts: res.pts, note: g.win.ticker });
+          Object.assign(g, st, res, { done: true, text: res.beat ? `You beat buy-and-hold by $${(res.you - res.hold).toFixed(2)}.` : `Buy-and-hold beat you by $${(res.hold - res.you).toFixed(2)}.`, ...r, pts: res.pts });
+          paintBreakGame();
+        },
+      });
+    };
+    const startBtn = b.querySelector('[data-rd-start]'); if (startBtn) startBtn.onclick = go;
+    if (cv) cv.addEventListener('pointerdown', () => go(), { capture: true });
+    if (hb) {
+      const on = (e) => { e.preventDefault(); go(); hb.setPointerCapture?.(e.pointerId); ui.play?.hold(true); };
+      const off = () => ui.play?.hold(false);
+      hb.addEventListener('pointerdown', on); hb.addEventListener('pointerup', off); hb.addEventListener('pointercancel', off); hb.addEventListener('lostpointercapture', off);
+      hb.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); e.stopPropagation(); go(); ui.play?.hold(true); } });
+      hb.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); ui.play?.hold(false); } });
+    }
+  } else if (g.game === 'catch' && !g.done) {
+    const cv = b.querySelector('[data-cc-canvas]');
+    const go = () => {
+      if (g.started) return; g.started = true; b.querySelector('[data-cc-start]')?.remove();
+      ui.play = mountCatch(cv, {
+        reduced: novaReduced(), haptic, sfx,
+        onEnd: (st, res) => { ui.play = null; const r = finishGame('catch', Math.round(res.saved), 300, { pts: Math.round(res.saved) }); Object.assign(g, st, res, { done: true, text: st.hearts <= 0 ? 'Out of hearts. Fees add up fast.' : `Time! You saved $${res.saved.toFixed(2)}.`, ...r, pts: Math.round(res.saved) }); paintBreakGame(); },
+      });
+    };
+    const startBtn = b.querySelector('[data-cc-start]'); if (startBtn) startBtn.onclick = go;
+    if (cv) cv.addEventListener('pointerdown', () => go(), { capture: true });
+    const nudge = (d) => { go(); const st = ui.play; if (!st) return; ui.ccX = Math.max(0.06, Math.min(0.94, (ui.ccX ?? 0.5) + d)); st.moveTo(ui.ccX); };
+    b.querySelector('[data-cc-left]')?.addEventListener('click', () => nudge(-0.18));
+    b.querySelector('[data-cc-right]')?.addEventListener('click', () => nudge(0.18));
   } else if (g.game === 'runner') {
     const cv = b.querySelector('[data-rn-canvas]');
     const start = b.querySelector('[data-rn-start]');

@@ -153,7 +153,7 @@ try {
   if (!(await page.locator('[data-lp-pick]').count())) fails.push('academy quiz');
   await page.keyboard.press('Escape');
   await page.locator('[data-learn-seg="break"]').click();
-  if ((await page.locator('.bk-game').count()) !== 6) fails.push('break games');
+  if ((await page.locator('.bk-game').count()) !== 8) fails.push('break games');
   if (!(await page.locator('.az-top .az-daily').count()) || !(await page.locator('.az-lb').count())) fails.push('arcade top / hall of fame');
   if (!(await page.locator('.bk-game.is-locked[data-brk="tycoon"]').count())) fails.push('tycoon should start locked');
   await page.locator('.bk-game[data-brk="freedom"]').click();
@@ -163,6 +163,19 @@ try {
   await page.waitForSelector('.fg-ev', { timeout: 4000 }).catch((e) => logs.push(e.message));
   for (let i = 0; i < 3; i++) await page.locator('[data-fg-pick="a"]').click().catch((e) => logs.push(e.message));
   if (!/real S&P 500/i.test(await page.locator('#sheetBody').innerText().catch(() => ''))) fails.push('freedom run source note');
+  await page.keyboard.press('Escape');
+  // Ride the chart: start, hold to ride, let go, and the HUD reports the ride.
+  await page.locator('.bk-game[data-brk="ride"]').click();
+  await page.waitForSelector('[data-rd-start]', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  await page.locator('[data-rd-start]').click().catch((e) => logs.push(e.message));
+  { const hb = await page.locator('[data-rd-hold]').boundingBox(); if (hb) { await page.mouse.move(hb.x + hb.width / 2, hb.y + hb.height / 2); await page.mouse.down(); await page.waitForTimeout(1200); if ((await page.locator('[data-rd-hold]').getAttribute('aria-pressed')) !== 'true') fails.push('ride hold'); await page.mouse.up(); await page.waitForTimeout(300); } }
+  if (!/Last ride/.test(await page.locator('[data-rd-hud]').innerText().catch(() => ''))) fails.push('ride the chart hud');
+  await page.keyboard.press('Escape');
+  await page.locator('.bk-game[data-brk="catch"]').click();
+  await page.waitForSelector('[data-cc-start]', { timeout: 4000 }).catch((e) => logs.push(e.message));
+  await page.locator('[data-cc-start]').click().catch((e) => logs.push(e.message));
+  await page.waitForTimeout(800);
+  if (!(await page.evaluate(() => { const c = document.querySelector('[data-cc-canvas]'); return c && c.width > 100; }))) fails.push('coin catcher canvas');
   await page.keyboard.press('Escape');
   await page.locator('.bk-game[data-brk="sort"]').click();
   await page.waitForSelector('.jz-hud', { timeout: 4000 }).catch((e) => logs.push(e.message));

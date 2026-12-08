@@ -4,7 +4,7 @@
 // never reach tickets, bots, sizes or trades. Pure functions; seeded RNG.
 const finite = (n) => typeof n === 'number' && Number.isFinite(n);
 export const ARCADE_KEY = 'gd.arcade';
-export const ARCADE_GAMES = Object.freeze(['freedom', 'tycoon', 'runner', 'sort', 'scam', 'hilo']);
+export const ARCADE_GAMES = Object.freeze(['ride', 'catch', 'freedom', 'tycoon', 'runner', 'sort', 'scam', 'hilo']);
 
 // ---------- seeded rng ----------
 export function seeded(seed = 1) { let a = seed >>> 0 || 1; return () => { a ^= a << 13; a ^= a >>> 17; a ^= a << 5; return ((a >>> 0) % 1e9) / 1e9; }; }
@@ -59,6 +59,8 @@ export const DAILY_POOL = Object.freeze([
   { game: 'tycoon', n: 6500, text: 'Finish Side-hustle Tycoon worth $6,500+' },
   { game: 'sort', n: 2400, text: 'Hot streak: 2,400+ points in Budget sort' },
   { game: 'freedom', n: 3500, text: 'Retire early: 3,500+ in Freedom Run' },
+  { game: 'ride', n: 1000, text: 'Ride the chart and finish above $1,000' },
+  { game: 'catch', n: 150, text: 'Save $150+ in Coin catcher' },
 ]);
 export const DAILY_XP = 40;
 export function dailyFor(day) { const r = seeded(hashStr(`qp-${day}`)); return { ...DAILY_POOL[Math.floor(r() * DAILY_POOL.length)], day }; }
