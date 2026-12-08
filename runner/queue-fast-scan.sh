@@ -11,7 +11,7 @@ source "$(dirname "$0")/gh-retry.sh"
 # A list that still fails after retries falls through to a dispatch. The
 # workflow's concurrency group (cancel-in-progress: false) makes a duplicate
 # wait, so a spare run costs a few seconds and a missed one costs the chain.
-if raw="$(gh_retry gh run list --workflow fast-scan.yml --repo "$repo" --limit 30 --json databaseId,status,url)"; then
+if raw="$(gh_retry gh run list --workflow fast-scan.yml --repo "$repo" --limit 30 --json databaseId,status,url,createdAt)"; then
   choice="$(printf '%s' "$raw" | node runner/queue-next.mjs "$self")"
 else
   echo "run list failed after retries; dispatching anyway"
