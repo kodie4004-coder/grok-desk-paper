@@ -510,7 +510,7 @@ export function plan(action, ctx = {}) {
       if (!(target > 0)) return need('How much is the goal? Try "save $3,000 for a trip".');
       const g = cleanGoal({ name: cleanName(a.name) || 'New goal', target, source: a.source }, now);
       const goals = [...(ctx.goals || []), g];
-      const lines = [`Target ${money(g.target)} · tracks ${({ cash: 'your cash total', investments: 'your investments', networth: 'net worth', debtfree: 'debt paid off', manual: 'what you add' })[g.source]}`];
+      const lines = [`${g.source === 'debtfree' && g.target <= 1 ? 'Target: every debt you list' : `Target ${money(g.target)}`} · tracks ${({ cash: 'your cash total', investments: 'your investments', networth: 'net worth', debtfree: 'debt paid off', manual: 'what you add' })[g.source]}`];
       const ops = [{ store: 'goals', after: goals }];
       if (a.by && /^\d{4}-\d{2}-\d{2}$/.test(a.by)) {
         const have = goalProgress(g, ctx.accounts || []).have;
