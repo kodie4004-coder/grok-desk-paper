@@ -5,7 +5,7 @@ import { CAREER_CATS, EDU_FILTERS, SORTS, filterCareers, growthLabel, vsMedian, 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const k = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}K` : String(n));
-export const EARN_SEGS = Object.freeze([['explore', 'Careers'], ['resume', 'Resume'], ['paths', 'Skills & pay'], ['side', 'Side income']]);
+export const EARN_SEGS = Object.freeze([['explore', 'Careers'], ['lifepath', 'Life path'], ['resume', 'Resume'], ['paths', 'Skills'], ['side', 'Side gigs']]);
 export const EARN_NOTICE = 'Pay and outlook from the U.S. Bureau of Labor Statistics. National medians; pay in your area and job will differ. Educational, not career or financial advice.';
 const IRS_GIG = { name: 'IRS: Gig economy tax center', url: 'https://www.irs.gov/businesses/gig-economy-tax-center' };
 const IRS_SE = { name: 'IRS: Self-employment tax (Social Security and Medicare)', url: 'https://www.irs.gov/businesses/small-businesses-self-employed/self-employment-tax-social-security-and-medicare-taxes' };

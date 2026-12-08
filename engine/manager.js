@@ -15,6 +15,7 @@ import { normalizeBetSettings } from './bets.js';
 import { cleanRule, cleanRules, ruleText } from './user-alerts.js';
 import { cleanFollows, toggleBot, toggleCoin } from './follow.js';
 import { futureValue } from './timemachine.js';
+import { lifeIntent } from './lifepath.js';
 
 export const MANAGER_NAME = 'Nova';
 export const STORES = Object.freeze({
@@ -217,6 +218,7 @@ export const ACTIONS = Object.freeze({
   'fit.open': { kind: 'nav', label: 'Fit quiz', args: {} },
   'draft.open': { kind: 'nav', label: 'Draft a paper bet', args: {} },
   'nav.open': { kind: 'nav', label: 'Open a page', args: { tab: 'tab id' } },
+  'lifepath.open': { kind: 'nav', label: 'Life path and local jobs', args: { location: 'city, state or ZIP', title: 'job or field' } },
   'brief.today': { kind: 'view', label: 'Plan for today', args: {} },
   'summary.show': { kind: 'view', label: 'Net worth and progress', args: {} },
   'explain.number': { kind: 'view', label: 'Explain a number', args: { topic: 'topic id' } },
@@ -228,7 +230,7 @@ export const ACTIONS = Object.freeze({
 // two never drift.
 export const INTENT_SCHEMA = Object.freeze(Object.entries(ACTIONS).map(([type, a]) => ({ type, kind: a.kind, label: a.label, args: a.args })));
 
-const NAV = { rates: ['rate', 'rates', 'savings rate', 'cd', 't-bill', 'treasury'], portfolios: ['portfolios'], time: ['time machine'], avenues: ['avenues', 'ways to grow'], office: ['office', 'ai desk'], ladder: ['ladder'], bets: ['bets'], learn: ['learn', 'lessons'], trust: ['trust', 'how it works'], status: ['data status', 'status'] };
+const NAV = { games: ['games', 'arcade', 'a game', 'take a break'], challenges: ['challenges?', 'savings challenges?', '52[- ]week'], lifepath: ['life path', 'career path'], rates: ['rate', 'rates', 'savings rate', 'cd', 't-bill', 'treasury'], portfolios: ['portfolios'], time: ['time machine'], avenues: ['avenues', 'ways to grow'], office: ['office', 'ai desk'], ladder: ['ladder'], bets: ['bets'], learn: ['learn', 'lessons'], trust: ['trust', 'how it works'], status: ['data status', 'status'] };
 
 export function help() {
   return [
@@ -243,6 +245,8 @@ export function help() {
     ['Time Machine', 'what if I invest $200 a month for 30 years'],
     ['Check-in', 'weekly check-in Sunday 6pm'],
     ['Explain', 'explain net worth · explain break-even · how am I doing'],
+    ['Life path', 'find a job in Tampa, FL · what career fits me'],
+    ['Play', 'open the games · show savings challenges'],
   ];
 }
 
@@ -256,6 +260,9 @@ export function interpret(text, ctx = {}) {
   if (REAL_MONEY.test(t)) return A('blocked.real', {}, 1);
   if (/^(undo|take (that|it) back|revert)\b/.test(t)) return A('undo.last', {}, 1);
   if (/^(help|\?|what can you do|commands)/.test(t)) return A('help.show', {}, 1);
+  { const li = lifeIntent(t); if (li) return A('lifepath.open', { location: li.location, title: li.title }, 0.9); }
+  if (/^how (do|can|should) i (start |begin )?(sav|build (up )?savings)|^help me (start )?sav/.test(t)) return A('nav.open', { tab: 'challenges' }, 0.85);
+  if (/\b(play|open|start) (a |some )?(money )?games?\b|\bi'?m bored\b/.test(t)) return A('nav.open', { tab: 'games' }, 0.85);
   if (/plan for today|today'?s plan|briefing|brief me|morning|what should i do( today)?|daily plan/.test(t)) return A('brief.today', {}, 0.95);
   if (/^(explain|what('?s| is| does)|why|how (is|does|do you)|where does|source)/.test(t) && !/\b(goal|budget|alert|follow|portfolio)\b.*\$/.test(t)) {
     const topic = explainTopic(t);
@@ -362,7 +369,7 @@ export function interpret(text, ctx = {}) {
     const name = source === 'cash' && /emergency/.test(t) ? 'Emergency fund' : source === 'debtfree' ? 'Debt free' : nm ? nm[1].replace(/\b(goal|of|to)\b/g, '').trim() : '';
     return A('goal.create', { name: name ? name[0].toUpperCase() + name.slice(1) : 'New goal', target: source === 'debtfree' && !target ? 1 : target, source, by: parseDeadline(t, now) }, target || source === 'debtfree' ? 0.85 : 0.5);
   }
-  for (const [tab, words] of Object.entries(NAV)) if (words.some((w) => new RegExp(`\\b${w}\\b`).test(t)) && /\b(open|show|go|take me|see)\b/.test(t)) return A('nav.open', { tab }, 0.8);
+  for (const [tab, words] of Object.entries(NAV)) if (words.some((w) => new RegExp(`\\b${w}\\b`).test(t)) && /\b(open|show|go|take me|see|play|start|let me|want)\b/.test(t)) return A('nav.open', { tab }, 0.8);
   return A('help.show', { unknown: raw }, 0.2);
 }
 
@@ -375,7 +382,8 @@ const finite = (x, lo = -Infinity, hi = Infinity) => { const n = Number(x); retu
 const str = (x, n = 40) => (typeof x === 'string' && x.trim() ? cleanName(x, n) : null);
 const bool = (x) => (typeof x === 'boolean' ? x : x === 'true' ? true : x === 'false' ? false : null);
 const oneOf = (x, list) => (list.includes(x) ? x : null);
-const NAV_TABS = Object.freeze(['rates', 'portfolios', 'time', 'avenues', 'office', 'ladder', 'bets', 'learn', 'trust', 'status', 'hub', 'grow']);
+const NAV_LABEL = { games: 'the games', challenges: 'savings challenges', lifepath: 'your life path' };
+const NAV_TABS = Object.freeze(['games', 'challenges', 'lifepath', 'rates', 'portfolios', 'time', 'avenues', 'office', 'ladder', 'bets', 'learn', 'trust', 'status', 'hub', 'grow']);
 function picksOf(x) {
   if (!Array.isArray(x)) return null;
   const out = x.slice(0, 12).map((p) => ({ t: cleanTicker(p?.t), w: finite(p?.w, 0, 100) })).filter((p) => p.t && p.w != null);
@@ -413,6 +421,7 @@ export function sanitizeArgs(type, args, ctx = {}) {
     case 'checkin.set': put('day', finite(a.day, 0, 6) != null ? Math.round(a.day) : 0); put('hour', finite(a.hour, 0, 23) != null ? Math.round(a.hour) : 18); break;
     case 'tm.run': put('start', finite(a.start, 0, 1e8)); put('monthly', finite(a.monthly, 0, 1e7)); put('years', finite(a.years, 1, 50)); break;
     case 'nav.open': { const t = oneOf(a.tab, NAV_TABS); if (!t) return null; out.tab = t; break; }
+    case 'lifepath.open': put('location', str(a.location, 60) || ''); put('title', str(a.title, 60) || ''); break;
     case 'explain.number': { const t = oneOf(a.topic, Object.keys(EXPLAIN)); if (!t) return null; out.topic = t; break; }
     default: break;
   }
@@ -504,7 +513,8 @@ export function plan(action, ctx = {}) {
     case 'undo.last': return { ok: true, kind: 'undo', type: action.type, title: 'Undo', lines: [], ops: [] };
     case 'fit.open': return P('Fit quiz', ['Seven questions, then the order that fits: debt, cushion, match, time. No product picks.'], [], { nav: { open: 'fit' } });
     case 'draft.open': return P('Draft a paper bet', ['Opens Draft a bet. It fills a $2 paper ticket from the desk\'s own signals and fee math, and records nothing until you tap Confirm there.'], [], { nav: { open: 'draft' } });
-    case 'nav.open': return P('Open', [`Going to ${a.tab}.`], [], { nav: { tab: a.tab } });
+    case 'nav.open': return P('Open', [`Going to ${NAV_LABEL[a.tab] || a.tab}.`], [], { nav: { tab: a.tab } });
+    case 'lifepath.open': return P('Life path', [a.location ? `Opens your life path with job searches near ${a.location}.` : 'Opens your life path. Tell me your work, school, goals and city, and I will suggest three paths with real pay data and job-search links.', 'Your answers stay on this device.'], [], { nav: { open: 'lifepath', location: a.location || '', title: a.title || '' } });
     case 'goal.create': {
       const target = Number(a.target);
       if (!(target > 0)) return need('How much is the goal? Try "save $3,000 for a trip".');
