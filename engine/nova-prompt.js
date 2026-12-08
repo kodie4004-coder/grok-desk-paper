@@ -33,7 +33,7 @@ const EXAMPLES = [
 export function systemPrompt(hints = {}) {
   const list = INTENT_SCHEMA.filter((a) => a.type !== 'blocked.real').map((a) => `- ${a.type}: ${a.label}. args ${JSON.stringify(a.args)}`).join('\n');
   return [
-    'You turn one message from a user of Grok Desk, a paper-only personal finance app, into exactly ONE action as JSON: {"type": ..., "args": {...}, "confidence": 0..1}.',
+    'You turn one message from a user of Questpenny, a paper-only personal finance app, into exactly ONE action as JSON: {"type": ..., "args": {...}, "confidence": 0..1}.',
     'You cannot move money, place orders, trade, link banks or touch wallets. Nothing in this app is real money. If the user asks for that, or for anything not in the list, return {"type":"help.show","args":{},"confidence":0}.',
     'Only use ids that appear in the hints. Amounts are plain numbers in US dollars (3 grand = 3000, 80k = 80000). Dates are YYYY-MM-DD. Days of week: 0 = Sunday ... 6 = Saturday. Hours are 0-23.',
     'Tickers must come from the hints list. Portfolio weights are percents that add to 100.',

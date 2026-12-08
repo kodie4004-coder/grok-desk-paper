@@ -4301,7 +4301,7 @@ function bindBreakSheet() {
       if (g.st.done) {
         const st = g.st; const pts = freedomScore(st);
         const pct = Math.round(Math.min(1, Math.max(0, st.invest + st.cash - st.debt) / fiTarget(st)) * 100);
-        return end(pts, 5000, st.won ? `Financially free at ${st.age} as a ${st.career.toLowerCase()}. Joy ${Math.round(st.joy)}.` : `Age ${st.age} and ${pct}% of the way to freedom.`, 'Savings rate, low fees, no high-interest debt and staying invested through crashes did most of the work. Market luck mattered less than habits.', { pts, note: st.won ? `Free at ${st.age}` : `${pct}% at ${st.age}` });
+        return end(pts, 5000, st.won ? `Financially free at ${st.age} on the ${st.career.toLowerCase()} path. Joy ${Math.round(st.joy)}.` : `Age ${st.age} and ${pct}% of the way to freedom.`, 'Savings rate, low fees, no high-interest debt and staying invested through crashes did most of the work. Market luck mattered less than habits.', { pts, note: st.won ? `Free at ${st.age}` : `${pct}% at ${st.age}` });
       }
       paintBreakGame();
       juice(down ? 'Rough market' : 'Good years', down ? 'is-bad' : '');

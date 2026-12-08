@@ -233,13 +233,17 @@ try {
   if (!(await page.locator('nav.tabs button[data-tab="desk"].on').count())) fails.push('old ?tab=bets link should land on Desk > Bets ' + JSON.stringify(await page.evaluate(() => [location.href, document.querySelector('#view')?.dataset.tab, [...document.querySelectorAll('nav.tabs button')].map((b) => b.dataset.tab + (b.classList.contains('on') ? '*' : ''))])));
   const tab = await page.locator('nav.tabs button').first().evaluate((el) => el.getBoundingClientRect().height);
   if (tab < 44) fails.push('tab target ' + tab);
-  // Both themes: no text below 3:1 against its own background on the main tabs.
+  // Both themes: no text below 3:1 against its own background on the main tabs,
+  // and nothing pushes the page sideways on a small (360px) phone.
+  await page.setViewportSize({ width: 360, height: 780 });
   for (const theme of ['light', 'dark']) {
     await page.evaluate((t) => localStorage.setItem('gd.theme', t), theme);
     for (const t of ['hub', 'save', 'earn', 'grow', 'learn']) {
       await page.goto(`http://127.0.0.1:${port}/?tab=${t}`, { waitUntil: 'domcontentloaded' });
       await page.waitForTimeout(900);
       const bad = await page.evaluate(`(${contrastAudit.toString()})(3)`);
+      const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (sw > 361) fails.push(`${t} scrolls sideways at 360px (${sw}px wide)`);
       if (bad.length) fails.push(`${theme} contrast on ${t}: ` + bad.slice(0, 4).map((x) => `${x.ratio} ${x.tag}.${x.cls} "${x.text}"`).join('; '));
     }
   }
