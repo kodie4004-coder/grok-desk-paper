@@ -44,9 +44,9 @@ export function stepAwayNudge({ closed = [], sessionStart = 0, now = Date.now(),
 export function cleanBreak(x) {
   const o = x && typeof x === 'object' ? x : {};
   const best = {};
-  for (const k of ['runner', 'sort', 'scam', 'hilo', 'freedom', 'tycoon']) if (finite(o.best?.[k])) best[k] = o.best[k];
+  for (const k of ['runner', 'sort', 'scam', 'hilo', 'freedom', 'tycoon', 'ride', 'catch']) if (finite(o.best?.[k])) best[k] = o.best[k];
   const plays = {};
-  for (const k of ['runner', 'sort', 'scam', 'hilo', 'breathe', 'freedom', 'tycoon']) plays[k] = finite(o.plays?.[k]) ? Math.max(0, Math.floor(o.plays[k])) : 0;
+  for (const k of ['runner', 'sort', 'scam', 'hilo', 'breathe', 'freedom', 'tycoon', 'ride', 'catch']) plays[k] = finite(o.plays?.[k]) ? Math.max(0, Math.floor(o.plays[k])) : 0;
   return { xp: finite(o.xp) ? Math.max(0, Math.floor(o.xp)) : 0, best, plays, perfectSort: !!o.perfectSort, lastNudgeAt: finite(o.lastNudgeAt) ? o.lastNudgeAt : 0 };
 }
 export const GAME_XP_MAX = 30;

@@ -91,7 +91,7 @@ test('Tycoon: purchase caps, insurance, 12 months', () => {
 test('views: six games, locked tycoon, HUD, sources and labels', () => {
   const st = cleanBreak(null);
   const html = breakHtml({ store: st, badges: breakBadges(st), reduced: false, nudge: null, arcade: A.cleanArcade(null), day: '2026-12-04', streak: 0, level: 1, lb: 'freedom' });
-  assert.equal((html.match(/class="bk-game[ "]/g) || []).length, 6);
+  assert.equal((html.match(/class="bk-game[ "]/g) || []).length, 8);
   assert.match(html, /data-brk="tycoon"[^>]*data-locked="2"/);
   assert.match(html, /Daily challenge/); assert.match(html, /Hall of fame/);
   assert.match(hudHtml({ pts: 120, combo: 3, limit: 8000 }), /×2 combo/);

@@ -6,8 +6,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const pct = (x) => `${x >= 0 ? '+' : '−'}${Math.abs(x * 100).toFixed(1)}%`;
 const money = (x) => `$${Math.round(x).toLocaleString('en-US')}`;
 export const GAMES = Object.freeze([
-  { id: 'freedom', title: 'Freedom Run', blurb: 'Live from 22 to financial freedom through real market years.', art: 'run', isNew: true, best: (b) => (b == null ? '' : `Best ${b.toLocaleString('en-US')} pts`) },
-  { id: 'tycoon', title: 'Side-hustle Tycoon', blurb: 'Grow a lemonade stand into a food truck. Reinvest or cash out?', art: 'tycoon', isNew: true, lock: 2, best: (b) => (b == null ? '' : `Best ${money(b)}`) },
+  { id: 'ride', title: 'Ride the chart', blurb: 'A real price chart prints live. Hold to ride, let go to cash out. Can you beat buy-and-hold?', art: 'ride', isNew: true, best: (b) => (b == null ? '' : `Best ${money(b)}`) },
+  { id: 'catch', title: 'Coin catcher', blurb: 'Catch savings, dodge fee bombs and impulse buys. Three hearts, one minute.', art: 'catch', isNew: true, best: (b) => (b == null ? '' : `Best ${money(b)} saved`) },
+  { id: 'freedom', title: 'Freedom Run', blurb: 'Live from 22 to financial freedom through real market years.', art: 'run', best: (b) => (b == null ? '' : `Best ${b.toLocaleString('en-US')} pts`) },
+  { id: 'tycoon', title: 'Side-hustle Tycoon', blurb: 'Grow a lemonade stand into a food truck. Reinvest or cash out?', art: 'tycoon', lock: 2, best: (b) => (b == null ? '' : `Best ${money(b)}`) },
   { id: 'runner', title: 'Compound runner', blurb: 'Grab savings, dodge fees, watch 30 years of growth.', art: 'runner', best: (b) => (b == null ? '' : `Best ${money(b)}`) },
   { id: 'sort', title: 'Budget sort', blurb: 'Need, want or save? Sort ten real expenses.', art: 'sort', best: (b) => (b == null ? '' : `Best ${b}/${SORT_ROUND}`) },
   { id: 'scam', title: 'Spot the scam', blurb: 'Real red flags from the CFPB, IRS and SEC.', art: 'scam', best: (b) => (b == null ? '' : `Best ${b}/${SCAM_ROUND}`) },
@@ -18,7 +20,7 @@ export function breakHtml({ store, badges = [], reduced = false, nudge = null, a
   const media = reduced ? '<img class="bk-art" src="brand/break.webp" alt="" width="1280" height="714" decoding="async">'
     : '<video class="bk-art" poster="brand/break.webp" muted autoplay loop playsinline preload="none" aria-hidden="true"><source src="brand/break.webm" type="video/webm"><source src="brand/break.mp4" type="video/mp4"></video>';
   const played = Object.values(store.plays || {}).reduce((a, b) => a + b, 0);
-  const hero = `<section class="bk-hero">${media}<div class="bk-hero-t"><p class="eyebrow">Take a break</p><h2>Rest your eyes. Reset your head.</h2><p class="bk-sub">Breathing and six money games with levels, combos and a daily challenge. Nothing here touches money, bots or trades.</p><div class="ac-stats"><span class="ac-stat"><b>${store.xp}</b>break XP</span><span class="ac-stat"><b>${played}</b>plays</span><span class="ac-stat"><b>${badges.filter((b) => b.earned).length}<small>/${badges.length}</small></b>badges</span></div>
+  const hero = `<section class="bk-hero">${media}<div class="bk-hero-t"><p class="eyebrow">Take a break</p><h2>Rest your eyes. Reset your head.</h2><p class="bk-sub">Breathing and ${GAMES.length} money games with levels, combos and a daily challenge. Nothing here touches money, bots or trades.</p><div class="ac-stats"><span class="ac-stat"><b>${store.xp}</b>break XP</span><span class="ac-stat"><b>${played}</b>plays</span><span class="ac-stat"><b>${badges.filter((b) => b.earned).length}<small>/${badges.length}</small></b>badges</span></div>
     <button type="button" class="bk-breathe-cta" data-brk="breathe"><span class="bk-orb-mini" aria-hidden="true"></span><span><b>Breathe with me</b><small>${Math.round(breathTotal() / 60 * 10) / 10} minutes · 4 in, 4 hold, 6 out</small></span><span aria-hidden="true">›</span></button></div></section>`;
   const nudgeHtml = nudge ? `<section class="bk-nudge" role="status"><img src="nova/nova-calm.webp" alt="" width="56" height="56"><div><b>${esc(nudge.title)}</b><p>${esc(nudge.text)}</p></div></section>` : '';
   const best = (g) => (arcade?.hi?.[g.id]?.[0]?.s ?? store.best?.[g.id]);
@@ -76,12 +78,40 @@ export function hiloHtml(h) {
     <p class="sh-note">Real annual returns, 1928 to 2025. Source: <a href="${esc(HILO_SOURCE.url)}" target="_blank" rel="noopener">${esc(HILO_SOURCE.name)}</a>.</p>${quit}</div>`;
 }
 
+// Ride the chart: you vs. a plain buy-and-hold, then reveal what the chart was.
+function rideRevealHtml(s) {
+  if (!s.win) return '';
+  const top = Math.max(s.you, s.hold, 1);
+  const when = (x) => (typeof x === 'number' ? new Date(x).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : new Date(`${x}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }));
+  return `<div class="rd-vs" role="group" aria-label="You versus buy and hold">
+    <div class="rd-bar ${s.beat ? 'is-win' : ''}"><span>You</span><i style="width:${Math.max(4, Math.round((s.you / top) * 100))}%"></i><b>${money(s.you)}</b></div>
+    <div class="rd-bar ${s.beat ? '' : 'is-win'}"><span>Buy &amp; hold</span><i style="width:${Math.max(4, Math.round((s.hold / top) * 100))}%"></i><b>${money(s.hold)}</b></div>
+  </div>
+  <p class="rd-reveal">The chart was <b>${esc(s.win.ticker)}</b>, ${esc(when(s.win.from))} to ${esc(when(s.win.to))}, ${esc(s.win.every)} closes from ${esc(s.win.source)}.</p>
+  <p class="rd-stats">${s.rides} ride${s.rides === 1 ? '' : 's'} · ${s.wins} paid off · game fees ${'$' + (s.fees || 0).toFixed(2)}${s.maxCombo > 1 ? ` · best combo ×${s.maxCombo}` : ''}</p>`;
+}
+function catchStatsHtml(s) {
+  return `<p class="rd-stats">${s.caught || 0} caught · best combo ×${s.maxCombo || 0} · ${s.fees || 0} fee${s.fees === 1 ? '' : 's'} · ${s.impulse || 0} impulse buy${s.impulse === 1 ? '' : 's'}</p>`;
+}
+export function rideHtml(g) {
+  if (g.done) return endHtml('ride', g);
+  return `<div class="mhs bk">${head('Ride the chart', 'A real chart from a hidden ticker prints live. Hold anywhere on it (or the button, or space) to be invested. Let go to cash out.')}
+    <div class="rn-wrap rd-wrap"><canvas class="rd-canvas" data-rd-canvas aria-label="Ride the chart. Press and hold to be invested; release to move to cash."></canvas>${g.started ? '' : `<button type="button" class="rn-start" data-rd-start><b>Start</b><small>Paper $1,000 · each jump in or out costs a 0.1% game fee</small></button>`}</div>
+    <p class="rd-hint" aria-live="polite" data-rd-hud>Start in cash. The race is against buy-and-hold of the same chart.</p>
+    <div class="lp-act"><button type="button" class="btn ghost" data-brk-close>Quit</button><button type="button" class="btn pri rd-hold" data-rd-hold aria-pressed="false">Hold to ride</button></div></div>`;
+}
+export function catchHtml(g) {
+  if (g.done) return endHtml('catch', g);
+  return `<div class="mhs bk">${head('Coin catcher', 'Drag to move your jar (or use the arrow keys). Catch coins, cash and gold stars. Red FEE bombs cost a heart and $5; pink impulse buys drain $10. A blue shield blocks one hit; the magnet pulls coins in.')}
+    <div class="rn-wrap cc-wrap"><canvas class="cc-canvas" data-cc-canvas aria-label="Coin catcher. Move the jar left and right to catch coins and avoid fee bombs."></canvas>${g.started ? '' : '<button type="button" class="rn-start" data-cc-start><b>Start</b><small>3 hearts · 60 seconds · combos multiply</small></button>'}</div>
+    <div class="lp-act"><button type="button" class="btn ghost" data-brk-close>Quit</button><button type="button" class="btn ghost" data-cc-left aria-label="Move left">◀</button><button type="button" class="btn ghost" data-cc-right aria-label="Move right">▶</button></div></div>`;
+}
 export function endHtml(game, s) {
   const g = GAMES.find((x) => x.id === game);
   const quiz = ['sort', 'scam', 'hilo'].includes(game);
-  const big = game === 'runner' || game === 'tycoon' ? money(s.balance ?? s.worth ?? 0) : game === 'freedom' ? `${(s.pts || 0).toLocaleString('en-US')} pts` : `${(s.pts || 0).toLocaleString('en-US')} pts`;
+  const big = game === 'ride' ? money(s.you ?? 0) : game === 'catch' ? money(s.saved ?? 0) : game === 'runner' || game === 'tycoon' ? money(s.balance ?? s.worth ?? 0) : game === 'freedom' ? `${(s.pts || 0).toLocaleString('en-US')} pts` : `${(s.pts || 0).toLocaleString('en-US')} pts`;
   const sub = quiz ? `<span class="bk-sub2">${s.score}/${s.max} right · best combo ×${[1, 1, 1.5, 2, 2.5, 3][Math.min(s.maxCombo || 0, 5)]}</span>` : '';
   const extras = [s.rank ? `<span class="bk-rank">#${s.rank} on your hall of fame</span>` : '', s.daily ? `<span class="bk-daily">Daily challenge done · +40 XP${s.dstreak > 1 ? ` · 🔥 ${s.dstreak}-day streak` : ''}</span>` : '', s.levelUp ? `<span class="bk-lvlup">Level up! Level ${s.levelUp.level}: ${esc(s.levelUp.title)}${s.unlocks?.length ? ` · unlocked ${s.unlocks.map((u) => esc(u.title)).join(', ')}` : ''}</span>` : ''].join('');
-  return `<div class="mhs bk">${head(g.title)}<div class="bk-end" role="status"><img src="brand/games/${g.art}.webp" alt="" width="320" height="180" class="bk-end-art"><b class="bk-big" data-count="${Math.round(s.pts ?? s.balance ?? s.worth ?? 0)}">${big}</b>${sub}${s.isBest ? '<span class="bk-best">New best</span>' : ''}${extras}<p>${esc(s.text || '')}</p>${s.lesson ? `<p class="bk-lesson">${esc(s.lesson)}</p>` : ''}<em>+${s.xp} break XP${s.newBadges?.length ? ` · badge: ${s.newBadges.map(esc).join(', ')}` : ''}</em></div>
+  return `<div class="mhs bk">${head(g.title)}<div class="bk-end" role="status"><img src="brand/games/${g.art}.webp" alt="" width="320" height="180" class="bk-end-art"><b class="bk-big" data-count="${Math.round(game === 'ride' ? s.you ?? 0 : game === 'catch' ? s.saved ?? 0 : s.pts ?? s.balance ?? s.worth ?? 0)}">${big}</b>${sub}${game === 'ride' ? rideRevealHtml(s) : game === 'catch' ? catchStatsHtml(s) : ''}${s.isBest ? '<span class="bk-best">New best</span>' : ''}${extras}<p>${esc(s.text || '')}</p>${s.lesson ? `<p class="bk-lesson">${esc(s.lesson)}</p>` : ''}<em>+${s.xp} break XP${s.newBadges?.length ? ` · badge: ${s.newBadges.map(esc).join(', ')}` : ''}</em></div>
     <div class="lp-act"><button type="button" class="btn" data-brk-again>Play again</button><button type="button" class="btn ok" data-brk-close>Done</button></div></div>`;
 }

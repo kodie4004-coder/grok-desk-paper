@@ -6,8 +6,8 @@ import { levelInfo, UNLOCKS, dailyFor, ARCADE_GAMES, fiTarget, FR_TAKEHOME, FR_E
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const money = (x) => `${x < 0 ? '−' : ''}$${Math.round(Math.abs(x)).toLocaleString('en-US')}`;
 const short = (n) => { const a = Math.abs(n); return (n < 0 ? '−$' : '$') + (a >= 1e6 ? `${(a / 1e6).toFixed(2)}M` : a >= 1e4 ? `${Math.round(a / 1e3)}K` : Math.round(a).toLocaleString('en-US')); };
-export const GAME_NAMES = Object.freeze({ freedom: 'Freedom Run', tycoon: 'Side-hustle Tycoon', runner: 'Compound runner', sort: 'Budget sort', scam: 'Spot the scam', hilo: 'Higher or lower' });
-const fmtScore = (g, s) => (g === 'runner' || g === 'tycoon' ? money(s) : `${Math.round(s).toLocaleString('en-US')} pts`);
+export const GAME_NAMES = Object.freeze({ ride: 'Ride the chart', catch: 'Coin catcher', freedom: 'Freedom Run', tycoon: 'Side-hustle Tycoon', runner: 'Compound runner', sort: 'Budget sort', scam: 'Spot the scam', hilo: 'Higher or lower' });
+const fmtScore = (g, s) => (g === 'runner' || g === 'tycoon' || g === 'ride' || g === 'catch' ? money(s) : `${Math.round(s).toLocaleString('en-US')} pts`);
 
 export function arcadeTopHtml({ xp = 0, arcade, day, streak = 0 }) {
   const L = levelInfo(xp);
