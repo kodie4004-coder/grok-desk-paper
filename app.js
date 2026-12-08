@@ -56,6 +56,7 @@ import { breakHtml, breatheHtml, runnerHtml, sortHtml, scamHtml, hiloHtml, rideH
 import { rideWindow, rideResult, mountRide, mountCatch } from './engine/play.js';
 import { LP_KEY, cleanLifePath, hasAnswers, rankPaths, mergeIntoResume } from './engine/lifepath.js';
 import { lifePathHtml } from './engine/lifepath-view.js';
+import { MASCOT_KEY, MASCOTS, cleanPick, mascotTileHtml, mascotSheetHtml } from './engine/mascot-view.js';
 import { ARCADE_KEY, cleanArcade, addScore, checkDaily, dailyStreakNow, levelInfo, newUnlocks, unlocked, comboPoints, cardLimit, DAILY_XP, freedomStart, freedomTurn, freedomEvent, freedomScore, fiTarget, tyStart, tyBuy, tyMonth, tyWorth } from './engine/arcade.js';
 import { freedomPickHtml, freedomTurnHtml, tycoonHtml } from './engine/arcade-view.js';
 import { loadFollows, saveFollows, toggleBot, toggleCoin, followEvents } from './engine/follow.js';
@@ -2327,6 +2328,7 @@ function bind() {
   bindFreedom(document.getElementById('view'));
   bindChallenges(document.getElementById('view'));
   if (ui.tab === 'earn' && ui.earn === 'lifepath') bindLifePath(document.getElementById('view'));
+  document.querySelector('#view [data-ms-open]')?.addEventListener('click', () => { haptic(6); openMascots(); });
   bindResume(document.getElementById('view'));
   document.querySelectorAll('[data-tf]').forEach((b) => (b.onclick = () => { ui.tf = b.dataset.tf; render(); }));
   document.querySelectorAll('[data-mkt]').forEach((b) => (b.onclick = () => { ui.market = b.dataset.mkt; render(); }));
@@ -3847,9 +3849,21 @@ function learnView() {
   return learnSwitch() + academyHtml({ summary, streak: s, xp: book.xp || 0, level: levelOf(book.xp || 0), badges: academyBadges(summary, s), open: ui.acOpen || '', reduced: novaReduced() });
 }
 
+// Mascot options (preview only): the pick is stored on this device and changes nothing else.
+function mascotPick() { try { return cleanPick(localStorage.getItem(MASCOT_KEY)); } catch { return null; } }
+function openMascots() {
+  openSheet(mascotSheetHtml(mascotPick(), { reduced: !motionOn() }), 'mascots');
+  $('#sheetBody')?.querySelectorAll('[data-ms-pick]').forEach((b) => (b.onclick = () => {
+    try { localStorage.setItem(MASCOT_KEY, b.dataset.msPick); } catch { /* private mode */ }
+    haptic([10, 20, 10]); sfx('ok');
+    const m = MASCOTS.find((x) => x.id === b.dataset.msPick);
+    toast({ text: `Saved ${m.name} as your pick. Nothing else changes yet.` });
+    const y = $('#sheetBody')?.scrollTop || 0; openMascots(); const sb = $('#sheetBody'); if (sb) sb.scrollTop = y; softRenderKeep();
+  }));
+}
 function meView(st) {
   const on = alertRules().filter((r) => r.on).length;
-  return meTopHtml({ alertsOn: on, buyIn: betMoney(ui.bets.defaultBuyIn), mode: resolveMode('live').mode.toUpperCase() }) + r8MeTiles() + settingsView(st);
+  return meTopHtml({ alertsOn: on, buyIn: betMoney(ui.bets.defaultBuyIn), mode: resolveMode('live').mode.toUpperCase() }) + r8MeTiles() + mascotTileHtml(mascotPick()) + settingsView(st);
 }
 
 // ---- sheets ----

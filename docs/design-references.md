@@ -36,3 +36,18 @@ not in this repo, because they are other companies' work.
 - **Wait for the state you assert, not the first element.** For example, wait until there are at least 4 cards, not until 1 card exists.
 - **Serve `.mjs` as JavaScript** in any local test server, or module imports fail silently.
 - **A 403 or bot wall means stop.** Use the official page, an API or public knowledge, and say which one you used.
+- **A brand color that flips in light theme flips its text too.** Mint is bright in dark theme and deep green in light. Text on a mint fill needs dark ink in dark theme and white in light (step dots, pressed chips, the Ride the chart hold button, the mascot pick). The contrast audit caught all four.
+- **Canvas games don't inherit the theme.** Keep the playfield dark in both themes and draw the HUD on the canvas, so light theme never breaks the art.
+- **Draw game items as shapes, not emoji.** Headless Chrome and some Android phones lack color emoji, so emoji items render as blank circles. Vector shapes look the same everywhere.
+- **Feed games real data and reveal it at the end.** Ride the chart uses real closes and names the ticker, dates and source on the end screen. That is more honest, and the reveal moment is fun.
+- **A listener added during an event doesn't fire for that event.** The first tap on a canvas starts the engine, and the next press is the first hold. Design the Start step around that.
+- **Re-render guards for forms.** Async data that triggers a re-render wipes half-typed input. Skip the re-render while a form is being edited (`lfTyping()`).
+- **Job help means links, not listings.** Build search URLs from a clean title plus the user's location. Say plainly that the app doesn't list, rank or vet jobs.
+- **CI smoke can fail on data the bots just pushed.** Re-run once before debugging. If it passes locally on the same tree and on a re-run, it's a flake, not a code bug.
+
+## Higgsfield art notes
+
+- Characters: `nano_banana_2_1` (about 1.5 credits). Pass the earlier image as `image_references` to keep the character the same across expression sheets.
+- Scenes: `gpt_image_2_6` (about 0.75 credits).
+- Short loops: `seedance_2_5` in `omni_reference` mode, with the same image as `start_image` and `end_image`, at 480p, 4 s and no audio. That costs 12 credits and gives a clean loop. Transcode it to 360px H.264 (30–70 KB).
+- Price with `get_cost` first, and keep at least 50 credits in reserve.
