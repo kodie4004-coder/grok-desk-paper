@@ -5,6 +5,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contrastAudit } from './contrast-audit.js';
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webm': 'video/webm', '.mp4': 'video/mp4', '.ico': 'image/vnd.microsoft.icon' };
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -232,6 +233,16 @@ try {
   if (!(await page.locator('nav.tabs button[data-tab="desk"].on').count())) fails.push('old ?tab=bets link should land on Desk > Bets ' + JSON.stringify(await page.evaluate(() => [location.href, document.querySelector('#view')?.dataset.tab, [...document.querySelectorAll('nav.tabs button')].map((b) => b.dataset.tab + (b.classList.contains('on') ? '*' : ''))])));
   const tab = await page.locator('nav.tabs button').first().evaluate((el) => el.getBoundingClientRect().height);
   if (tab < 44) fails.push('tab target ' + tab);
+  // Both themes: no text below 3:1 against its own background on the main tabs.
+  for (const theme of ['light', 'dark']) {
+    await page.evaluate((t) => localStorage.setItem('gd.theme', t), theme);
+    for (const t of ['hub', 'save', 'earn', 'grow', 'learn']) {
+      await page.goto(`http://127.0.0.1:${port}/?tab=${t}`, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(900);
+      const bad = await page.evaluate(`(${contrastAudit.toString()})(3)`);
+      if (bad.length) fails.push(`${theme} contrast on ${t}: ` + bad.slice(0, 4).map((x) => `${x.ratio} ${x.tag}.${x.cls} "${x.text}"`).join('; '));
+    }
+  }
 } finally {
   await browser.close();
   server.close();
