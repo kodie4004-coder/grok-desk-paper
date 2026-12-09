@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Repair card on the Bots tab (SW v68, app.js?v=57)
+
+- **Repair** card above the bot grid: one row per benched bot, closest to coming back first. Each row has a status pill (`Benched · since Dec 9`, `Repair · 2/3`, `Ready · next review`), a 3-step check meter and a small after-fee sparkline of its $0 practice since the bench. Tap a row for practice trades vs 20, average per trade, last-30 average, bench date and a bigger chart.
+- The three checks are the existing bench release rule in `engine/learn.js` (`benchRelease`): 20+ practice trades since the bench, mean above $0 after fees, last 30 above $0, train days only. The rule is not changed; `practiceCleared` is only exported so the card uses the same function.
+- The snapshot writes the numbers to `today.json` as `benchRepair` (`engine/repair-progress.js`). Until the next snapshot the card shows the bench list and dates from `brain.json` only.
+- Display only. Weights, bench, edge gate, holdout, sizing and `live_execution` are unchanged.
+
 ### Nova AI endpoint (SW v50, app.js?v=39)
 
 Nova's model path is switched on. The app now calls the deployed Cloudflare Worker at `https://grok-desk-nova.kodie4004-5e9knf.workers.dev` (Workers AI, Llama 3.3 70B). No API key is in the client. Keyword matching stays the fallback, and real-money wording is still blocked before the model is called.

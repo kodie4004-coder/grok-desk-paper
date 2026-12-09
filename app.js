@@ -24,6 +24,7 @@ import { freshCalibration } from './engine/calibration.js';
 import { freshDecay, recentFormChipHtml } from './engine/decay.js';
 import { deskHomeHtml, agentGridHtml, botChipsHtml, gateMeterHtml, gateListHtml, botSheetHtml, gateSummary, FAMILY } from './engine/home-view.js';
 import { withoutQuoteErrors } from './engine/quote-guard.js';
+import { repairCardHtml } from './engine/repair-view.js';
 import { coinWatchHtml, pickSheetHtml } from './engine/coin-watch-view.js';
 import { seenSnapshot, awaySummary, awayHtml, todayStripHtml, clockText } from './engine/away.js';
 import { feedSheetHtml, shareModel, SHARE_URL } from './engine/feed-view.js';
@@ -1043,7 +1044,7 @@ function botsTop() {
   if (ui.morningState !== 'ready' && ui.morningState !== 'error') loadMorning();
   const decay = decayView(freshDecay(ui.lessons, ui.today));
   if (!ui.today && ui.morningState !== 'error') return skelHtml('cards', 2);
-  return `${simBarHtml()}${botChipsHtml(decay)}${guardChallengersHtml(ui.lessons?.guard)}${agentGridHtml(decay, ui.brainDoc, { top: 8, focus: ui.focus }).replace('Top bots', 'Bots')}`;
+  return `${simBarHtml()}${botChipsHtml(decay)}${guardChallengersHtml(ui.lessons?.guard)}${repairCardHtml({ today: ui.today, brain: ui.brainDoc, focus: ui.focus })}${agentGridHtml(decay, ui.brainDoc, { top: 8, focus: ui.focus }).replace('Top bots', 'Bots')}`;
 }
 function scoreTop() {
   if (!ui.focusState) loadFocus();

@@ -527,7 +527,7 @@ export function repairPracticeGate(rows, variantId, since = null) {
   return { ...gate, need: REPAIR_MIN_N };
 }
 
-function practiceCleared(rows, variantId, start) {
+export function practiceCleared(rows, variantId, start) {
   const last = shadowPractice(rows, variantId, start).slice(-30);
   if (last.length < 30) return false;
   return last.reduce((sum, row) => sum + row.pnl, 0) / last.length > 0;

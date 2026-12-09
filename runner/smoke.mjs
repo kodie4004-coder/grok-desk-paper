@@ -240,6 +240,13 @@ try {
   if (!/not advice/i.test(coins)) fails.push('coins\n' + coins.slice(0, 240));
   await page.locator('.desk-sw button[data-desk-seg="brain"]').click();
   await page.waitForSelector('.agent-grid .agent', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  // Repair card: one row per benched bot, a status pill, details behind a tap.
+  await page.waitForSelector('.rpr .rpr-row', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  if (await page.locator('.rpr .rpr-row').count()) {
+    await page.locator('.rpr .rpr-row > summary').first().click();
+    const rp = await page.locator('.rpr').innerText();
+    if (!/repair/i.test(rp) || !/benched/i.test(rp) || !(await page.locator('.rpr .rpr-pill').count())) fails.push('repair card\n' + rp.slice(0, 300));
+  } else fails.push('repair card missing on the Bots tab');
   await page.locator('details[data-fold="brain-detail"] > summary').click();
   await page.waitForSelector('text=/after fees/i', { timeout: 8000 }).catch((e) => logs.push(e.message));
   const brain = await page.locator('#view').innerText();
