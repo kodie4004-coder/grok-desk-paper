@@ -8,6 +8,7 @@ import { variantAddedAt } from '../engine/learn.js';
 import { recentForm } from '../engine/decay.js';
 import { betsDoc } from '../engine/bets.js';
 import { linesFile } from '../engine/sim.js';
+import { benchRepairProgress } from '../engine/repair-progress.js';
 
 function readJson(path) {
   try { return JSON.parse(fs.readFileSync(path, 'utf8')); } catch { return null; }
@@ -59,6 +60,14 @@ export function writeTodayFile({ now, kalshiFetchedAt, memeFetchedAt, kalshiRows
     out.decayAt = doc.generatedAt;
   } catch (err) {
     console.log('recent form skipped', err.message);
+  }
+  // Repair progress per benched bot, measured with the bench release rule as
+  // written in learn.js. Display only: it does not release or bench anything.
+  try {
+    out.benchRepair = benchRepairProgress(kRows, readJson('data/brain.json'), t);
+    out.benchRepairAt = doc.generatedAt;
+  } catch (err) {
+    console.log('repair progress skipped', err.message);
   }
   fs.mkdirSync('data', { recursive: true });
   // Bets list for the app: open lines, newest settled lines, per-bot totals.
