@@ -737,6 +737,11 @@ export function reviewBrain(brain, rows, now, opts = {}) {
   const benchedSince = { ...(base.benchedSince || {}) };
   const benchReturned = { ...(base.benchReturned || {}) };
   const decisions = [];
+  // Bots benched before benchedSince existed have no date, so their repair was
+  // judged on their whole history. Their real bench day was not recorded, so it
+  // is not guessed: the repair clock starts on the first review that sees them.
+  // Thresholds (20+ rows, mean above $0, last 30 above $0) are unchanged.
+  for (const id of benched) if (!benchedSince[id]) benchedSince[id] = dayKey(now);
   const backFromBench = benchRelease(benched, benchedSince, train);
   for (const back of backFromBench) {
     benched.delete(back.id);
