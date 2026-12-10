@@ -19,7 +19,7 @@ test('a benched bot with 30 positive practice trades on train days returns', () 
   const back = benchRelease(new Set(['late-fair']), {}, rows);
   assert.deepEqual(back.map((b) => b.id), ['late-fair']);
   assert.equal(back[0].n, 31);
-  const out = reviewBrain({ ...defaultBrain(), benched: ['late-fair'], shadow: ['late-fair'] }, rows, now, { iters: 20 });
+  const out = reviewBrain({ ...defaultBrain(), benched: ['late-fair'], benchedSince: { 'late-fair': '2026-12-03' }, shadow: ['late-fair'] }, rows, now, { iters: 20 });
   assert.equal(out.benched.includes('late-fair'), false);
   assert.equal(out.benchReturned['late-fair'], '2026-12-04');
   assert.match(benchReturnLine(out.backFromBench), /late-fair \(30 practice trades, mean \+\$0\.20 after fees\)/);

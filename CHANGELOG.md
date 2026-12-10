@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Repair clock for older benched bots
+
+- 22 of 24 benched bots had no bench date (benched before `benchedSince` existed), so repair measured their whole history and none could show progress from fresh practice. The nightly review now records a bench date for any benched bot without one: the day of that review. Past dates are not guessed.
+- The release rule is unchanged: 20+ $0 practice trades since the bench, mean above $0 after fees, last 30 above $0, train days only. Edge gate, holdout, $2 size and `live_execution` are unchanged.
+
 ### Repair card on the Bots tab (SW v68, app.js?v=57)
 
 - **Repair** card above the bot grid: one row per benched bot, closest to coming back first. Each row has a status pill (`Benched · since Dec 9`, `Repair · 2/3`, `Ready · next review`), a 3-step check meter and a small after-fee sparkline of its $0 practice since the bench. Tap a row for practice trades vs 20, average per trade, last-30 average, bench date and a bigger chart.
