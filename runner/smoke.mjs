@@ -280,6 +280,24 @@ try {
   if (!(await page.locator('nav.tabs button[data-tab="desk"].on').count())) fails.push('old ?tab=bets link should land on Desk > Bets ' + JSON.stringify(await page.evaluate(() => [location.href, document.querySelector('#view')?.dataset.tab, [...document.querySelectorAll('nav.tabs button')].map((b) => b.dataset.tab + (b.classList.contains('on') ? '*' : ''))])));
   const tab = await page.locator('nav.tabs button').first().evaluate((el) => el.getBoundingClientRect().height);
   if (tab < 44) fails.push('tab target ' + tab);
+  // Invest > Today's picks: brief loads, a star saves on the device and survives a reload, and the saved filter lists it.
+  await page.evaluate(() => localStorage.removeItem('gd.stockwatch'));
+  await page.goto(`http://127.0.0.1:${port}/?tab=grow`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[role="tab"][data-grow-seg="today"]', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  await page.locator('[role="tab"][data-grow-seg="today"]').click();
+  await page.waitForSelector('.mb-idea', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  if ((await page.locator('.mb-idea').count()) < 3) fails.push("Today's picks should list at least 3 ideas");
+  if (!(await page.locator('[data-mb-disclaimer]').count())) fails.push("Today's picks missing the disclaimer");
+  const firstTicker = await page.locator('[data-mb-watch]').first().getAttribute('data-mb-watch');
+  await page.locator('[data-mb-watch]').first().click();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[role="tab"][data-grow-seg="today"]', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  await page.locator('[role="tab"][data-grow-seg="today"]').click();
+  await page.waitForSelector('.mb-idea', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  if ((await page.locator(`[data-mb-watch="${firstTicker}"][aria-pressed="true"]`).count()) !== 1) fails.push('watchlist star should persist across a reload');
+  await page.locator('[data-mb-only="1"]').click();
+  if ((await page.locator('.mb-idea').count()) !== 1) fails.push('Saved filter should list the one saved stock');
+  if (!/gd\.stockwatch/.test(await page.evaluate(() => Object.keys(localStorage).join(',')))) fails.push('watchlist should be stored under gd.stockwatch');
   // Both themes: no text below 3:1 against its own background on the main tabs,
   // and nothing pushes the page sideways on a small (360px) phone.
   await page.setViewportSize({ width: 360, height: 780 });
@@ -293,6 +311,13 @@ try {
       if (sw > 361) fails.push(`${t} scrolls sideways at 360px (${sw}px wide)`);
       if (bad.length) fails.push(`${theme} contrast on ${t}: ` + bad.slice(0, 4).map((x) => `${x.ratio} ${x.tag}.${x.cls} "${x.text}"`).join('; '));
     }
+    await page.goto(`http://127.0.0.1:${port}/?tab=grow`, { waitUntil: 'domcontentloaded' });
+    await page.locator('[role="tab"][data-grow-seg="today"]').click();
+    await page.waitForSelector('.mb-idea', { timeout: 8000 }).catch((e) => logs.push(e.message));
+    const mbBad = await page.evaluate(`(${contrastAudit.toString()})(3)`);
+    const mbW = await page.evaluate(() => document.documentElement.scrollWidth);
+    if (mbW > 361) fails.push(`${theme} Today's picks scrolls sideways at 360px (${mbW}px wide)`);
+    if (mbBad.length) fails.push(`${theme} contrast on Today's picks: ` + mbBad.slice(0, 4).map((x) => `${x.ratio} ${x.tag}.${x.cls} "${x.text}"`).join('; '));
   }
 } finally {
   await browser.close();

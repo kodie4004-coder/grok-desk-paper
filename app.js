@@ -63,6 +63,8 @@ import { freedomPickHtml, freedomTurnHtml, tycoonHtml } from './engine/arcade-vi
 import { loadFollows, saveFollows, toggleBot, toggleCoin, followEvents } from './engine/follow.js';
 import { trustHtml, statusHtml, dataFeeds, ageText } from './engine/trust-view.js';
 import { cleanPortfolio, cleanTicker, splitBuyIn, validDoc as validPriceDoc } from './engine/portfolio.js';
+import { BRIEF_URL, cleanBrief, readWatch, writeWatch, toggleWatch, cleanTicker as mbTicker } from './engine/market.js';
+import { marketHtml, marketEntryHtml } from './engine/market-view.js';
 import { portfoliosHtml, portfolioSheetHtml, builderSheetHtml } from './engine/portfolio-view.js';
 import { interpret, plan as novaPlan, briefing as novaBriefing, summary as novaSummary, cleanBudgets, cleanPlans, cleanCheckin, cleanHustles, cleanTickerWatch, checkinIcs, checkinDue, record as novaRecord, undoLast, cleanHistory, HISTORY_KEY, STORES as NOVA_STORES, MANAGER_NAME } from './engine/manager.js';
 import { novaHtml, entryHtml, novaHomeCardHtml } from './engine/nova-view.js';
@@ -3822,7 +3824,7 @@ function softRenderKeep() { const y = window.scrollY; render(); window.scrollTo(
 function labBannerHtml() {
   return '<button type="button" class="lab-banner" data-go="desk"><img src="brand/lab-sm.webp" alt="" width="480" height="268" loading="lazy" decoding="async"><span><b>Trading lab</b><small>Paper bots, prediction bets, coins and the trade coach</small></span><em>PAPER</em></button>';
 }
-const GROW_TABS = [['moves', 'Money moves'], ['analyst', 'Analyst'], ['rates', 'Rate board'], ['portfolios', 'Portfolios'], ['time', 'Time Machine'], ['avenues', 'Avenues']];
+const GROW_TABS = [['today', "Today's picks"], ['moves', 'Money moves'], ['analyst', 'Analyst'], ['rates', 'Rate board'], ['portfolios', 'Portfolios'], ['time', 'Time Machine'], ['avenues', 'Avenues']];
 function investInputs() {
   loadRates(); loadPortfolioPrices(); loadReturns();
   const r = ui.rates || {};
@@ -3830,11 +3832,38 @@ function investInputs() {
   const num = (id) => { const x = cur.find((y) => y.id === id); return x ? Number(x.rate) : null; };
   return { hysa: num('hysa'), cardApr: num('card-apr'), t3m: curveRate(r.curve, '3M'), t10y: curveRate(r.curve, '10Y'), cpiYoy: Number.isFinite(r.cpi?.yoy) ? r.cpi.yoy : null, priceDoc: ui.pfPrices || null, lr: longRun(ui.returns) };
 }
+// Today's picks: data/market-brief.json is refreshed by a weekday routine; the service worker serves it network-first.
+const MB_KEY = 'gd.mbrief';
+function loadMarketBrief(force) {
+  if (!ui.mbInit) { ui.mbInit = true; ui.mb = cleanBrief(readJson(MB_KEY, null)); ui.mbStatus = ui.mb ? 'ready' : 'loading'; }
+  if (ui.mbBusy || (!force && ui.mbAt && Date.now() - ui.mbAt < 300000)) return;
+  ui.mbBusy = true;
+  fetch(`${BRIEF_URL}?v=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' }).then((x) => (x.ok ? x.json() : null)).catch(() => null).then((d) => {
+    ui.mbBusy = false;
+    const b = cleanBrief(d);
+    const before = `${ui.mb?.asOf}|${ui.mbStatus}`;
+    if (b) { ui.mb = b; ui.mbStatus = 'ready'; ui.mbAt = Date.now(); try { localStorage.setItem(MB_KEY, JSON.stringify(d)); } catch {} } else { ui.mbAt = Date.now() - 270000; ui.mbStatus = ui.mb ? 'offline' : 'error'; }
+    if (before !== `${ui.mb?.asOf}|${ui.mbStatus}` && ui.tab === 'grow' && ['today', 'moves'].includes(ui.grow || 'moves')) render();
+  });
+}
+function marketWatch() { if (!ui.mw) ui.mw = readWatch(localStorage); return ui.mw; }
+function bindMarket(root) {
+  root.querySelectorAll('[data-mb-watch]').forEach((b) => (b.onclick = () => {
+    haptic(6);
+    const t = mbTicker(b.dataset.mbWatch); if (!t) return;
+    ui.mw = toggleWatch(marketWatch(), t, b.dataset.mbName || '');
+    writeWatch(localStorage, ui.mw);
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  }));
+  root.querySelectorAll('[data-mb-only]').forEach((b) => (b.onclick = () => { haptic(6); ui.mbOnly = b.dataset.mbOnly === '1'; const y = window.scrollY; render(); window.scrollTo(0, y); }));
+  root.querySelectorAll('[data-mb-retry]').forEach((b) => (b.onclick = () => { ui.mbStatus = 'loading'; render(); loadMarketBrief(true); }));
+}
 function growView() {
   const seg = ui.grow || 'moves';
   const tabs = `<div class="seg sv-tabs" role="tablist" aria-label="Invest">${GROW_TABS.map(([k, l]) => `<button type="button" role="tab" data-grow-seg="${k}" class="${seg === k ? 'on' : ''}" aria-selected="${seg === k}">${l}</button>`).join('')}</div>`;
   const top = (seg === 'moves' || seg === 'analyst' ? investHeroHtml() : '') + tabs + labBannerHtml();
-  if (seg === 'moves') { const x = investInputs(); const debt = priciestDebt(accounts()); return top + movesHtml(moneyMovesList({ ...x, debt: debt && (debt.rate ?? 0) >= 8 ? debt : null })); }
+  if (seg === 'today') { loadMarketBrief(); return top + marketHtml({ brief: ui.mb, status: ui.mbStatus || 'loading', watch: marketWatch(), only: !!ui.mbOnly }); }
+  if (seg === 'moves') { const x = investInputs(); const debt = priciestDebt(accounts()); loadMarketBrief(); return top + marketEntryHtml(ui.mb) + movesHtml(moneyMovesList({ ...x, debt: debt && (debt.rate ?? 0) >= 8 ? debt : null })); }
   if (seg === 'analyst') { const x = investInputs(); const prof = freedomProfile(); return top + analystHtml({ brief: marketBrief(x), lr: x.lr, personal: personalRead({ nw: netWorth(accounts()), profile: prof.takeHome ? prof : null, priciest: priciestDebt(accounts()), hysa: x.hysa, lr: x.lr }), hasProfile: !!prof.takeHome }); }
   if (seg === 'portfolios') { loadPortfolioPrices(); return top + portfoliosHtml({ list: portfolios(), doc: ui.pfPrices, failed: !!ui.pfFailed }); }
   if (seg === 'rates') { loadRates(); const r = ui.rates || {}; return top + rateBoardHtml({ rows: rateRows(), curve: r.curve, cpi: r.cpi, auctions: r.auctions || [], curated: r.curated, yields: r.yields, status: { live: r.live }, open: ui.mhOpen || '' }); }
@@ -3946,6 +3975,7 @@ function bindR7(root) {
   if (!root) return;
   root.querySelectorAll('[data-desk-seg]').forEach((b) => (b.onclick = () => { haptic(6); ui.tab = b.dataset.deskSeg; render(); }));
   root.querySelectorAll('[data-grow-seg]').forEach((b) => (b.onclick = () => { haptic(6); ui.grow = b.dataset.growSeg; ui.mhOpen = ''; render(); window.scrollTo(0, 0); }));
+  bindMarket(root);
   root.querySelectorAll('[data-pf-new]').forEach((b) => (b.onclick = () => openPfBuilder()));
   root.querySelectorAll('[data-pf-open]').forEach((b) => (b.onclick = () => openPfSheet(b.dataset.pfOpen)));
   root.querySelectorAll('[data-mh="accounts"]').forEach((b) => (b.onclick = openAccounts));
@@ -4785,6 +4815,7 @@ function novaApply(id) {
   haptic([10, 20, 10]);
   if (p.nav?.open === 'draft') { closeNova(); openDraft(); return; }
   if (p.nav?.open === 'fit') { closeNova(); openFit(); return; }
+  if (p.nav?.open === 'market') { closeNova(); ui.tab = 'grow'; ui.grow = 'today'; ui.mbOnly = false; render(); window.scrollTo(0, 0); return; }
   if (p.nav?.open === 'lifepath') {
     closeNova(); ui.tab = 'earn'; ui.earn = 'lifepath';
     const lp = lpStore(); const loc = p.nav.location || lp.location;

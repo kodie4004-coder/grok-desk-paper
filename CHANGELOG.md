@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Today's picks: market pulse and stock ideas (SW v69, app.js?v=58)
+
+- New **Invest > Today's picks** sub-tab (first in the row) plus a one-line entry card on Money moves. It shows a market pulse (S&P 500, Nasdaq, Dow, VIX, Bitcoin, crypto Fear & Greed) with an ET "as of" time, a key-events list, 3 to 5 stocks to research (catalyst badge, why watch, setup, main risk, Yahoo Finance research link) and 1 to 2 "More in the market" cards.
+- Watchlist star on every idea, saved on the device only (`gd.stockwatch`), with a Saved filter. Saved stocks stay visible after the daily brief rotates.
+- Honest states: a "Choppy: no clean setups today" banner when the feed flags caution or has no ideas, an out-of-date warning after 96 hours, loading, error (retry) and offline (last brief). A not-financial-advice note is always shown.
+- All of it reads `data/market-brief.json` (schema in `docs/market-brief.md`), written by a weekday 8:45 AM ET routine with no code change. The service worker serves that file network first with the last copy as the offline fallback, and caches it in the app shell for the first offline run.
+- Nova: "what stocks should I buy", "stock ideas", "today's market", "market brief" open the view. Navigation only; real-money asks are still blocked.
+
 ### Repair clock for older benched bots
 
 - 22 of 24 benched bots had no bench date (benched before `benchedSince` existed), so repair measured their whole history and none could show progress from fresh practice. The nightly review now records a bench date for any benched bot without one: the day of that review. Past dates are not guessed.
