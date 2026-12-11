@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Morning report: keep it in step with the nightly lessons
+
+- The backup lessons job writes data/morning.json but did not commit it, so when it was the job that ran the nightly lessons (Dec 11, 00:08 UTC) the Morning report card stayed on the previous report. The push token cannot edit workflow files, so the fix lives in the snapshot chain instead.
+- When the snapshot chain sees that lessons already ran today but the morning report is from an earlier UTC day, it rewrites only data/morning.json from the saved lessons and brain. It does not rerun the brain review, so no decision is applied twice. Paper only; strategies, size and the edge gate are unchanged.
+
 ### Today's picks: market pulse and stock ideas (SW v69, app.js?v=58)
 
 - New **Invest > Today's picks** sub-tab (first in the row) plus a one-line entry card on Money moves. It shows a market pulse (S&P 500, Nasdaq, Dow, VIX, Bitcoin, crypto Fear & Greed) with an ET "as of" time, a key-events list, 3 to 5 stocks to research (catalyst badge, why watch, setup, main risk, Yahoo Finance research link) and 1 to 2 "More in the market" cards.
