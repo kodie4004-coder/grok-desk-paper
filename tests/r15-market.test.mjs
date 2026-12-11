@@ -6,15 +6,44 @@ import { marketHtml, marketEntryHtml, ideaHtml } from '../engine/market-view.js'
 import { interpret, sanitizeArgs, plan } from '../engine/manager.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const raw = JSON.parse(read('data/market-brief.json'));
+// View and state tests run on a frozen copy of the first seed brief, so the daily refresh of data/market-brief.json
+// (new timestamp, headline, tickers) can never break them. The live file is only checked for invariants of any valid brief.
+const raw = JSON.parse(read('tests/fixtures/market-brief.seed.json'));
 const brief = cleanBrief(raw);
+const liveRaw = JSON.parse(read('data/market-brief.json'));
+const live = cleanBrief(liveRaw);
 const NOW = Date.parse(raw.asOf) + 3600e3;
 const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
 
-test('the seeded brief is valid, sourced and honest', () => {
-  assert.ok(brief, 'cleanBrief accepts data/market-brief.json');
-  assert.ok(brief.ideas.length >= 3 && brief.ideas.length <= 5);
-  assert.match(raw.asOf, /-0[45]:00$/, 'asOf carries an ET offset');
+test('the live brief satisfies the schema invariants that hold for any daily refresh', () => {
+  assert.ok(live, 'cleanBrief accepts data/market-brief.json');
+  assert.match(liveRaw.asOf, /[-+]0[45]:00$/, 'asOf carries an ET offset (-05:00 or -04:00)');
+  assert.ok(Number.isFinite(Date.parse(liveRaw.asOf)));
+  assert.equal(liveRaw.schema, 1);
+  assert.ok(['caution', 'normal'].includes(liveRaw.mood?.state), 'mood.state is caution or normal');
+  assert.ok(live.ideas.length <= 5 && live.more.length <= 2 && live.pulse.length >= 1);
+  assert.equal(live.ideas.length, liveRaw.ideas.length, 'no idea in the file is silently dropped by validation');
+  assert.equal(live.pulse.length, liveRaw.pulse.length, 'no pulse tile is silently dropped');
+  for (const i of live.ideas) {
+    assert.match(i.ticker, /^[A-Z]{1,5}([.-][A-Z])?$/, i.ticker);
+    assert.match(i.url, /^https:\/\//, `${i.ticker} research link is https`);
+    assert.ok(i.thesis && i.risk, `${i.ticker} has a thesis and a main risk`);
+    for (const s of i.sources) assert.match(s.url, /^https:\/\//);
+  }
+  for (const p of live.pulse) assert.ok(!p.source || /^https:\/\//.test(p.source.url), `${p.id} source is https`);
+  for (const m of live.macro) assert.match(m.date, /^\d{4}-\d{2}-\d{2}$/);
+  for (const s of live.sources) assert.match(s.url, /^https:\/\//);
+  assert.doesNotMatch(JSON.stringify(liveRaw), /grok/i);
+  assert.doesNotMatch(JSON.stringify(liveRaw), /\b(guaranteed|can't lose|sure thing|will (soar|double))\b/i);
+  // And the app renders it without throwing.
+  const h = marketHtml({ brief: live, now: Date.parse(liveRaw.asOf) + 3600e3 });
+  assert.match(h, /data-mb-disclaimer/); assert.equal((h.match(/data-mb-idea="/g) || []).length, live.ideas.length);
+});
+
+test('the frozen seed fixture is valid, sourced and honest', () => {
+  assert.ok(brief, 'cleanBrief accepts the fixture');
+  assert.equal(raw.asOf, '2026-12-11T01:50:00-05:00');
+  assert.deepEqual(brief.ideas.map((i) => i.ticker), ['AVGO', 'COST', 'NVDA', 'MU', 'NKE']);
   assert.ok(brief.more.length >= 1 && brief.more.length <= 2);
   for (const id of ['sp500', 'nasdaq', 'btc', 'fng']) assert.ok(brief.pulse.some((p) => p.id === id), `pulse ${id}`);
   assert.ok(brief.macro.length >= 3);
@@ -26,8 +55,6 @@ test('the seeded brief is valid, sourced and honest', () => {
   for (const p of brief.pulse) assert.ok(p.source?.url, `${p.id} has a source url`);
   assert.ok(brief.sources.length >= 3);
   assert.equal(brief.mood.state, 'caution');
-  assert.doesNotMatch(JSON.stringify(raw), /grok/i);
-  assert.doesNotMatch(JSON.stringify(raw), /\b(guaranteed|can't lose|sure thing|will (soar|double))\b/i);
 });
 
 test('cleanBrief rejects bad documents and strips unsafe parts', () => {
