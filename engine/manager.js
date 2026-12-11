@@ -218,6 +218,7 @@ export const ACTIONS = Object.freeze({
   'fit.open': { kind: 'nav', label: 'Fit quiz', args: {} },
   'draft.open': { kind: 'nav', label: 'Draft a paper bet', args: {} },
   'nav.open': { kind: 'nav', label: 'Open a page', args: { tab: 'tab id' } },
+  'market.open': { kind: 'nav', label: "Today's market and stock ideas", args: {} },
   'lifepath.open': { kind: 'nav', label: 'Life path and local jobs', args: { location: 'city, state or ZIP', title: 'job or field' } },
   'brief.today': { kind: 'view', label: 'Plan for today', args: {} },
   'summary.show': { kind: 'view', label: 'Net worth and progress', args: {} },
@@ -246,9 +247,13 @@ export function help() {
     ['Check-in', 'weekly check-in Sunday 6pm'],
     ['Explain', 'explain net worth · explain break-even · how am I doing'],
     ['Life path', 'find a job in Tampa, FL · what career fits me'],
+    ['Market', "today's market · stock ideas · what stocks should I buy"],
     ['Play', 'open the games · show savings challenges'],
   ];
 }
+
+// "Stock ideas" asks open the Today's picks view. Navigation only; Nova never places trades.
+const MARKET_ASK = /\b(what|which|any|some|good)\s+(\w+\s+)?(stocks?|shares|equities)\b.*\b(buy|invest|pick|watch|look|research|consider|good)|\b(stock (ideas?|picks?|tips?|brief)|today'?s picks)\b|\b(today'?s|the|stock)\s+(stock\s+)?market\b(?!\s+(crash|history))|\bmarket (brief|today|pulse|update|mood|snapshot)\b|\b(stocks?|picks?) (to|for) (buy|watch|research)\b|\bhow'?s the market\b/;
 
 // Words -> one action. ctx gives names to match against (goals, bots, coins).
 export function interpret(text, ctx = {}) {
@@ -261,6 +266,7 @@ export function interpret(text, ctx = {}) {
   if (/^(undo|take (that|it) back|revert)\b/.test(t)) return A('undo.last', {}, 1);
   if (/^(help|\?|what can you do|commands)/.test(t)) return A('help.show', {}, 1);
   { const li = lifeIntent(t); if (li) return A('lifepath.open', { location: li.location, title: li.title }, 0.9); }
+  if (MARKET_ASK.test(t) && !/^(explain|teach|define|what is (a|the) stock market)/.test(t)) return A('market.open', {}, 0.9);
   if (/^how (do|can|should) i (start |begin )?(sav|build (up )?savings)|^help me (start )?sav/.test(t)) return A('nav.open', { tab: 'challenges' }, 0.85);
   if (/\b(play|open|start) (a |some )?(money )?games?\b|\bi'?m bored\b/.test(t)) return A('nav.open', { tab: 'games' }, 0.85);
   if (/plan for today|today'?s plan|briefing|brief me|morning|what should i do( today)?|daily plan/.test(t)) return A('brief.today', {}, 0.95);
@@ -421,6 +427,7 @@ export function sanitizeArgs(type, args, ctx = {}) {
     case 'checkin.set': put('day', finite(a.day, 0, 6) != null ? Math.round(a.day) : 0); put('hour', finite(a.hour, 0, 23) != null ? Math.round(a.hour) : 18); break;
     case 'tm.run': put('start', finite(a.start, 0, 1e8)); put('monthly', finite(a.monthly, 0, 1e7)); put('years', finite(a.years, 1, 50)); break;
     case 'nav.open': { const t = oneOf(a.tab, NAV_TABS); if (!t) return null; out.tab = t; break; }
+    case 'market.open': break;
     case 'lifepath.open': put('location', str(a.location, 60) || ''); put('title', str(a.title, 60) || ''); break;
     case 'explain.number': { const t = oneOf(a.topic, Object.keys(EXPLAIN)); if (!t) return null; out.topic = t; break; }
     default: break;
@@ -514,6 +521,7 @@ export function plan(action, ctx = {}) {
     case 'fit.open': return P('Fit quiz', ['Seven questions, then the order that fits: debt, cushion, match, time. No product picks.'], [], { nav: { open: 'fit' } });
     case 'draft.open': return P('Draft a paper bet', ['Opens Draft a bet. It fills a $2 paper ticket from the desk\'s own signals and fee math, and records nothing until you tap Confirm there.'], [], { nav: { open: 'draft' } });
     case 'nav.open': return P('Open', [`Going to ${NAV_LABEL[a.tab] || a.tab}.`], [], { nav: { tab: a.tab } });
+    case 'market.open': return P("Today's market", ["Opens today's picks: a market snapshot and a few stocks with real catalysts to research.", 'These are research ideas, not advice, and I never place real trades. Your watchlist stays on this device.'], [], { nav: { open: 'market' } });
     case 'lifepath.open': return P('Life path', [a.location ? `Opens your life path with job searches near ${a.location}.` : 'Opens your life path. Tell me your work, school, goals and city, and I will suggest three paths with real pay data and job-search links.', 'Your answers stay on this device.'], [], { nav: { open: 'lifepath', location: a.location || '', title: a.title || '' } });
     case 'goal.create': {
       const target = Number(a.target);
