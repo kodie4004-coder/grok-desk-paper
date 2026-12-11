@@ -285,20 +285,28 @@ try {
   await page.goto(`http://127.0.0.1:${port}/?tab=grow`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('[role="tab"][data-grow-seg="today"]', { timeout: 8000 }).catch((e) => logs.push(e.message));
   await page.locator('[role="tab"][data-grow-seg="today"]').click();
-  await page.waitForSelector('.mb-idea', { timeout: 8000 }).catch((e) => logs.push(e.message));
-  // The daily routine rewrites the brief, so only rely on it having at least one idea here.
-  if ((await page.locator('.mb-idea').count()) < 1) fails.push("Today's picks should list at least 1 idea");
+  // The daily routine rewrites the brief and may publish zero ideas on a quiet day: that is a valid
+  // "No clean setups today" state, so wait for either an idea card or the empty state.
+  await page.waitForSelector('.mb-idea, [data-mb-empty="ideas"]', { timeout: 8000 }).catch((e) => logs.push(e.message));
+  const ideaCount = await page.locator('.mb-idea').count();
   if (!(await page.locator('[data-mb-disclaimer]').count())) fails.push("Today's picks missing the disclaimer");
-  const firstTicker = await page.locator('[data-mb-watch]').first().getAttribute('data-mb-watch');
-  await page.locator('[data-mb-watch]').first().click();
-  await page.reload({ waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('[role="tab"][data-grow-seg="today"]', { timeout: 8000 }).catch((e) => logs.push(e.message));
-  await page.locator('[role="tab"][data-grow-seg="today"]').click();
-  await page.waitForSelector('.mb-idea', { timeout: 8000 }).catch((e) => logs.push(e.message));
-  if ((await page.locator(`[data-mb-watch="${firstTicker}"][aria-pressed="true"]`).count()) !== 1) fails.push('watchlist star should persist across a reload');
-  await page.locator('[data-mb-only="1"]').click();
-  if ((await page.locator('.mb-idea').count()) !== 1) fails.push('Saved filter should list the one saved stock');
-  if (!/gd\.stockwatch/.test(await page.evaluate(() => Object.keys(localStorage).join(',')))) fails.push('watchlist should be stored under gd.stockwatch');
+  if (ideaCount === 0) {
+    // Zero ideas: skip the watchlist-star checks and require the honest empty state instead.
+    if ((await page.locator('[data-mb-empty="ideas"]').count()) !== 1) fails.push("Today's picks with no ideas should show the no-clean-setups state");
+    else if (!/No clean setups today/i.test(await page.locator('[data-mb-empty="ideas"]').innerText())) fails.push('no-clean-setups state missing its message');
+    if ((await page.locator('[data-mb-caution]').count()) !== 1) fails.push("Today's picks with no ideas should show the caution banner");
+  } else {
+    const firstTicker = await page.locator('[data-mb-watch]').first().getAttribute('data-mb-watch');
+    await page.locator('[data-mb-watch]').first().click();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('[role="tab"][data-grow-seg="today"]', { timeout: 8000 }).catch((e) => logs.push(e.message));
+    await page.locator('[role="tab"][data-grow-seg="today"]').click();
+    await page.waitForSelector('.mb-idea', { timeout: 8000 }).catch((e) => logs.push(e.message));
+    if ((await page.locator(`[data-mb-watch="${firstTicker}"][aria-pressed="true"]`).count()) !== 1) fails.push('watchlist star should persist across a reload');
+    await page.locator('[data-mb-only="1"]').click();
+    if ((await page.locator('.mb-idea').count()) !== 1) fails.push('Saved filter should list the one saved stock');
+    if (!/gd\.stockwatch/.test(await page.evaluate(() => Object.keys(localStorage).join(',')))) fails.push('watchlist should be stored under gd.stockwatch');
+  }
   // Both themes: no text below 3:1 against its own background on the main tabs,
   // and nothing pushes the page sideways on a small (360px) phone.
   await page.setViewportSize({ width: 360, height: 780 });
@@ -314,7 +322,7 @@ try {
     }
     await page.goto(`http://127.0.0.1:${port}/?tab=grow`, { waitUntil: 'domcontentloaded' });
     await page.locator('[role="tab"][data-grow-seg="today"]').click();
-    await page.waitForSelector('.mb-idea', { timeout: 8000 }).catch((e) => logs.push(e.message));
+    await page.waitForSelector('.mb-idea, [data-mb-empty="ideas"]', { timeout: 8000 }).catch((e) => logs.push(e.message));
     const mbBad = await page.evaluate(`(${contrastAudit.toString()})(3)`);
     const mbW = await page.evaluate(() => document.documentElement.scrollWidth);
     if (mbW > 361) fails.push(`${theme} Today's picks scrolls sideways at 360px (${mbW}px wide)`);
