@@ -434,8 +434,9 @@ export function stepJournal({ markets, open = [], quotes = {}, brain, existingId
     if (market.result === 'yes' || market.result === 'no') continue;
     const firing = [];
     for (const variant of VARIANTS) {
-      // Focus bench: no new paper lines. Old rows stay in the journal.
-      if (isFocusBenched(variant.id)) continue;
+      // Focus bench: no $2 lines. A focus-benched bot is quiet (weight 0) and
+      // logs $0 shadow practice only, so its repair can be measured. Before,
+      // it logged nothing, and the loss bench's repair check could never pass.
       const sig = signal(variant, market, now, { spots, prev, board: markets, quotes });
       if (sig) firing.push({ variant, sig });
     }
@@ -469,6 +470,7 @@ export function stepJournal({ markets, open = [], quotes = {}, brain, existingId
         const opened = openRow(row.variant, market, row.sig, now, !!(decision.allocated && !capped && chosenOne));
         if (!opened) continue;
         opened.role = liveRole(row.variant, state, quietBot);
+        if (isFocusBenched(row.variant.id)) opened.benchShadow = true;
         if (row.sig.maker) {
           opened.maker = true;
           opened.resting = true;

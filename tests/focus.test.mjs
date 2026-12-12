@@ -21,7 +21,7 @@ test('no near-winner and no control is benched', () => {
   for (const id of NEAR_WINNERS) assert.ok(VARIANTS.some((v) => v.id === id), id);
 });
 
-test('a benched book opens no new line and carries weight 0; its open line still settles', () => {
+test('a benched book opens only $0 practice lines and carries weight 0; its open line still settles', () => {
   const now = Date.parse('2026-11-22T12:00:00Z');
   const close = new Date(now + 400000).toISOString();
   const markets = [
@@ -29,7 +29,13 @@ test('a benched book opens no new line and carries weight 0; its open line still
   ];
   const quotes = { 'KXBTC15M-J': { yesAsk: 0.44, yesBid: 0.43, samples: [0.44] } };
   const next = stepJournal({ markets, open: [], quotes, brain: defaultBrain(), existingIds: [], settledRows: [], now });
-  for (const row of next.open) assert.equal(FOCUS_BENCHED_IDS.has(row.variant), false, row.variant);
+  const practice = next.open.filter((row) => FOCUS_BENCHED_IDS.has(row.variant));
+  assert.ok(practice.length > 0, 'a benched book logs $0 practice so its repair can be measured');
+  for (const row of practice) {
+    assert.equal(row.allocated, false, row.variant);
+    assert.equal(row.benchShadow, true, row.variant);
+    assert.equal(row.role, 'shadow', row.variant);
+  }
   for (const id of FOCUS_BENCHED_IDS) if (VARIANTS.some((v) => v.id === id)) assert.equal(next.brain.weights[id], 0, id);
   const openScalp = { id: 'scalp:KXBTC15M-J', variant: 'scalp', family: 'scalp', ticker: 'KXBTC15M-J', side: 'yes', ask: 0.5, contracts: 4, sizeUsd: 2, fee: 0.07, openedAt: new Date(now).toISOString(), closeTime: close, exit: null, allocated: false };
   const settled = stepJournal({ markets: [{ ...markets[0], result: 'yes' }], open: [openScalp], quotes: {}, brain: defaultBrain(), existingIds: [], settledRows: [], now: now + 500000 });
@@ -78,4 +84,16 @@ test('the focus doc lists only near-winners with gate progress, and the card col
   for (const row of researchDoc.research) assert.match(focusCardHtml(researchDoc), new RegExp(row.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   for (const id of NEAR_WINNERS) assert.ok(html.includes(doc.near.find((r) => r.id === id).label.replace('¢', '¢')));
   assert.match(focusCardHtml(null, { state: 'error' }), /did not load/);
+});
+
+test('a focus-benched practice line never takes a $2 allocated slot or spends the line cap', () => {
+  const now = Date.parse('2026-11-22T12:00:00Z');
+  const close = new Date(now + 400000).toISOString();
+  const markets = Array.from({ length: 30 }, (_, i) => ({ ticker: 'KXBTC15M-P' + i, series: 'KXBTC15M', title: 'BTC', yesAsk: 0.5, yesBid: 0.49, noAsk: 0.51, noBid: 0.5, closeTime: close, floorStrike: 100, result: '' }));
+  const quotes = Object.fromEntries(markets.map((m) => [m.ticker, { yesAsk: 0.44, yesBid: 0.43, samples: [0.44] }]));
+  const next = stepJournal({ markets, open: [], quotes, brain: defaultBrain(), existingIds: [], settledRows: [], now });
+  const benched = next.open.filter((row) => FOCUS_BENCHED_IDS.has(row.variant));
+  assert.ok(benched.length > 0);
+  assert.equal(benched.some((row) => row.allocated), false);
+  assert.ok(next.open.filter((row) => row.allocated).length <= 8);
 });
