@@ -88,13 +88,13 @@ test('forward rows only: a Kalshi book does not count rows on or before its adde
   assert.equal(doc.books.some((r) => r.id === 'late-fee'), false);
 });
 
-test('a rolling-benched book opens no new Kalshi line, carries weight 0, and stops early entries', () => {
+test('a rolling-benched book opens only $0 Kalshi practice, carries weight 0, and stops early entries', () => {
   reset();
   applyRollingBench([{ id: 'mom', book: 'kalshi', label: 'Momentum vs target', benchedAt: new Date(NOW).toISOString(), n: 60, mean: -0.3, hi: -0.2 }, { id: EARLY_ID, book: 'early' }]);
   const close = new Date(NOW + 400000).toISOString();
   const markets = [{ ticker: 'KXBTC15M-J', series: 'KXBTC15M', title: 'BTC', yesAsk: 0.5, yesBid: 0.49, noAsk: 0.51, noBid: 0.5, closeTime: close, floorStrike: 100, result: '' }];
   const next = stepJournal({ markets, open: [], quotes: { 'KXBTC15M-J': { yesAsk: 0.44, yesBid: 0.43, samples: [0.44] } }, brain: defaultBrain(), existingIds: [], settledRows: [], spots: { BTC: { px: 101 } }, now: NOW });
-  for (const row of next.open) assert.notEqual(row.variant, 'mom');
+  for (const row of next.open.filter((r) => r.variant === 'mom')) { assert.equal(row.allocated, false); assert.equal(row.benchShadow, true); }
   assert.equal(next.brain.weights.mom, 0);
   const added = openEarly({ decisions: [{ action: 'enter', ca: 'X', priceUsd: 1, slip: 0.01, sizeUsd: 2 }], open: [], now: NOW });
   assert.deepEqual(added, []);

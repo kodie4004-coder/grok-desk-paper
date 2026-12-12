@@ -92,9 +92,9 @@ test('the watcher stays inside 2 to 5 seconds and well under 300 DexScreener cal
 test('a resting order fills only after a later quote crosses, and an unfilled order is not a trade', () => {
   const when = Date.parse('2026-11-20T12:02:00Z');
   const brain = defaultBrain();
-  // rest-maker is on the focus bench, so a fresh snapshot opens no new resting line.
+  // rest-maker is on the focus bench, so a fresh snapshot opens only a $0 practice line, never a $2 one.
   const fresh = stepJournal({ markets: [market()], open: [], quotes: {}, brain, existingIds: [], now: when });
-  assert.equal(fresh.open.some((row) => row.variant === 'rest-maker'), false);
+  for (const row of fresh.open.filter((r) => r.variant === 'rest-maker')) { assert.equal(row.allocated, false); assert.equal(row.benchShadow, true); }
   // Resting lines already open before the bench still fill and settle by the same rule.
   const pick = makerPick(market());
   const rest = {
