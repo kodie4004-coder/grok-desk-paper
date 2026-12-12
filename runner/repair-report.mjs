@@ -2,10 +2,11 @@
 import fs from 'node:fs';
 import { diagnoseMeme, tradeWindow } from '../engine/repair.js';
 import { memePnl } from '../engine/meme.js';
+import { readJournalRows } from './journal-store.mjs';
 
 const read = (path) => fs.readFileSync(path, 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line));
 const meme = read('data/meme-journal.jsonl');
-const journal = read('data/journal.jsonl');
+const journal = readJournalRows();
 const report = diagnoseMeme(meme);
 const flat = memePnl(1, 1);
 

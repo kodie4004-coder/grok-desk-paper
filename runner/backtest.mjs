@@ -20,6 +20,7 @@ const flag = (name) => args.includes(name);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 const TAPE = opt('--tape') || 'data/backtest-tape.json';
 
+import { readJournalRows } from './journal-store.mjs';
 function readJsonl(file) {
   if (!fs.existsSync(file)) return [];
   return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
@@ -36,7 +37,7 @@ function buildTape() {
     if (snap) snapshots.push(snap);
     resultsFrom(doc, results);
   }
-  for (const row of readJsonl('data/journal.jsonl')) {
+  for (const row of readJournalRows()) {
     if (row.ticker && (row.result === 'yes' || row.result === 'no') && !results[row.ticker]) results[row.ticker] = row.result;
   }
   const tape = normalizeTape({ source: 'git history of data/kalshi-15m.json', commits: shas.length, snapshots, results });
@@ -51,7 +52,7 @@ if (flag('--build-tape')) {
   process.exit(0);
 }
 
-const recorded = readJsonl('data/journal.jsonl');
+const recorded = readJournalRows();
 const memeRows = readJsonl('data/meme-journal.jsonl');
 const usd3 = (x) => (x == null ? '—' : `${x < 0 ? '−' : x > 0 ? '+' : ''}$${Math.abs(x).toFixed(3)}`);
 

@@ -14,6 +14,7 @@ function readJson(path) {
   try { return JSON.parse(fs.readFileSync(path, 'utf8')); } catch { return null; }
 }
 
+import { readJournalRows } from './journal-store.mjs';
 function readJsonl(path) {
   if (!fs.existsSync(path)) return [];
   return fs.readFileSync(path, 'utf8').split('\n').filter(Boolean).map((line) => {
@@ -27,7 +28,7 @@ export function writeTodayFile({ now, kalshiFetchedAt, memeFetchedAt, kalshiRows
   const beat = readJson('data/heartbeat.json');
   const memeBoard = readJson('data/meme-board.json');
   const memeOpen = readJson('data/meme-open.json');
-  const kRows = kalshiRows || readJsonl('data/journal.jsonl');
+  const kRows = kalshiRows || readJournalRows();
   const mRows = memeRows || readJsonl('data/meme-journal.jsonl');
   const doc = todayDoc({
     kalshiRows: kRows,

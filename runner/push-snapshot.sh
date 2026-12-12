@@ -42,6 +42,7 @@ else
   add_existing \
     data/kalshi-15m.json \
     data/journal.jsonl \
+    data/journal-archive \
     data/journal-open.json \
     data/journal-quotes.json \
     data/lessons.json \

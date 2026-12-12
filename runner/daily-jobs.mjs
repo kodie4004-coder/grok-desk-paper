@@ -29,9 +29,8 @@ if (lessonsDay === today) {
       const { morningReport } = await import('../engine/learn.js');
       const lessons = JSON.parse(fs.readFileSync('data/lessons.json', 'utf8'));
       const brain = fs.existsSync('data/brain.json') ? JSON.parse(fs.readFileSync('data/brain.json', 'utf8')) : null;
-      const rows = fs.existsSync('data/journal.jsonl')
-        ? fs.readFileSync('data/journal.jsonl', 'utf8').trim().split('\n').filter(Boolean).map((line) => { try { return JSON.parse(line); } catch { return null; } }).filter(Boolean)
-        : [];
+      const { readJournalRows } = await import('./journal-store.mjs');
+      const rows = readJournalRows();
       fs.writeFileSync('data/morning.json', JSON.stringify(morningReport(rows, brain, lessons.summary, Date.now(), lessons.decay), null, 2));
       console.log('morning report caught up to lessons', lessonsDay);
     } catch (e) {
