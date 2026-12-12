@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Bench practice: benched bots log $0 practice again, so repair can move
+
+- Repair was stuck. 22 of the 23 bots on the loss bench were also on the focus bench, and a focus-benched bot opened no lines at all, not even $0 practice. The loss bench lets a bot back only after 20+ practice trades since the bench average above $0 after fees and its last 30 do too, so those 22 sat at 0/20 with no way to move (data/today.json benchRepair, Dec 12). Since Dec 7 only 4 bots had logged any rows.
+- A focus-benched bot now logs $0 shadow practice (allocated: false, role shadow, benchShadow: true, weight 0). It never takes a $2 line and does not spend the line or allocation caps. The focus bench still keeps its weight at 0, so passing practice alone does not give it $2 bets; any release from the focus bench is a separate decision.
+- Paper only; size, the holdout, REPAIR_MIN_N and the edge gate are unchanged.
+
 ### Journal archive: keep the paper journal under GitHub's 100 MB file limit
 
 - data/journal.jsonl had reached 96.2 MB on Dec 12 and grows about 2.9 MB a day. GitHub rejects any file over 100 MB, so in about three days every snapshot push would have failed and the Kalshi chain would have stopped.
