@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Journal archive: keep the paper journal under GitHub's 100 MB file limit
+
+- data/journal.jsonl had reached 96.2 MB on Dec 12 and grows about 2.9 MB a day. GitHub rejects any file over 100 MB, so in about three days every snapshot push would have failed and the Kalshi chain would have stopped.
+- Each snapshot now moves rows settled more than 3 UTC days ago, unchanged and in order, to data/journal-archive/YYYY-MM-DD.jsonl (runner/journal-store.mjs). Every reader (journal step, today, nightly lessons, morning catch-up, backtest, repair report) reads the archive days in date order and then the live file, so it sees the same rows in the same order as before; a row id seen twice is read once. Checked on a copy of the Dec 12 journal: 79,838 rows moved into 20 day files (largest 8.7 MB), live file 9.2 MB, and the rows read back identical.
+- No row is edited or dropped. Paper only; strategies, size, the holdout and the edge gate are unchanged.
+
 ### Morning report: keep it in step with the nightly lessons
 
 - The backup lessons job writes data/morning.json but did not commit it, so when it was the job that ran the nightly lessons (Dec 11, 00:08 UTC) the Morning report card stayed on the previous report. The push token cannot edit workflow files, so the fix lives in the snapshot chain instead.

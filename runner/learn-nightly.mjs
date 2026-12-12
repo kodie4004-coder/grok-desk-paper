@@ -3,10 +3,9 @@ import fs from 'node:fs';
 import { reviewBrain, riskShadow, shadowDecisionLine, benchReturnLine, lessonsDocument, lessonsMarkdown, morningReport, defaultBrain } from '../engine/learn.js';
 import { GATE_PRIOR } from '../engine/gate-prior.js';
 import { loadRollingBench } from './rolling-bench.mjs';
+import { readJournalRows } from './journal-store.mjs';
 
-const rows = fs.existsSync('data/journal.jsonl')
-  ? fs.readFileSync('data/journal.jsonl', 'utf8').trim().split('\n').filter(Boolean).map((line) => JSON.parse(line))
-  : [];
+const rows = readJournalRows();
 const memeRows = fs.existsSync('data/meme-journal.jsonl')
   ? fs.readFileSync('data/meme-journal.jsonl', 'utf8').split('\n').filter(Boolean).map((line) => { try { return JSON.parse(line); } catch { return null; } }).filter(Boolean)
   : [];

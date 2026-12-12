@@ -6,13 +6,18 @@ import { focusDoc } from '../engine/focus.js';
 import { writeTodayFile } from './write-today.mjs';
 import { loadRollingBench, updateRollingBench } from './rolling-bench.mjs';
 import { guardNewOpens, readSettingsText } from '../engine/bets.js';
+import { readJournalRows, rotateJournal } from './journal-store.mjs';
 
 const board = JSON.parse(fs.readFileSync('data/kalshi-15m.json', 'utf8'));
 const openDoc = fs.existsSync('data/journal-open.json') ? JSON.parse(fs.readFileSync('data/journal-open.json', 'utf8')) : { entries: [] };
 const quoteDoc = fs.existsSync('data/journal-quotes.json') ? JSON.parse(fs.readFileSync('data/journal-quotes.json', 'utf8')) : {};
 const brain = fs.existsSync('data/brain.json') ? JSON.parse(fs.readFileSync('data/brain.json', 'utf8')) : defaultBrain();
-const prior = fs.existsSync('data/journal.jsonl') ? fs.readFileSync('data/journal.jsonl', 'utf8').trim().split('\n').filter(Boolean) : [];
-const settledRows = prior.map((line) => JSON.parse(line));
+// Keep data/journal.jsonl under GitHub's 100 MB limit: older days move to data/journal-archive/.
+try {
+  const rotated = rotateJournal({ now: Date.now() });
+  if (rotated.moved) console.log('journal archive: moved', rotated.moved, 'rows from', rotated.days.length, 'days');
+} catch (err) { console.log('journal archive skipped', err.message); }
+const settledRows = readJournalRows();
 const existingIds = settledRows.map((row) => row.id);
 let spots = {};
 try { spots = await loadSpots(); } catch { spots = {}; }
