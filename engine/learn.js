@@ -896,16 +896,21 @@ export function frozenLessons(prior) {
   }));
 }
 
-export function botCards(rows, brain) {
+// Repair numbers on a bot card use the same rule as benchRelease(): $0 practice
+// since the bench date, train days only (not today, not the holdout). Display only.
+export function botCards(rows, brain, now = Date.now()) {
   const state = brain || defaultBrain();
   const benched = new Set(state.benched || []);
+  const { trainKeys, groups } = splitWindows(rows || [], now);
+  const train = trainKeys.flatMap((key) => groups.get(key) || []);
   return VARIANTS.map((variant) => {
     const mine = rows.filter((r) => r.variant === variant.id && r.pnl != null);
     const stats = windowStats(mine, 80);
     const gate = gateProgress(mine, 80);
     const usable = gate.windows.filter((w) => w.n >= 20).length;
     const shadow = (state.shadow || []).includes(variant.id) || benched.has(variant.id);
-    const repair = shadow ? repairPracticeGate(rows, variant.id, state.shadowSince?.[variant.id] || null) : null;
+    const since = state.benchedSince?.[variant.id] || state.shadowSince?.[variant.id] || null;
+    const repair = shadow ? repairPracticeGate(train, variant.id, since) : null;
     return {
       id: variant.id,
       family: variant.family,
@@ -928,6 +933,8 @@ export function botCards(rows, brain) {
       repairNeed: repair ? repair.need : 0,
       repairMean: repair ? repair.mean : null,
       repairPass: repair ? repair.pass : false,
+      repairSince: repair ? since : null,
+      repairReady: repair ? repair.pass && practiceCleared(train, variant.id, since) : false,
     };
   });
 }
@@ -1068,7 +1075,7 @@ export function lessonsDocument(rows, prior, brain, now, memeRows = []) {
   const lessons = featureLessons(rows);
   const filters = filterLessons(rows);
   const frozen = frozenLessons(prior);
-  const bots = botCards(rows, brain);
+  const bots = botCards(rows, brain, now);
   return {
     generatedAt: new Date(now).toISOString(),
     paper: true,
