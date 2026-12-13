@@ -1359,7 +1359,9 @@ function brainView() {
     if (!quiet(bot) || !(bot.repairNeed > 0)) return '';
     const n = bot.repairN || 0;
     const mean = bot.repairMean == null ? 'no settled practice yet' : `${money(bot.repairMean, true)} per trade`;
-    return `<p class="note"><label for="repair-${esc(bot.id)}">Repair practice ${n} of ${bot.repairNeed}. Mean after fees: ${mean}.</label></p><progress id="repair-${esc(bot.id)}" max="${bot.repairNeed}" value="${Math.min(n, bot.repairNeed)}">${n} of ${bot.repairNeed}</progress>`;
+    const since = bot.repairSince ? ` since ${esc(bot.repairSince)}` : '';
+    const ready = bot.repairReady ? ' Ready to return at the next nightly review.' : '';
+    return `<p class="note"><label for="repair-${esc(bot.id)}">Repair practice ${n} of ${bot.repairNeed}${since}. Mean after fees: ${mean}.${ready}</label></p><progress id="repair-${esc(bot.id)}" max="${bot.repairNeed}" value="${Math.min(n, bot.repairNeed)}">${n} of ${bot.repairNeed}</progress>`;
   };
   const form = new Map(freshDecay(doc, ui.today).map((s) => [s.id, s]));
   const formChip = (bot) => (form.get(bot.id)?.flag ? `<div class="rf">${recentFormChipHtml(form.get(bot.id))}</div>` : '');

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Bot cards: repair progress matches the bench-release rule
+
+- Each benched bot's card read its repair numbers from all shadow rows since its old shadow date, so on Dec 13 the late card showed 5,698 of 20 practice trades (a full bar) and mom-settle showed a passed repair, while the Repair card (today.json benchRepair) showed 0 for late and mom-settle not ready. The card overstated progress.
+- botCards() now counts the same way benchRelease() and the Repair card do: $0 practice since benchedSince, train days only (not today, not the holdout). It adds repairSince and repairReady (gate pass and last 30 above zero). The card line shows the start date and says when a bot is ready to return at the next nightly review.
+- tests/bot-card-repair.test.mjs covers rows before the bench, the holdout day and today, and the ready flag.
+- Display only, paper only. benchRelease, weights, the $2 size, the holdout and the edge gate are unchanged.
+
 ### All-time totals: one archive-aware summary for the daily learning summary
 
 - The nightly daily learning summary reported the all-time Kalshi total from data/journal.jsonl alone (about -$1,117.78 on 10,657 trades on Dec 12). Since the journal archive (PR #88), that file holds only the newest days, so the all-time number left out data/journal-archive/.
