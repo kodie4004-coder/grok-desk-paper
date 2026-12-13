@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### All-time totals: one archive-aware summary for the daily learning summary
+
+- The nightly daily learning summary reported the all-time Kalshi total from data/journal.jsonl alone (about -$1,117.78 on 10,657 trades on Dec 12). Since the journal archive (PR #88), that file holds only the newest days, so the all-time number left out data/journal-archive/.
+- Checked every in-repo reader: the nightly lessons and LESSONS.md, the morning report and its snapshot catch-up, today/bets/lines (the desk UI all-time cards), the allocated curve, focus, backtest, the journal step and the repair report already read archive days plus the live file through runner/journal-store.mjs readJournalRows(). None of them read the live file alone.
+- New read-only runner/journal-summary.mjs prints the daily summary numbers (all-time, allocated, per-bot all-time, last 24 hours, UTC day so far, clean meme totals) from the archive plus the live file, counting a row id once when it is in both. Usage: node runner/journal-summary.mjs [END_ISO] [START_ISO].
+- The meme journal has no archive: data/meme-journal.jsonl is one 0.9 MB file holding every meme row since 2026-11-19, so meme totals were not affected.
+- tests/alltime-archive.test.mjs fails if the summary, lessons, morning report (including catch-up), bets or lines totals ignore the archive or double count a repeated row, and if any runner, engine or app file reads data/journal.jsonl directly.
+- Paper only; no strategy, size, holdout or edge-gate change.
+
 ### Bench practice: benched bots log $0 practice again, so repair can move
 
 - Repair was stuck. 22 of the 23 bots on the loss bench were also on the focus bench, and a focus-benched bot opened no lines at all, not even $0 practice. The loss bench lets a bot back only after 20+ practice trades since the bench average above $0 after fees and its last 30 do too, so those 22 sat at 0/20 with no way to move (data/today.json benchRepair, Dec 12). Since Dec 7 only 4 bots had logged any rows.
