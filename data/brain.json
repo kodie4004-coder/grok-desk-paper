@@ -4,16 +4,13 @@
   "note": "Paper only. The newest finished UTC day is the holdout and is judged once. The edge gate is not changed here. A loss does not raise size.",
   "champions": {
     "late": "late-early",
-    "mom": "mom-cheap-late",
-    "revert": "revert",
+    "mom": "mom-strict",
+    "revert": "revert-no-longshot",
     "scalp": "scalp-guard",
     "flip": "flip"
   },
   "benched": [
     "late",
-    "late-loose",
-    "late-tight",
-    "late-early",
     "revert",
     "revert-wide",
     "scalp",
@@ -25,20 +22,14 @@
     "mom-strict",
     "revert-no-longshot",
     "rest-maker",
-    "scalp-95",
     "pairs-lag",
     "fair-spot",
     "fair-spot-v2",
-    "fair-guard",
     "maker-guard",
-    "scalp-guard",
     "mom-settle"
   ],
   "shadow": [
     "late",
-    "late-loose",
-    "late-tight",
-    "late-early",
     "revert",
     "revert-wide",
     "scalp",
@@ -60,8 +51,7 @@
     "mom-settle",
     "late-fee",
     "scalp-fee",
-    "mom-cheap-late",
-    "late-fair"
+    "mom-cheap-late"
   ],
   "shadowSince": {
     "rest-maker": "2026-11-20"
@@ -91,7 +81,8 @@
     "2026-12-09",
     "2026-12-10",
     "2026-12-11",
-    "2026-12-12"
+    "2026-12-12",
+    "2026-12-13"
   ],
   "addedAt": {
     "late-fee": "2026-11-20T23:20:00.000Z",
@@ -123,7 +114,7 @@
     "scalp-stop": 0,
     "scalp-time": 0,
     "scalp-fee": 0,
-    "flip": 0,
+    "flip": 1,
     "rest-maker": 0,
     "mom-settle": 0,
     "scalp-95": 0,
@@ -137,26 +128,30 @@
     "mom-cheap-late": 0
   },
   "decisions": [
-    "Holdout 2026-12-12 was already judged. It was not used to retune.",
-    "26 bots are in shadow after their own paper losses: late, late-loose, late-tight, late-early, revert, revert-wide, scalp, scalp-tight, scalp-tp, scalp-stop, scalp-time, mom, mom-strict, revert-no-longshot, rest-maker, scalp-95, pairs-lag, fair-spot, fair-spot-v2, fair-guard, maker-guard, scalp-guard, mom-settle, late-fee, scalp-fee, mom-cheap-late. No bot takes $2 bets until one passes repair. They can come back on a later train day."
+    "Late favorite keeps late-early. The 2026-12-13 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Momentum, 0.05% past the strike replaces mom-cheap-late on the 2026-12-13 holdout. n 725, mean +$0.07 after fees, against the champion's +$0.01.",
+    "Mean revert, skip asks under 0.40 replaces revert on the 2026-12-13 holdout. n 372, mean +$0.04 after fees, against the champion's −$0.32.",
+    "Intra-window scalp keeps scalp-guard. The 2026-12-13 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Resting maker has no champion. A challenger stays at the starter weight until the holdout can compare it.",
+    "Back from the bench after passing shadow practice: late-loose (116 practice trades, mean +$0.03 after fees), late-tight (127 practice trades, mean +$0.04 after fees), late-early (143 practice trades, mean +$0.05 after fees), scalp-95 (82 practice trades, mean +$0.01 after fees), fair-guard (42 practice trades, mean +$0.21 after fees), scalp-guard (148 practice trades, mean +$0.04 after fees). Size stays $2 and the edge gate is unchanged.",
+    "23 bots are in shadow after their own paper losses: late, revert, revert-wide, scalp, scalp-tight, scalp-tp, scalp-stop, scalp-time, mom, mom-strict, revert-no-longshot, rest-maker, scalp-95, pairs-lag, fair-spot, fair-spot-v2, fair-guard, maker-guard, scalp-guard, mom-settle, late-fee, scalp-fee, mom-cheap-late. No bot takes $2 bets until one passes repair. They can come back on a later train day."
   ],
-  "holdout": "2026-12-12",
-  "reviewedAt": "2026-12-13T22:50:16.364Z",
+  "holdout": "2026-12-13",
+  "reviewedAt": "2026-12-14T00:08:56.267Z",
   "lessons": [],
   "shadowReturned": {
     "revert-wide": "2026-11-19",
     "scalp-stop": "2026-11-19",
-    "late-early": "2026-11-19",
-    "late-fair": "2026-12-12",
+    "late-early": "2026-12-13",
+    "late-fair": "2026-12-13",
     "mom-settle": "2026-12-06",
-    "mom-cheap-late": "2026-12-12"
+    "mom-cheap-late": "2026-12-12",
+    "late-loose": "2026-12-13",
+    "late-tight": "2026-12-13"
   },
   "benchedSince": {
     "mom-settle": "2026-12-08",
     "late": "2026-12-11",
-    "late-loose": "2026-12-11",
-    "late-tight": "2026-12-11",
-    "late-early": "2026-12-11",
     "revert": "2026-12-11",
     "revert-wide": "2026-12-11",
     "scalp": "2026-12-11",
@@ -168,16 +163,19 @@
     "mom-strict": "2026-12-11",
     "revert-no-longshot": "2026-12-11",
     "rest-maker": "2026-12-11",
-    "scalp-95": "2026-12-11",
     "pairs-lag": "2026-12-11",
     "fair-spot": "2026-12-11",
     "fair-spot-v2": "2026-12-11",
-    "fair-guard": "2026-12-11",
-    "maker-guard": "2026-12-11",
-    "scalp-guard": "2026-12-11"
+    "maker-guard": "2026-12-11"
   },
   "benchReturned": {
     "mom-settle": "2026-12-05",
-    "mom-cheap-late": "2026-12-09"
+    "mom-cheap-late": "2026-12-09",
+    "late-loose": "2026-12-12",
+    "late-tight": "2026-12-12",
+    "late-early": "2026-12-12",
+    "scalp-95": "2026-12-12",
+    "fair-guard": "2026-12-12",
+    "scalp-guard": "2026-12-12"
   }
 }
