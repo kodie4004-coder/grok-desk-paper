@@ -128,9 +128,10 @@ function canEnter(history, settled, now) {
 }
 
 export function stepTrend({ trending = [], open = [], history = [], now, prices = {} }) {
-  if (isFocusBenched(TREND_ID)) {
-    return { settled: [], open: (open || []).filter((p) => p?.variant === TREND_ID && p.pnl == null) };
-  }
+  // A benched trend book opens no new line (see the entry check below), but it
+  // still manages exits on its own open lines and keeps every other coin line.
+  // Before, the benched path returned trend lines only, so the snapshot dropped
+  // all meme-safety and early lines and the coin journal stopped on 2026-12-08.
   const knownIds = new Set((history || []).map((row) => row?.id).filter(Boolean));
   const leader = trendLeader(trending);
   const settled = [];

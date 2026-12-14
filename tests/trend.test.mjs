@@ -92,6 +92,28 @@ test('stepTrend enters the leader as a $2 shadow, rotates after 60 minutes, and 
   assert.equal(stopped.open.some((p) => p.variant === TREND_ID), false);
 });
 
+test('a benched trend book keeps other coin lines and opens no new trend line', () => {
+  setRollingBench([{ id: TREND_ID, book: 'meme', label: 'Hourly trending leader' }]);
+  try {
+    const now = Date.parse('2026-12-14T14:00:00Z');
+    const rows = parseTrending(fixture);
+    const safety = { id: 'meme:MintSAFE', ca: 'MintSAFE', variant: 'meme-safety', sizeUsd: 2, allocated: false, shadow: true, benchShadow: true, paper: true, open: true, entry: 1, openedAt: new Date(now).toISOString() };
+    const early = { id: 'early:MintEARLY', ca: 'MintEARLY', variant: 'early-entry', sizeUsd: 2, allocated: false, shadow: true, paper: true, open: true, entry: 1, openedAt: new Date(now).toISOString() };
+    const step = stepTrend({ trending: rows, open: [safety, early], history: [], now });
+    assert.deepEqual(step.open.map((p) => p.id).sort(), ['early:MintEARLY', 'meme:MintSAFE']);
+    assert.equal(step.open.some((p) => p.variant === TREND_ID), false);
+    assert.equal(step.settled.length, 0);
+    // An already-open trend line still gets its 15% stop while benched.
+    const pos = { id: `${TREND_ID}:MintPEPE:x`, ca: 'MintPEPE', variant: TREND_ID, entry: 0.002, sizeUsd: 2, allocated: false, shadow: true, paper: true, open: true, openedAt: new Date(now).toISOString() };
+    const stopped = stepTrend({ trending: rows, open: [pos, safety], history: [], now: now + 10_000, prices: { MintPEPE: 0.002 * 0.84 } });
+    assert.equal(stopped.settled.length, 1);
+    assert.equal(stopped.settled[0].exit, 'stop');
+    assert.deepEqual(stopped.open.map((p) => p.id), ['meme:MintSAFE']);
+  } finally {
+    setRollingBench([]);
+  }
+});
+
 test('the watcher enforces only the 15% trend stop, not the meme time-stop or take-profit', () => {
   const now = Date.parse('2026-11-23T12:00:00Z');
   const pos = { variant: TREND_ID, entry: 1, openedAt: new Date(now).toISOString(), sizeUsd: 2, ca: 'X', id: 'trend-rotate:X' };
