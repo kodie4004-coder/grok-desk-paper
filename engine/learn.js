@@ -414,7 +414,7 @@ export function stepJournal({ markets, open = [], quotes = {}, brain, existingId
   }
   const history = [...(settledRows || []), ...settled];
   const risk = riskShadow(state, history, now);
-  const demoted = rollingDemote(history, 40);
+  const demoted = rollingDemote(history, 40, state);
   const quiet = new Set([...(state.benched || []), ...risk.shadow, ...demoted.map((d) => d.id), ...controls()]);
   const weights = evidenceWeights(history, state, now, 40);
   for (const variant of VARIANTS) {
@@ -580,12 +580,23 @@ export function riskShadow(brain, rows, now) {
     }
   }
   const benchedNow = new Set(brain?.benched || []);
+  const benchBack = brain?.benchReturned || {};
   for (const id of [...shadow]) {
     const start = since[id];
     // A shadow id with no start date was written by the snapshot from another
     // rule (bench, focus). The bench has its own release. Focus and retired bots
     // are quieted again by their own rules on every snapshot.
     if (!start && benchedNow.has(id)) continue;
+    const back = benchBack[id];
+    // The return already spent the pre-return record. An id with no shadowSince,
+    // or one dated on or before that day, was carried from the bench. Practice
+    // from before the return cannot keep it here. A later day-loss sets
+    // shadowSince to a day after the return, and that start still has to clear.
+    if (back && !benchedNow.has(id) && (!start || String(start) <= String(back))) {
+      shadow.delete(id);
+      delete since[id];
+      continue;
+    }
     if (!practiceCleared(rows, id, start || null)) continue;
     shadow.delete(id);
     delete since[id];
@@ -598,10 +609,20 @@ function controls() {
   return new Set(VARIANTS.filter((v) => v.role === 'control').map((v) => v.id));
 }
 
-export function rollingDemote(rows, iters = 80) {
+// reviewBrain benches again only on windows after benchReturned[id]. The same
+// cut applies to allocated evidence. Fewer than 8 such rows keeps the starter weight.
+function afterBenchReturn(row, back) {
+  if (!back) return true;
+  return String(row.window || dayKey(row.closeTime) || '') > back;
+}
+
+export function rollingDemote(rows, iters = 80, brain = null) {
+  const returned = brain?.benchReturned || {};
   const by = new Map();
   for (const row of rows || []) {
     if (!row.allocated || row.pnl == null || !row.variant || controls().has(row.variant)) continue;
+    // Same cut as evidenceWeights: a bench return spends the older allocated rows.
+    if (!afterBenchReturn(row, returned[row.variant])) continue;
     if (!by.has(row.variant)) by.set(row.variant, []);
     by.get(row.variant).push(row);
   }
@@ -629,15 +650,17 @@ export function feeVeto(variantId, sig, rows) {
 export function evidenceWeights(rows, brain, now, iters = 40) {
   const weights = {};
   const today = dayKey(now);
+  const returned = brain?.benchReturned || {};
   for (const variant of VARIANTS) {
     if (variant.role === 'control') { weights[variant.id] = 0; continue; }
-    const mine = (rows || []).filter((row) => row.allocated && row.variant === variant.id && row.pnl != null).slice(-30);
+    const back = returned[variant.id] || null;
+    const mine = (rows || []).filter((row) => row.allocated && row.variant === variant.id && row.pnl != null && afterBenchReturn(row, back)).slice(-30);
     let weight = 0.25;
     if (mine.length >= 8) {
       const stats = windowStats(mine, iters);
       weight = stats.lo > 0 ? Math.min(1, stats.lo / 0.5) : 0;
     }
-    const dayPnl = (rows || []).filter((row) => row.allocated && row.variant === variant.id && dayKey(row.settledAt || row.window) === today).reduce((sum, row) => sum + (row.pnl || 0), 0);
+    const dayPnl = (rows || []).filter((row) => row.allocated && row.variant === variant.id && dayKey(row.settledAt || row.window) === today && afterBenchReturn(row, back)).reduce((sum, row) => sum + (row.pnl || 0), 0);
     const prev = brain?.weights?.[variant.id];
     if (dayPnl < 0 && prev != null) weight = Math.min(weight, prev);
     weights[variant.id] = weight;
