@@ -1918,7 +1918,7 @@ async function shareCard(kind, id, btn) {
 }
 function openBotSheet(id) {
   const s = sheetDecay().find((x) => x && x.id === id);
-  if (s) { openSheet(botSheetHtml(s, { focus: ui.focus }) + followBotBtn(id) + chartCard('bot:' + id) + shareBtn('bot', id) + (s.sim ? '<p class="sh-note">The share card shows the recorded $2 result, not the sim.</p>' : ''), 'bot:' + id); bindCharts($('#sheetBody')); bindFollow($('#sheetBody')); }
+  if (s) { openSheet(botSheetHtml(s, { focus: ui.focus, brain: ui.brainDoc }) + followBotBtn(id) + chartCard('bot:' + id) + shareBtn('bot', id) + (s.sim ? '<p class="sh-note">The share card shows the recorded $2 result, not the sim.</p>' : ''), 'bot:' + id); bindCharts($('#sheetBody')); bindFollow($('#sheetBody')); }
 }
 // Practice buy-in on a coin pick: the forward record of past picks
 // (net after 1.25% each way and slippage) times the owner's practice amount.

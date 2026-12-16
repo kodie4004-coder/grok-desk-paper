@@ -44,8 +44,10 @@ export const FOCUS_BENCHED_IDS = new Set(FOCUS_BENCHED.map((row) => row.id));
 // Rolling bench. The frozen rule above is applied again on every snapshot to
 // each non-control book that is not already benched, on settled forward paper
 // rows only (engine/focus.js rollingBenchDoc). A book that meets it is added to
-// data/rolling-bench.json with the time and the evidence. Nothing is ever taken
-// off. The rule itself does not change.
+// data/rolling-bench.json with the time and the evidence. A book with no bench
+// return stays on. A returned book is judged only on rows after the return day,
+// and the old entry comes off unless those rows still meet the rule. The rule
+// itself does not change.
 let rolling = [];
 let rollingIds = new Set();
 

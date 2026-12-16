@@ -68,7 +68,7 @@ if (flag('--bench')) {
 if (flag('--focus')) {
   const backtest = fs.existsSync('data/backtest.json') ? JSON.parse(fs.readFileSync('data/backtest.json', 'utf8')) : null;
   const brain = fs.existsSync('data/brain.json') ? JSON.parse(fs.readFileSync('data/brain.json', 'utf8')) : null;
-  const roll = updateRollingBench({ rows: recorded, memeRows, now: Date.now() });
+  const roll = updateRollingBench({ rows: recorded, memeRows, returned: brain?.benchReturned || {}, now: Date.now() });
   fs.writeFileSync('data/focus.json', JSON.stringify(focusDoc({ rows: recorded, memeRows, backtest, brain, rolled: roll.books, now: Date.now() }), null, 2));
   console.log('focus written');
   process.exit(0);

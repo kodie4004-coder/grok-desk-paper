@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Rolling bench: a returned bot is judged only on rows after the return
+
+- mom and mom-strict came back from shadow practice on 2026-12-14, but the rolling bench still listed them on the numbers from before that day (mom: 2026-11-21, n 328, 90% high −$0.034; mom-strict: 2026-12-01, n 7337, 90% high −$0.0009). Those stale rows blocked new $2 lines. Rows after 2026-12-14 do not meet the frozen rule: mom n 1329, mean +$0.023, 90% high +$0.071; mom-strict n 1261, mean +$0.062, 90% high +$0.104.
+- A book with no bench return still stays on, even if later rows recover. A returned book keeps an entry only when it was benched after the return day. An older entry comes off and is added again only if rows after the return day still have n ≥ 40 and a 90% high below zero. The rule thresholds are unchanged. The static focus bench is unchanged.
+- The edge gate was not wrong. graduates() needs every window of 20+ trades to clear, not just 3 of them. mom-strict had 5 of 17 such windows clear, so graduated stays false. The Focus bar was showing 5/3 and a full bar. It now shows cleared windows over every window so far, the same fraction as the bot card.
+- The $2 count in the lessons skipped neither the coin-flip control nor a focus-benched book that still had a weight. The control logs $0 lines. Bot cards keep the short pill. A tap says whether that bot is taking $2 paper bets, is on the loss bench, or has weight 0. SW cache grokdesk-v70. Paper only. Size stays $2. Live execution stays off.
+
 ### Bot cards: repair progress matches the bench-release rule
 
 - Each benched bot's card read its repair numbers from all shadow rows since its old shadow date, so on Dec 13 the late card showed 5,698 of 20 practice trades (a full bar) and mom-settle showed a passed repair, while the Repair card (today.json benchRepair) showed 0 for late and mom-settle not ready. The card overstated progress.

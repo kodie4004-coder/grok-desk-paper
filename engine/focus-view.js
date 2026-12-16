@@ -16,10 +16,21 @@ function btLine(bt) {
   return `<p class="focus-bt">Backtest (${esc(mode)}): ${esc(cell(bt.inSample, 'in-sample'))} · ${esc(cell(bt.outSample, 'out-of-sample'))}</p>`;
 }
 
+// Same fraction as the bot card: cleared windows over every window so far
+// (at least the 3 the gate asks for). A full bar only when that fraction is
+// full. cleared >= 3 with later windows still failing is not a cleared gate.
+function gateMeter(g) {
+  const need = g?.need || 3;
+  const total = Math.max(need, g?.windows || 0);
+  const good = Math.min(total, g?.cleared || 0);
+  const pct = total ? Math.round((100 * good) / total) : 0;
+  return { good, total, pct };
+}
+
 function rowsHtml(list) {
   return (list || []).map((row) => {
-    const g = row.gate || { cleared: 0, need: 3, forwardN: 0 };
-    const pct = Math.round((100 * Math.min(g.cleared, g.need)) / g.need);
+    const g = row.gate || { cleared: 0, need: 3, forwardN: 0, windows: 0 };
+    const m = gateMeter(g);
     return `<li class="focus-row">
       <div class="row"><b>${esc(row.label)}</b><span class="tag ${row.gate?.graduated ? 'normal' : 'explore'}">${row.gate?.graduated ? 'gate cleared' : `paper · weight ${row.weight == null ? '—' : esc(+row.weight.toFixed(2))}`}</span></div>
       ${row.n ? `<dl class="focus-metrics">
@@ -27,7 +38,7 @@ function rowsHtml(list) {
         <div><dt>Mean after fees</dt><dd class="${tone(row.mean)}">${money(row.mean)}</dd></div>
         <div><dt>90% range</dt><dd>${money(row.lo)} to ${money(row.hi)}</dd></div>
       </dl>` : `<p class="note focus-empty">No forward paper trades yet${row.addedAt ? ` · added ${esc(String(row.addedAt).slice(0, 10))}` : ''}.</p>`}
-      <div class="focus-gate"><span>Gate ${g.cleared}/${g.need} days</span><span class="focus-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${g.need}" aria-valuenow="${g.cleared}" aria-label="${esc(row.label)} gate progress"><i data-w="${pct}%"></i></span><span>${g.forwardN} forward</span></div>
+      <div class="focus-gate"><span>Gate ${m.good}/${m.total} days</span><span class="focus-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${m.total}" aria-valuenow="${m.good}" aria-label="${esc(row.label)} gate progress"><i data-w="${m.pct}%"></i></span><span>${g.forwardN} forward</span></div>
       ${btLine(row.backtest)}
     </li>`;
   }).join('');
@@ -52,7 +63,7 @@ export function focusCardHtml(doc, { state = 'ready' } = {}) {
     <details class="focus-bench"><summary>Benched (${benchCount})</summary>
       <p class="note">At least ${doc.rule?.minN ?? 40} trades with the 90% high of the mean below zero after fees. No new paper lines. History is kept.</p>
       <ul class="feed">${benched}</ul>
-      ${rolled ? `<p class="note focus-rolled-note">Rolling bench: the same rule, checked again each snapshot on forward paper rows. A book that meets it is added with the date and the numbers that put it there. Nothing comes off on its own.</p>
+      ${rolled ? `<p class="note focus-rolled-note">Rolling bench: the same rule, checked again each snapshot on forward paper rows. A book that meets it is added with the date and the numbers that put it there. A returned book is judged only on rows after the return, and comes off if those rows do not meet the rule.</p>
       <ul class="feed">${rolled}</ul>` : ''}
     </details>
     <p class="note">live_execution stays off. Updated ${esc(doc.generatedAt || '')}.</p>

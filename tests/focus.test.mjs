@@ -73,6 +73,10 @@ test('the focus doc lists only near-winners with gate progress, and the card col
   assert.match(html, /<details class="focus-bench"><summary>Benched \(11\)<\/summary>/);
   assert.doesNotMatch(html, /<details[^>]* open/);
   assert.match(html, /Gate 0\/3 days/);
+  const partial = focusCardHtml({ near: [{ id: 'mom-strict', label: 'Momentum, 0.05% past the strike', n: 10, mean: 0.01, lo: -0.01, hi: 0.02, weight: 0, gate: { windows: 18, cleared: 5, need: 3, forwardN: 10386, graduated: false } }], research: [], benched: [], rolled: [] });
+  assert.match(partial, /Gate 5\/18 days/);
+  assert.match(partial, /data-w="28%"/);
+  assert.doesNotMatch(partial, /gate cleared/);
   const weighted = focusDoc({ rows, brain: { weights: { 'late-loose': 0, 'scalp-95': 0 } }, now: 0 });
   assert.equal(weighted.near.find((r) => r.id === 'late-loose').weight, 0);
   assert.match(html, /never counts/);

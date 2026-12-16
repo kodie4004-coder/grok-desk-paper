@@ -6,7 +6,7 @@ import path from 'node:path';
 import { BENCH_RULE, FOCUS_BENCHED, FOCUS_BENCHED_IDS, isFocusBenched, rollBench, rollingBench, setRollingBench, meetsBench } from '../engine/focus-plan.js';
 import { rollingBenchDoc, rollingScan, applyRollingBench, focusDoc } from '../engine/focus.js';
 import { focusCardHtml } from '../engine/focus-view.js';
-import { VARIANTS, stepJournal, defaultBrain } from '../engine/learn.js';
+import { VARIANTS, stepJournal, defaultBrain, journalSummary } from '../engine/learn.js';
 import { openEarly, EARLY_ID } from '../engine/early.js';
 import { readRollingBench, updateRollingBench } from '../runner/rolling-bench.mjs';
 
@@ -124,4 +124,53 @@ test('the file only grows, and the Focus card shows rolled books in the collapse
   assert.match(html, /n 60/);
   reset();
   fs.rmSync(dir, { recursive: true, force: true });
+});
+
+test('a returned book is judged only on rows after the return, and the old bench does not block $2 lines', () => {
+  reset();
+  const now = Date.parse('2026-12-16T14:12:00Z');
+  const old = mk('mom', -0.3, 60);
+  const first = rollingBenchDoc({ rows: old, now: NOW });
+  assert.ok(first.books.some((r) => r.id === 'mom'));
+  const returned = { mom: '2026-12-14' };
+  const spent = rollingBenchDoc({ rows: old, prev: first.books, returned, now });
+  assert.equal(spent.books.some((r) => r.id === 'mom'), false, 'pre-return rows do not keep the bench');
+  const onDay = old.map((r) => ({ ...r, window: '2026-12-14', closeTime: '2026-12-14T12:00:00Z' }));
+  const sameDay = rollingBenchDoc({ rows: [...old, ...onDay], prev: first.books, returned, now });
+  assert.equal(sameDay.books.some((r) => r.id === 'mom'), false, 'the return day itself is spent');
+  const after = mk('mom', 0.05, 50).map((r) => ({ ...r, window: '2026-12-15', closeTime: '2026-12-15T12:00:00Z' }));
+  const off = rollingBenchDoc({ rows: [...old, ...after], prev: first.books, returned, now });
+  assert.equal(off.books.some((r) => r.id === 'mom'), false);
+  assert.equal(off.rule.minN, 40);
+  assert.equal(off.rule.hiBelow, 0);
+  applyRollingBench(off.books);
+  assert.equal(isFocusBenched('mom'), false);
+  assert.equal(isFocusBenched('scalp'), true);
+  const weights = Object.fromEntries(VARIANTS.map((v) => [v.id, 0]));
+  weights.flip = 1;
+  weights.mom = 1;
+  const text = journalSummary([{ pnl: 0.1, variant: 'mom', family: 'mom', series: 'S', ticker: 't' }], { ...defaultBrain(), weights, shadow: [], benched: [] }).join('\n');
+  assert.match(text, new RegExp(`Bots taking \\$2 allocated paper bets now: 1 of ${VARIANTS.length}`));
+  const close = new Date(now + 400000).toISOString();
+  const markets = [{ ticker: 'KXBTC15M-J', series: 'KXBTC15M', title: 'BTC', yesAsk: 0.5, yesBid: 0.49, noAsk: 0.51, noBid: 0.5, closeTime: close, floorStrike: 100, result: '' }];
+  const next = stepJournal({
+    markets, open: [], quotes: { 'KXBTC15M-J': { yesAsk: 0.44, yesBid: 0.43, samples: [0.44] } },
+    brain: { ...defaultBrain(), benchReturned: returned, benched: [], shadow: ['mom'] },
+    existingIds: [], settledRows: [], spots: { BTC: { px: 101 } }, now,
+  });
+  assert.ok(next.brain.weights.mom > 0);
+  assert.equal(next.open.some((r) => r.variant === 'mom' && r.benchShadow), false);
+  const losing = mk('mom', -0.3, 60).map((r) => ({ ...r, window: '2026-12-15', closeTime: '2026-12-15T12:00:00Z' }));
+  const again = rollingBenchDoc({ rows: [...old, ...losing], prev: first.books, returned, now });
+  const mom = again.books.find((r) => r.id === 'mom');
+  assert.ok(mom);
+  assert.equal(mom.n, 60);
+  assert.ok(mom.hi < 0);
+  assert.equal(mom.benchedAt, new Date(now).toISOString());
+  const laterRows = mk('mom', 0.5, 80).map((r) => ({ ...r, window: '2026-12-16', closeTime: '2026-12-16T12:00:00Z' }));
+  const stuck = rollingBenchDoc({ rows: [...old, ...losing, ...laterRows], prev: again.books, returned, now: now + 86400000 });
+  const kept = stuck.books.find((r) => r.id === 'mom');
+  assert.equal(kept.benchedAt, mom.benchedAt);
+  assert.equal(kept.n, 60);
+  reset();
 });

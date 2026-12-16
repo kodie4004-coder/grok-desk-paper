@@ -127,7 +127,17 @@ export function statusRowHtml({ today, focus, now = Date.now() } = {}) {
 // Card status from real gate and bench lists in focus.json — not the sticky
 // brain.benched flag, which can keep a later-profitable bot marked "benched".
 // Display only. Loss benches are focus.benched and focus.rolled.
-export const PRACTICE_HINT = 'Practice bots trade with $0 until they win every test window.';
+export const PRACTICE_HINT = 'Benched bots open no $2 lines. Practice counts test windows and does not by itself stop the $2 paper bets.';
+
+// One line for the card tooltip and the sheet behind a tap. The pill stays short.
+export function betNote(stat, { focus, brain } = {}) {
+  if (stat?.id === 'flip') return 'Coin-flip control. It logs $0 lines, not $2 bets.';
+  const st = botStatus(stat, { focus });
+  if (st.kind === 'benched') return 'No $2 bets. On the loss bench.';
+  if (st.kind === 'ready') return 'Every test window cleared. Live execution stays off.';
+  if (brain?.weights?.[stat?.id] === 0) return 'No $2 bets right now. Not on the loss bench. The edge gate is still open.';
+  return 'Taking $2 paper bets. Real money waits until every test window clears.';
+}
 
 export function gateRowOf(focus, id) {
   return [...(focus?.near || []), ...(focus?.research || [])].find((r) => r && r.id === id) || null;
@@ -149,13 +159,14 @@ export function botStatus(stat, { focus } = {}) {
   return { label: 'Practice', kind: 'practice', hint: PRACTICE_HINT };
 }
 
-function agentCard(s, { focus } = {}) {
+function agentCard(s, { focus, brain } = {}) {
   const fam = familyOf(s);
   const a = accent(fam);
   const st = botStatus(s, { focus });
+  const note = betNote(s, { focus, brain });
   const flag = s.flag === 'decaying' ? '<span class="flag dn" title="Last 100 bets worse than before">▼ fading</span>' : s.flag === 'improving' ? '<span class="flag up" title="Last 100 bets better than before">▲ rising</span>' : '';
   return `<li class="agent${st.kind === 'benched' ? ' is-benched' : ''}" style="--ac:${a.color}" data-bot="${esc(s.id)}" role="button" tabindex="0" aria-label="${esc(s.id)} details">
-    <div class="agent-top"><span class="agent-ic" aria-hidden="true">${a.icon}</span>${flag}<span class="agent-role is-${st.kind}" title="${esc(st.hint)}">${esc(st.label)}</span></div>
+    <div class="agent-top"><span class="agent-ic" aria-hidden="true">${a.icon}</span>${flag}<span class="agent-role is-${st.kind}" title="${esc(note)}">${esc(st.label)}</span></div>
     <b class="agent-name">${esc(s.id)}</b>
     <span class="agent-num is-${tone(s.net)}">${usd(s.net)}</span>
     <span class="agent-meta">${usd(s.mean)}/bet · ${Number(s.n || 0).toLocaleString('en-US')}</span>
@@ -165,11 +176,12 @@ function agentCard(s, { focus } = {}) {
 
 // Bot detail for the bottom sheet. Same decay row the card uses: all-time
 // after-fee net, the cumulative spark, and last-100 vs before. Display only.
-export function botSheetHtml(s, { focus } = {}) {
+export function botSheetHtml(s, { focus, brain } = {}) {
   if (!s) return '';
   const fam = familyOf(s);
   const a = accent(fam);
   const st = botStatus(s, { focus });
+  const note = betNote(s, { focus, brain });
   const n = Number(s.n || 0);
   const stat = (k, v) => `<div class="sh-stat"><small>${k}</small><b>${v}</b></div>`;
   const win = finite(s.recentWinRate) ? `${Math.round(s.recentWinRate * 100)}%` : '—';
@@ -194,7 +206,7 @@ export function botSheetHtml(s, { focus } = {}) {
 <div class="sh-chart">${chart ? `${chart}<span class="sh-chart-k">Last ${Number(s.recentN || 0).toLocaleString('en-US')} bets, running total after fees</span>` : '<p class="sh-note">Not enough bets for a chart yet.</p>'}</div>
 <div class="sh-stats">${stat('Bets', n.toLocaleString('en-US'))}${stat('Avg / bet', usd(s.mean))}${stat('Wins, last 100', win)}${stat('Last 100', s.recentN ? usd(s.recentNet) : '—')}</div>
 ${form}${gate}
-<p class="sh-note">Paper only. Practice bots trade with $0 until they win every test window.</p>
+<p class="sh-note">Paper only. ${esc(note)}</p>
 </div>`;
 }
 
