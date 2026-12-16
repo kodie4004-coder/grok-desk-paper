@@ -37,8 +37,19 @@ try {
   }
 } catch { /* fair-spot skips when the hour of candles is missing */ }
 const now = Date.parse(board.fetchedAt || '') || Date.now();
-// Books on the rolling bench open no new paper lines this step.
-loadRollingBench();
+const returned = brain?.benchReturned || {};
+let memeRows = [];
+try {
+  memeRows = fs.existsSync('data/meme-journal.jsonl') ? fs.readFileSync('data/meme-journal.jsonl', 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
+} catch { memeRows = []; }
+// Re-judge returned books before this step, so the allocator and the file match.
+// A returned book counts only rows after its return day.
+try {
+  updateRollingBench({ rows: settledRows, memeRows, returned, now });
+} catch (err) {
+  console.log('rolling bench skipped', err.message);
+  loadRollingBench();
+}
 const next = stepJournal({ markets: board.markets || [], open: openDoc.entries || [], quotes: quoteDoc, brain, existingIds, settledRows, spots, now });
 // Owner limits from data/settings.json (paused bots, max open, daily loss cap).
 // They can only drop a line opened in this step. Sizes stay $2.
@@ -63,12 +74,11 @@ const allSettled = settledRows.concat(next.settled);
 fs.writeFileSync('data/alloc-curve.json', JSON.stringify(allocCurve(allSettled, new Date(now).toISOString().slice(0, 10))));
 // Focus board: near-winners and the bench, after fees. Reads rows only.
 try {
-  const memeRows = fs.existsSync('data/meme-journal.jsonl') ? fs.readFileSync('data/meme-journal.jsonl', 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) : [];
   const backtest = fs.existsSync('data/backtest.json') ? JSON.parse(fs.readFileSync('data/backtest.json', 'utf8')) : null;
-  // Re-apply the frozen bench rule on forward rows. Adds only; never unbenches.
+  // Same return cut as the step above, now including rows this step settled.
   let rolled = null;
   try {
-    const roll = updateRollingBench({ rows: allSettled, memeRows, now });
+    const roll = updateRollingBench({ rows: allSettled, memeRows, returned, now });
     rolled = roll.books;
     if (roll.added.length) console.log('rolling bench added', roll.added.join(', '));
   } catch (err) { console.log('rolling bench skipped', err.message); }

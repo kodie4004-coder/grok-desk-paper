@@ -2,7 +2,7 @@
 // It reads the journal and writes numbers; it never changes a weight, the edge
 // gate, graduates(), the $2 size or live_execution.
 
-import { VARIANTS, eligibleRows, gateProgress } from './learn.js';
+import { VARIANTS, eligibleRows, gateProgress, dayKey } from './learn.js';
 import { summarize } from './backtest.js';
 import { isQuoteError } from './quote-guard.js';
 import { NEAR_WINNERS, FOCUS_BENCHED, FOCUS_BENCHED_IDS, BENCH_RULE, meetsBench, FOCUS_REGISTERED_AT, RESEARCH_REGISTERED_AT, RESEARCH_SHADOWS, rollBench, rollingBench, setRollingBench } from './focus-plan.js';
@@ -41,13 +41,31 @@ const MEME_LABELS = { 'early-entry': 'Early entry', 'meme-safety': 'Meme safety 
 const earlyBook = (id) => id === 'early-entry' || id === 'early-track' || String(id).startsWith('early-exit');
 const controlIds = () => new Set(VARIANTS.filter((v) => v.role === 'control').map((v) => v.id));
 
+// A bench return spends rows on or before that UTC day. Later rows are the sample.
+function rowDay(row) {
+  return row?.window || dayKey(row?.closeTime) || '';
+}
+function afterReturn(row, back) {
+  if (!back) return true;
+  const key = rowDay(row);
+  return !!key && String(key) > String(back);
+}
+function benchedAfterReturn(entry, back) {
+  const day = String(entry?.benchedAt || '').slice(0, 10);
+  return !!day && day > String(back);
+}
+
 // Same numbers as benchScan (same summarize(), same seed, same clusters), but
 // only forward rows: a Kalshi book counts rows after its added day
 // (eligibleRows), and only books the desk still runs are scanned.
-export function rollingScan(rows, memeRows = []) {
+// returned is { id: 'YYYY-MM-DD' } from the bench-return rule. Those books
+// count only rows after that day.
+export function rollingScan(rows, memeRows = [], returned = {}) {
+  const back = returned && typeof returned === 'object' ? returned : {};
   const out = [];
   for (const variant of VARIANTS) {
-    const list = settled(eligibleRows(variant, rows));
+    let list = settled(eligibleRows(variant, rows));
+    if (back[variant.id]) list = list.filter((row) => afterReturn(row, back[variant.id]));
     if (!list.length) continue;
     const stats = summarize(list);
     out.push({ id: variant.id, book: 'kalshi', label: variant.label || variant.id, control: variant.role === 'control', n: stats.n, mean: stats.mean, lo: stats.lo, hi: stats.hi });
@@ -59,7 +77,9 @@ export function rollingScan(rows, memeRows = []) {
     meme.get(row.variant).push(row);
   }
   for (const [id, list] of meme) {
-    const stats = summarize(list, { cluster: memeCluster });
+    const sample = back[id] ? list.filter((row) => afterReturn(row, back[id])) : list;
+    if (!sample.length) continue;
+    const stats = summarize(sample, { cluster: memeCluster });
     out.push({ id, book: earlyBook(id) ? 'early' : 'meme', label: MEME_LABELS[id] || id, control: false, n: stats.n, mean: stats.mean, lo: stats.lo, hi: stats.hi });
   }
   return out;
@@ -72,18 +92,27 @@ export function applyRollingBench(books) {
   return setRollingBench((books || []).filter((row) => row && !controls.has(row.id)));
 }
 
-// Re-applies the frozen rule. prev is the saved list; nothing in it is removed.
-export function rollingBenchDoc({ rows = [], memeRows = [], prev = [], now = Date.now() } = {}) {
+// Re-applies the frozen rule. A saved book with no bench return stays, even
+// when later rows recover. A returned book keeps an entry only when that entry
+// is already dated after the return. An older entry is dropped and re-added
+// only if rows after the return day still meet the rule.
+export function rollingBenchDoc({ rows = [], memeRows = [], prev = [], returned = {}, now = Date.now() } = {}) {
   const controls = controlIds();
-  const scan = rollingScan(rows, memeRows).filter((row) => !FOCUS_BENCHED_IDS.has(row.id));
-  const keep = (prev || []).filter((row) => row && !controls.has(row.id));
+  const back = returned && typeof returned === 'object' ? returned : {};
+  const scan = rollingScan(rows, memeRows, back).filter((row) => !FOCUS_BENCHED_IDS.has(row.id));
+  const keep = (prev || []).filter((row) => {
+    if (!row || controls.has(row.id)) return false;
+    const day = back[row.id];
+    if (!day) return true;
+    return benchedAfterReturn(row, day);
+  });
   const { books, added } = rollBench(scan, keep, now);
   return {
     updatedAt: new Date(now).toISOString(),
     paper: true,
     liveExecution: false,
     rule: BENCH_RULE,
-    note: 'Rolling bench. The frozen focus rule (40+ settled forward paper rows, 90% cluster-bootstrap high of the after-fee mean below zero) re-applied each snapshot. Controls are never benched. Nothing is taken off. Benched books open no new paper lines; history stays.',
+    note: 'Rolling bench. The frozen focus rule (40+ settled forward paper rows, 90% cluster-bootstrap high of the after-fee mean below zero) re-applied each snapshot. Controls are never benched. A book with no bench return stays on. A returned book is judged only on rows after the return day; the old entry comes off unless those rows still meet the rule. Benched books open no new paper lines; history stays.',
     books,
     added: added.map((row) => row.id),
   };

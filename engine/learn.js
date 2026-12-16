@@ -752,27 +752,46 @@ export function benchRelease(benched, benchedSince, trainRows) {
   return out;
 }
 
+// Who is back tonight, including returns this review is about to record.
+// The rolling bench reads this before weights are set, so a returned book is
+// not left at weight 0 on rows the return already spent.
+export function nextBenchReturned(brain, rows, now) {
+  return benchReturnStep(brain, rows, now).benchReturned;
+}
+
+// Bots benched before benchedSince existed have no date, so their repair was
+// judged on their whole history. Their real bench day was not recorded, so it
+// is not guessed: the repair clock starts on the first review that sees them.
+// Thresholds (20+ rows, mean above $0, last 30 above $0) are unchanged.
+function benchReturnStep(brain, rows, now) {
+  const { trainKeys, groups } = splitWindows(rows || [], now);
+  const train = trainKeys.flatMap((key) => groups.get(key) || []);
+  const benched = new Set((brain?.benched || []).filter((id) => VARIANTS.some((v) => v.id === id && v.role !== 'control')));
+  const benchedSince = { ...(brain?.benchedSince || {}) };
+  const benchReturned = { ...(brain?.benchReturned || {}) };
+  for (const id of benched) if (!benchedSince[id]) benchedSince[id] = dayKey(now);
+  const backFromBench = benchRelease(benched, benchedSince, train);
+  const day = trainKeys.length ? trainKeys[trainKeys.length - 1] : dayKey(now);
+  for (const back of backFromBench) {
+    benched.delete(back.id);
+    delete benchedSince[back.id];
+    benchReturned[back.id] = day;
+  }
+  return { benched, benchedSince, benchReturned, backFromBench };
+}
+
 export function reviewBrain(brain, rows, now, opts = {}) {
   const base = { ...defaultBrain(), ...brain, champions: { ...defaultBrain().champions, ...(brain?.champions || {}) }, judged: [...(brain?.judged || [])] };
   const { holdout, trainKeys, groups } = splitWindows(rows, now);
   const train = trainKeys.flatMap((key) => groups.get(key) || []);
   const holdRows = holdout ? groups.get(holdout) || [] : [];
   const weights = {};
-  const benched = new Set((base.benched || []).filter((id) => VARIANTS.some((v) => v.id === id && v.role !== 'control')));
-  const benchedSince = { ...(base.benchedSince || {}) };
-  const benchReturned = { ...(base.benchReturned || {}) };
+  const stepped = benchReturnStep(base, rows, now);
+  const benched = stepped.benched;
+  const benchedSince = stepped.benchedSince;
+  const benchReturned = stepped.benchReturned;
+  const backFromBench = stepped.backFromBench;
   const decisions = [];
-  // Bots benched before benchedSince existed have no date, so their repair was
-  // judged on their whole history. Their real bench day was not recorded, so it
-  // is not guessed: the repair clock starts on the first review that sees them.
-  // Thresholds (20+ rows, mean above $0, last 30 above $0) are unchanged.
-  for (const id of benched) if (!benchedSince[id]) benchedSince[id] = dayKey(now);
-  const backFromBench = benchRelease(benched, benchedSince, train);
-  for (const back of backFromBench) {
-    benched.delete(back.id);
-    delete benchedSince[back.id];
-    benchReturned[back.id] = trainKeys.length ? trainKeys[trainKeys.length - 1] : dayKey(now);
-  }
   for (const variant of VARIANTS) {
     if (variant.role === 'control') {
       weights[variant.id] = 1;
@@ -1000,7 +1019,9 @@ export function journalSummary(rows, brain = null, lessons = null) {
   const state = brain || null;
   const judged = Array.isArray(state?.judged) ? state.judged : [];
   const shadowSet = new Set([...(state?.shadow || []), ...(state?.benched || [])]);
-  const active = VARIANTS.filter((v) => !shadowSet.has(v.id) && (state?.weights?.[v.id] ?? 1) > 0);
+  // The coin-flip control logs $0 lines. A focus-benched book opens no $2 line.
+  // Neither counts as taking $2 bets, even when a weight was left above zero.
+  const active = VARIANTS.filter((v) => v.role !== 'control' && !isFocusBenched(v.id) && !shadowSet.has(v.id) && (state?.weights?.[v.id] ?? 1) > 0);
   const champs = Object.entries(state?.champions || {}).map(([family, id]) => `${FAMILY_LABEL[family] || family} ${id}`);
   const holdoutWords = judged.length
     ? `${judged.length} finished UTC ${judged.length === 1 ? 'day has' : 'days have'} been judged as holdouts, latest ${state.holdout || judged[judged.length - 1]}.`

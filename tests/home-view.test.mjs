@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { usd, sparkSvg, deskStatus, gateSummary, gateProgressOf, botChipsHtml, heroHtml, agentGridHtml, gateMeterHtml, logEvents, liveLogHtml, deskHomeHtml, familyOf, botStatus } from '../engine/home-view.js';
+import { usd, sparkSvg, deskStatus, gateSummary, gateProgressOf, botChipsHtml, heroHtml, agentGridHtml, gateMeterHtml, logEvents, liveLogHtml, deskHomeHtml, familyOf, botStatus, betNote, botSheetHtml } from '../engine/home-view.js';
 
 const now = Date.parse('2026-11-24T17:00:00Z');
 const stat = (over) => ({ id: 'mom-settle', book: 'kalshi', family: 'mom', n: 100, net: 5, mean: 0.05, recentN: 100, recentNet: 2, recentMean: 0.02, spark: [0.1, 0.4, 0.2, 0.9], small: false, flag: null, ...over });
@@ -98,13 +98,25 @@ test('bot cards use plain-words gate status, not a bare BENCHED pill', () => {
   assert.match(html, /Practice · 2\/5 windows/);
   assert.match(html, /Practice · new/);
   assert.match(html, /Benched · losing/);
-  assert.match(html, /Practice bots trade with \$0 until they win every test window/);
+  assert.match(html, /Benched bots open no \$2 lines/);
+  assert.match(html, /does not by itself stop the \$2 paper bets/);
   assert.doesNotMatch(html, />benched</);
   assert.doesNotMatch(html, />practice</);
   assert.doesNotMatch(html, />champ</);
   assert.match(html, /class="agent" style="[^"]*" data-bot="mom-settle"/);
   assert.match(html, /class="agent is-benched" style="[^"]*" data-bot="scalp-95"/);
   assert.doesNotMatch(html, /execute|go live|live trading|wallet connect/i);
+});
+
+test('a tap says whether the bot is taking $2 bets', () => {
+  const gate = { near: [{ id: 'mom-settle', gate: { windows: 27, cleared: 3, need: 3, graduated: false } }], rolled: [{ id: 'mom' }] };
+  assert.match(betNote({ id: 'mom' }, { focus: gate }), /On the loss bench/);
+  assert.match(betNote({ id: 'mom-settle' }, { focus: gate, brain: { weights: { 'mom-settle': 0 } } }), /No \$2 bets right now/);
+  assert.match(betNote({ id: 'mom-settle' }, { focus: gate, brain: { weights: { 'mom-settle': 0.25 } } }), /Taking \$2 paper bets/);
+  assert.match(betNote({ id: 'flip' }, { focus: gate }), /Coin-flip control/);
+  const sheet = botSheetHtml({ id: 'mom-settle', n: 10, net: 1, mean: 0.1, spark: [1] }, { focus: gate, brain: { weights: { 'mom-settle': 0 } } });
+  assert.match(sheet, /Practice · 3\/27 windows/);
+  assert.match(sheet, /No \$2 bets right now/);
 });
 
 test('families map to fixed accents; coins use the meme accent', () => {

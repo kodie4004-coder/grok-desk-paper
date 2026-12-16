@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { reviewBrain, riskShadow, defaultBrain, benchRelease, benchReturnLine } from '../engine/learn.js';
+import { reviewBrain, riskShadow, defaultBrain, benchRelease, benchReturnLine, nextBenchReturned } from '../engine/learn.js';
 
 const now = Date.parse('2026-12-07T12:00:00Z');
 
@@ -22,6 +22,7 @@ test('a benched bot with 30 positive practice trades on train days returns', () 
   const out = reviewBrain({ ...defaultBrain(), benched: ['late-fair'], benchedSince: { 'late-fair': '2026-12-03' }, shadow: ['late-fair'] }, rows, now, { iters: 20 });
   assert.equal(out.benched.includes('late-fair'), false);
   assert.equal(out.benchReturned['late-fair'], '2026-12-04');
+  assert.equal(nextBenchReturned({ ...defaultBrain(), benched: ['late-fair'], benchedSince: { 'late-fair': '2026-12-03' } }, rows, now)['late-fair'], out.benchReturned['late-fair']);
   assert.match(benchReturnLine(out.backFromBench), /late-fair \(30 practice trades, mean \+\$0\.20 after fees\)/);
   const risk = riskShadow(out, rows, now);
   assert.equal(risk.shadow.includes('late-fair'), false);
