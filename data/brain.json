@@ -51,12 +51,7 @@
     "revert-no-longshot",
     "scalp-95",
     "late-fee",
-    "scalp-fee",
-    "late-tight",
-    "mom",
-    "mom-strict",
-    "late-fair",
-    "mom-cheap-late"
+    "scalp-fee"
   ],
   "shadowSince": {
     "rest-maker": "2026-11-20"
@@ -121,9 +116,9 @@
     "scalp-stop": 0,
     "scalp-time": 0,
     "scalp-fee": 0,
-    "flip": 0,
+    "flip": 1,
     "rest-maker": 0,
-    "mom-settle": 0,
+    "mom-settle": 1,
     "scalp-95": 0,
     "fair-spot": 0,
     "fair-spot-v2": 0,
@@ -135,16 +130,11 @@
     "mom-cheap-late": 0
   },
   "decisions": [
-    "Late favorite keeps late-early. The 2026-12-15 holdout did not clear n 20 for both bots with a higher after-fee mean.",
-    "Momentum, 0.05% past the strike replaces mom-cheap-late on the 2026-12-15 holdout. n 839, mean +$0.05 after fees, against the champion's +$0.02.",
-    "Mean revert keeps revert-no-longshot. The 2026-12-15 holdout did not clear n 20 for both bots with a higher after-fee mean.",
-    "Intra-window scalp keeps scalp-guard. The 2026-12-15 holdout did not clear n 20 for both bots with a higher after-fee mean.",
-    "Resting maker has no champion. A challenger stays at the starter weight until the holdout can compare it.",
-    "Back from the bench after passing shadow practice: mom (2052 practice trades, mean +$0.02 after fees), mom-strict (1788 practice trades, mean +$0.02 after fees), mom-settle (5075 practice trades, mean +$0.00 after fees). Size stays $2 and the edge gate is unchanged.",
-    "21 bots are in shadow after their own paper losses: revert, revert-wide, scalp, scalp-tight, scalp-tp, scalp-stop, scalp-time, rest-maker, pairs-lag, fair-spot, fair-spot-v2, maker-guard, late-loose, scalp-guard, fair-guard, late-fee, scalp-fee, late, late-early, revert-no-longshot, scalp-95. Other bots keep the $2 bets (mom-settle). They can come back on a later train day."
+    "Holdout 2026-12-15 was already judged. It was not used to retune.",
+    "21 bots are in shadow after their own paper losses: revert, revert-wide, scalp, scalp-tight, scalp-tp, scalp-stop, scalp-time, rest-maker, pairs-lag, fair-spot, fair-spot-v2, maker-guard, late-loose, scalp-guard, fair-guard, late, late-early, revert-no-longshot, scalp-95, late-fee, scalp-fee. Other bots keep the $2 bets (mom-settle). They can come back on a later train day."
   ],
   "holdout": "2026-12-15",
-  "reviewedAt": "2026-12-16T00:25:11.260Z",
+  "reviewedAt": "2026-12-16T02:56:35.803Z",
   "lessons": [],
   "shadowReturned": {
     "revert-wide": "2026-11-19",
