@@ -1,23 +1,13 @@
 {
-  "updatedAt": "2026-12-16T14:32:42.080Z",
+  "updatedAt": "2026-12-16T14:37:39.659Z",
   "paper": true,
   "liveExecution": false,
   "rule": {
     "minN": 40,
     "hiBelow": 0
   },
-  "note": "Rolling bench. The frozen focus rule (40+ settled forward paper rows, 90% cluster-bootstrap high of the after-fee mean below zero) re-applied each snapshot. Controls are never benched. Nothing is taken off. Benched books open no new paper lines; history stays.",
+  "note": "Rolling bench. The frozen focus rule (40+ settled forward paper rows, 90% cluster-bootstrap high of the after-fee mean below zero) re-applied each snapshot. Controls are never benched. A book with no bench return stays on. A returned book is judged only on rows after the return day; the old entry comes off unless those rows still meet the rule. Benched books open no new paper lines; history stays.",
   "books": [
-    {
-      "id": "mom",
-      "book": "kalshi",
-      "label": "Momentum vs target",
-      "benchedAt": "2026-11-21T23:24:02.511Z",
-      "n": 328,
-      "mean": -0.10363414634146338,
-      "lo": -0.16542657217334625,
-      "hi": -0.033786366382861845
-    },
     {
       "id": "early-entry",
       "book": "early",
@@ -59,26 +49,6 @@
       "hi": -0.0015472142808473613
     },
     {
-      "id": "scalp-95",
-      "book": "kalshi",
-      "label": "Scalp, 95¢ pocket",
-      "benchedAt": "2026-11-23T14:01:54.068Z",
-      "n": 492,
-      "mean": -0.07713821138211373,
-      "lo": -0.1048213803547134,
-      "hi": -0.05939637651444535
-    },
-    {
-      "id": "revert-no-longshot",
-      "book": "kalshi",
-      "label": "Mean revert, skip asks under 0.40",
-      "benchedAt": "2026-11-23T21:15:41.182Z",
-      "n": 1195,
-      "mean": -0.10100418410041828,
-      "lo": -0.1953931593075684,
-      "hi": -0.0022481968183916457
-    },
-    {
       "id": "pairs-lag",
       "book": "kalshi",
       "label": "BTC/ETH/SOL quote lag",
@@ -97,16 +67,6 @@
       "mean": -0.05536533333333316,
       "lo": -0.10055338541666654,
       "hi": -0.007954918032786784
-    },
-    {
-      "id": "fair-guard",
-      "book": "kalshi",
-      "label": "Spot fair value, cheap-late guard",
-      "benchedAt": "2026-11-27T10:34:12.916Z",
-      "n": 43,
-      "mean": -0.25241860465116284,
-      "lo": -0.48895238095238097,
-      "hi": -0.02663636363636359
     },
     {
       "id": "lonely-entry",
@@ -139,46 +99,6 @@
       "hi": -0.00432292522596529
     },
     {
-      "id": "scalp-guard",
-      "book": "kalshi",
-      "label": "Scalp, cheap-late guard",
-      "benchedAt": "2026-11-30T20:34:58.466Z",
-      "n": 2170,
-      "mean": -0.022840552995391686,
-      "lo": -0.04168612937442862,
-      "hi": -0.004158851809231546
-    },
-    {
-      "id": "mom-strict",
-      "book": "kalshi",
-      "label": "Momentum, 0.05% past the strike",
-      "benchedAt": "2026-12-01T07:18:15.458Z",
-      "n": 7337,
-      "mean": -0.01419244922993042,
-      "lo": -0.026916788599434208,
-      "hi": -0.0009098862685369826
-    },
-    {
-      "id": "late-loose",
-      "book": "kalshi",
-      "label": "Late favorite, looser ask",
-      "benchedAt": "2026-12-01T10:30:20.240Z",
-      "n": 5212,
-      "mean": -0.016679969301611548,
-      "lo": -0.03159437628215353,
-      "hi": -0.0001733498307218292
-    },
-    {
-      "id": "late",
-      "book": "kalshi",
-      "label": "Late favorite",
-      "benchedAt": "2026-12-03T21:45:57.041Z",
-      "n": 5603,
-      "mean": -0.012180617526325136,
-      "lo": -0.02362758727726651,
-      "hi": -0.000024424086776683002
-    },
-    {
       "id": "trend-rotate",
       "book": "meme",
       "label": "Hourly trending leader",
@@ -187,6 +107,46 @@
       "mean": -0.377542694677531,
       "lo": -0.5516186054401473,
       "hi": -0.19031868537615415
+    },
+    {
+      "id": "late",
+      "book": "kalshi",
+      "label": "Late favorite",
+      "benchedAt": "2026-12-16T14:37:39.659Z",
+      "n": 1212,
+      "mean": -0.03872277227722772,
+      "lo": -0.0641009530815441,
+      "hi": -0.011948332635837248
+    },
+    {
+      "id": "late-loose",
+      "book": "kalshi",
+      "label": "Late favorite, looser ask",
+      "benchedAt": "2026-12-16T14:37:39.659Z",
+      "n": 1668,
+      "mean": -0.026890887290167857,
+      "lo": -0.04901494561623806,
+      "hi": -0.003971719959170073
+    },
+    {
+      "id": "revert-no-longshot",
+      "book": "kalshi",
+      "label": "Mean revert, skip asks under 0.40",
+      "benchedAt": "2026-12-16T14:37:39.659Z",
+      "n": 1683,
+      "mean": -0.148621509209745,
+      "lo": -0.22663965180456463,
+      "hi": -0.07600573659684212
+    },
+    {
+      "id": "scalp-guard",
+      "book": "kalshi",
+      "label": "Scalp, cheap-late guard",
+      "benchedAt": "2026-12-16T14:37:39.659Z",
+      "n": 2589,
+      "mean": -0.06213364233294711,
+      "lo": -0.08569125480911528,
+      "hi": -0.03937507954282612
     }
   ],
   "added": []
