@@ -53,17 +53,17 @@ test('fairPick only fires when the gap clears the fee plus the 2¢ margin', () =
   assert.equal(fairPick({ ...market, series: 'KXDOGE15M' }, spots, 300), null);
 });
 
-test('the journal opens fair-spot as a $2 shadow line with weight 0', () => {
+test('the journal opens fair-spot at $2 and the starter weight', () => {
   const now = Date.parse('2026-11-23T12:00:00Z');
   const closes = Array.from({ length: 61 }, (_, i) => ({ t: now - (61 - i) * 60_000, px: 100 + (i % 2 ? 0.01 : 0) }));
   const market = { ticker: 'KXBTC15M-F', series: 'KXBTC15M', title: 'BTC', yesAsk: 0.60, noAsk: 0.41, yesBid: 0.59, noBid: 0.40, closeTime: new Date(now + 300000).toISOString(), floorStrike: 100, result: '' };
   const next = stepJournal({ markets: [market], open: [], quotes: {}, brain: defaultBrain(), existingIds: [], settledRows: [], spots: { BTC: { px: 110, closes, now } }, now });
   const line = next.open.find((r) => r.variant === 'fair-spot');
   assert.ok(line);
-  assert.equal(line.allocated, false);
+  assert.equal(line.allocated, true);
   assert.equal(line.sizeUsd, 2);
   assert.equal(line.side, 'yes');
-  assert.equal(next.brain.weights['fair-spot'], 0);
+  assert.equal(next.brain.weights['fair-spot'], 0.25);
   assert.equal(pinCleared(fair, []), false);
 });
 

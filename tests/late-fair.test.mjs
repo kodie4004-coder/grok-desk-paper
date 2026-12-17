@@ -101,7 +101,7 @@ test('the journal opens late-fair as a $2 shadow line and nothing for the retire
   assert.equal(line.allocated, false);
   assert.equal(line.sizeUsd, 2);
   assert.equal(line.side, 'yes');
-  assert.equal(next.brain.weights['late-fair'], 0);
+  assert.equal(next.brain.weights['late-fair'], 0.25);
   assert.equal(next.brain.weights['late-fee'], 0);
   assert.equal(next.brain.weights['scalp-fee'], 0);
   assert.equal(next.open.some((r) => r.variant === 'late-fee' || r.variant === 'scalp-fee'), false);

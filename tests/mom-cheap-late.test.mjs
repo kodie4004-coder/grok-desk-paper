@@ -48,15 +48,15 @@ test('enters only when the ask is under 0.60 with 120 to 300 seconds left', () =
   assert.equal(signal(pocket, mk(0.55, 8 * MIN), now, up), null);
 });
 
-test('the journal logs it as a $2 shadow line at weight 0, never allocated', () => {
+test('the journal logs it at $2 and the starter weight, not pinned at 0', () => {
   const market = { ...mk(0.55, 4 * MIN), title: 'BTC', noBid: 0.45, result: '' };
   const next = stepJournal({ markets: [market], open: [], quotes: {}, brain: defaultBrain(), existingIds: [], settledRows: [], spots: up.spots, now });
   const row = next.open.find((r) => r.variant === 'mom-cheap-late');
   assert.ok(row, 'mom-cheap-late opened a line');
-  assert.equal(row.allocated, false);
   assert.equal(row.sizeUsd, 2);
-  assert.equal(row.role, 'shadow');
-  assert.equal(next.brain.weights['mom-cheap-late'], 0);
+  assert.equal(row.role, 'challenger');
+  assert.equal(next.brain.shadow.includes('mom-cheap-late'), false);
+  assert.equal(next.brain.weights['mom-cheap-late'], 0.25);
 });
 
 const settled = (variant, day, pnl, i) => ({ id: `${variant}:${day}:${i}`, variant, family: 'mom', series: `S${i % 9}`, ticker: `T${i}`, openedAt: `${day}T10:00:00.000Z`, closeTime: `${day}T10:15:00.000Z`, settledAt: `${day}T10:15:00.000Z`, window: day, pnl, allocated: false, price: 0.5, secondsLeft: 200 });
@@ -73,7 +73,7 @@ test('rows on or before the added day never count; that holdout cannot promote i
   const brain = reviewBrain(defaultBrain(), rows, now, { iters: 40 });
   assert.equal(brain.holdout, addedDay);
   assert.equal(brain.champions.mom, 'mom');
-  assert.equal(brain.weights['mom-cheap-late'], 0);
+  assert.equal(brain.weights['mom-cheap-late'], 0.25);
   assert.ok(brain.decisions.some((d) => /Momentum, cheap-late pocket was added on 2026-12-04/.test(d)));
   // A later day is forward and does count.
   assert.equal(eligibleRows(pocket, [...rows, settled('mom-cheap-late', '2026-12-05', 1, 999)]).length, 1);

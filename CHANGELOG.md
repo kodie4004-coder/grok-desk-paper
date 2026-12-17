@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Starter weight for a bot that has never been allocated
+
+- mom-cheap-late won the momentum holdout and late-fair was active, and both still had allocation weight 0. `evidenceWeights` already gives 0.25 when a bot has fewer than 8 allocated rows. `pinZero` then put that bot in the quiet set and forced the weight back to 0, so it never wrote an allocated row. The nightly weight did the same, and it was scored before the holdout named the new champion, so the promotion never reached the weight. The old champion's static role stayed "champion", so the family showed two.
+- An active bot with fewer than 8 allocated rows now keeps that 0.25. The holdout champion is not pinned: after 8 allocated rows it uses the same scored weight as any other active bot. A pinned challenger with 8 allocated rows still stays at 0 until `graduates()` clears. Benched, focus-benched, retired and day-loss shadows stay at 0. One champion per family. The edge gate, the $2 size and the holdout rule are unchanged. Paper only. Live execution stays off.
+
 ### Rolling bench: a returned bot is judged only on rows after the return
 
 - mom and mom-strict came back from shadow practice on 2026-12-14, but the rolling bench still listed them on the numbers from before that day (mom: 2026-11-21, n 328, 90% high −$0.034; mom-strict: 2026-12-01, n 7337, 90% high −$0.0009). Those stale rows blocked new $2 lines. Rows after 2026-12-14 do not meet the frozen rule: mom n 1329, mean +$0.023, 90% high +$0.071; mom-strict n 1261, mean +$0.062, 90% high +$0.104.
