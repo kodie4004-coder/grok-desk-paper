@@ -2,18 +2,18 @@
   "paper": true,
   "liveExecution": false,
   "day": "2026-12-17",
-  "generatedAt": "2026-12-17T01:41:15.228Z",
-  "kalshiFetchedAt": "2026-12-17T01:37:20.975Z",
-  "memeFetchedAt": "2026-12-17T01:37:32.448Z",
+  "generatedAt": "2026-12-17T01:42:28.741Z",
+  "kalshiFetchedAt": "2026-12-17T01:42:18.339Z",
+  "memeFetchedAt": "2026-12-17T01:42:28.741Z",
   "allocated": {
     "n": 5,
     "pnl": -5.24,
     "fees": 0.07
   },
   "shadow": {
-    "n": 1206,
-    "pnl": -126.19,
-    "fees": 57.95
+    "n": 1238,
+    "pnl": -121.84,
+    "fees": 58.81
   },
   "repair": {
     "pass": false,
@@ -107,7 +107,7 @@
       "text": "pairs-lag's prices were less accurate than Kalshi's own (Brier 0.269 vs 0.203). It expected 714.6 wins, Kalshi's asks implied 511.1, and it won 513 of 950. Mean -$0.10 per $2 line after fees. Lower Brier is better."
     }
   ],
-  "calibrationAt": "2026-12-17T01:41:15.228Z",
+  "calibrationAt": "2026-12-17T01:42:28.741Z",
   "decay": [
     {
       "id": "mom-settle",
@@ -272,6 +272,47 @@
       ],
       "flag": "improving",
       "text": "scalp: last 100 trades +$0.10 a trade after fees, win rate 86%, vs -$0.09 on the 3878 trades before. All-time -$0.09 a trade on 3978. Flagged as improving."
+    },
+    {
+      "id": "scalp-tp",
+      "book": "kalshi",
+      "family": "scalp",
+      "n": 3969,
+      "net": -381.12,
+      "mean": -0.1,
+      "recentN": 100,
+      "recentNet": 6.73,
+      "recentMean": 0.07,
+      "recentWinRate": 0.88,
+      "recentFrom": "2026-12-16T23:25:33.164Z",
+      "beforeN": 3869,
+      "beforeMean": -0.1,
+      "small": false,
+      "brier": null,
+      "spark": [
+        1.45,
+        1.15,
+        2.9,
+        4.18,
+        3.32,
+        4.67,
+        1.64,
+        -1.21,
+        -0.54,
+        0.32,
+        -1.99,
+        -3.02,
+        -1.32,
+        -1.1,
+        -0.53,
+        2.1,
+        2.59,
+        5.1,
+        6.4,
+        6.73
+      ],
+      "flag": "improving",
+      "text": "scalp-tp: last 100 trades +$0.07 a trade after fees, win rate 88%, vs -$0.10 on the 3869 trades before. All-time -$0.10 a trade on 3969. Flagged as improving."
     },
     {
       "id": "scalp-tight",
@@ -778,86 +819,45 @@
       "text": "revert: last 100 trades -$0.28 a trade after fees, win rate 27%, vs -$0.22 on the 6235 trades before. All-time -$0.23 a trade on 6335."
     },
     {
-      "id": "scalp-tp",
-      "book": "kalshi",
-      "family": "scalp",
-      "n": 3955,
-      "net": -383.29,
-      "mean": -0.1,
-      "recentN": 100,
-      "recentNet": 0.37,
-      "recentMean": 0,
-      "recentWinRate": 0.85,
-      "recentFrom": "2026-12-16T23:09:22.559Z",
-      "beforeN": 3855,
-      "beforeMean": -0.1,
-      "small": false,
-      "brier": null,
-      "spark": [
-        -3.54,
-        -3.14,
-        -3.74,
-        -2.41,
-        -2.91,
-        -1.25,
-        0.3,
-        -0.48,
-        0.83,
-        -2.27,
-        -7.27,
-        -4.6,
-        -3.78,
-        -5.92,
-        -6.87,
-        -5.49,
-        -5.15,
-        -4.65,
-        -1.35,
-        0.37
-      ],
-      "flag": null,
-      "text": "scalp-tp: last 100 trades $0.00 a trade after fees, win rate 85%, vs -$0.10 on the 3855 trades before. All-time -$0.10 a trade on 3955."
-    },
-    {
       "id": "scalp-time",
       "book": "kalshi",
       "family": "scalp",
-      "n": 3949,
-      "net": -404.13,
+      "n": 3967,
+      "net": -401.95,
       "mean": -0.1,
       "recentN": 100,
-      "recentNet": -6.95,
-      "recentMean": -0.07,
-      "recentWinRate": 0.76,
-      "recentFrom": "2026-12-16T23:09:22.559Z",
-      "beforeN": 3849,
+      "recentNet": -2.42,
+      "recentMean": -0.02,
+      "recentWinRate": 0.78,
+      "recentFrom": "2026-12-16T23:36:31.768Z",
+      "beforeN": 3867,
       "beforeMean": -0.1,
       "small": false,
       "brier": null,
       "spark": [
-        -3.04,
-        -2.64,
-        -3.24,
-        -2.8,
-        -3.57,
-        -2.15,
-        -2.88,
-        -1.52,
-        -0.21,
-        -3.31,
-        -8.31,
-        -9.61,
-        -10.55,
-        -15.05,
-        -14.19,
-        -12.81,
-        -12.48,
-        -11.98,
-        -8.67,
-        -6.95
+        -2.41,
+        0.22,
+        -1.2,
+        0.35,
+        1.66,
+        -1.27,
+        -2.06,
+        -7.43,
+        -8.34,
+        -9.57,
+        -12.52,
+        -10.75,
+        -10.3,
+        -9.69,
+        -7.8,
+        -6.77,
+        -4.11,
+        -3.11,
+        -2.65,
+        -2.42
       ],
       "flag": null,
-      "text": "scalp-time: last 100 trades -$0.07 a trade after fees, win rate 76%, vs -$0.10 on the 3849 trades before. All-time -$0.10 a trade on 3949."
+      "text": "scalp-time: last 100 trades -$0.02 a trade after fees, win rate 78%, vs -$0.10 on the 3867 trades before. All-time -$0.10 a trade on 3967."
     },
     {
       "id": "mom",
@@ -1479,7 +1479,7 @@
       "text": "trend-rotate: all 40 trades -$0.38 a trade after fees, win rate 10%. No earlier trades to compare yet."
     }
   ],
-  "decayAt": "2026-12-17T01:41:15.228Z",
+  "decayAt": "2026-12-17T01:42:28.741Z",
   "benchRepair": [
     {
       "id": "revert",
@@ -2155,5 +2155,5 @@
       "spark": []
     }
   ],
-  "benchRepairAt": "2026-12-17T01:41:15.228Z"
+  "benchRepairAt": "2026-12-17T01:42:28.741Z"
 }
