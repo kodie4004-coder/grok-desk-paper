@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T16:08:22.950Z",
+  "updatedAt": "2026-12-18T16:13:25.376Z",
   "entries": [
     {
       "id": "flip:KXCRYPTOLEAD15M-26DEC132000-ETH",
@@ -6987,8 +6987,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.13,
       "roles": [
         {
@@ -8971,118 +8971,6 @@
       "skipReason": null
     },
     {
-      "id": "scalp-stop:KXWTI15M-26DEC181115-15",
-      "family": "scalp",
-      "variant": "scalp-stop",
-      "role": "shadow",
-      "allocated": false,
-      "ticker": "KXWTI15M-26DEC181115-15",
-      "series": "KXWTI15M",
-      "title": "WTI Oil price up in next 15 mins?",
-      "side": "yes",
-      "ask": 0.68,
-      "contracts": 2,
-      "sizeUsd": 2,
-      "fee": 0.04,
-      "openedAt": "2026-12-18T16:08:22.950Z",
-      "closeTime": "2026-12-18T16:15:00Z",
-      "exit": "stop",
-      "price": 0.68,
-      "secondsLeft": 397,
-      "spread": 0.01,
-      "momentum": 0.24,
-      "volatility": null,
-      "strategy": "scalp-stop",
-      "market": "KXWTI15M",
-      "paper": true,
-      "benchShadow": true,
-      "roles": [
-        {
-          "role": "scanner",
-          "action": "pass",
-          "reason": "scanner: KXWTI15M-26DEC181115-15 is still open"
-        },
-        {
-          "role": "analyst",
-          "action": "score",
-          "reason": "analyst: ask 0.68 with 397s left"
-        },
-        {
-          "role": "brain",
-          "action": "shadow",
-          "reason": "brain: $0 shadow. Size is not raised."
-        },
-        {
-          "role": "risk",
-          "action": "pass",
-          "reason": "risk: no veto"
-        },
-        {
-          "role": "executor",
-          "action": "shadow",
-          "reason": "executor: paper shadow at ask 0.68, fee included"
-        }
-      ],
-      "skipped": false,
-      "skipReason": null
-    },
-    {
-      "id": "scalp-time:KXWTI15M-26DEC181115-15",
-      "family": "scalp",
-      "variant": "scalp-time",
-      "role": "shadow",
-      "allocated": false,
-      "ticker": "KXWTI15M-26DEC181115-15",
-      "series": "KXWTI15M",
-      "title": "WTI Oil price up in next 15 mins?",
-      "side": "yes",
-      "ask": 0.68,
-      "contracts": 2,
-      "sizeUsd": 2,
-      "fee": 0.04,
-      "openedAt": "2026-12-18T16:08:22.950Z",
-      "closeTime": "2026-12-18T16:15:00Z",
-      "exit": "time",
-      "price": 0.68,
-      "secondsLeft": 397,
-      "spread": 0.01,
-      "momentum": 0.24,
-      "volatility": null,
-      "strategy": "scalp-time",
-      "market": "KXWTI15M",
-      "paper": true,
-      "benchShadow": true,
-      "roles": [
-        {
-          "role": "scanner",
-          "action": "pass",
-          "reason": "scanner: KXWTI15M-26DEC181115-15 is still open"
-        },
-        {
-          "role": "analyst",
-          "action": "score",
-          "reason": "analyst: ask 0.68 with 397s left"
-        },
-        {
-          "role": "brain",
-          "action": "shadow",
-          "reason": "brain: $0 shadow. Size is not raised."
-        },
-        {
-          "role": "risk",
-          "action": "pass",
-          "reason": "risk: no veto"
-        },
-        {
-          "role": "executor",
-          "action": "shadow",
-          "reason": "executor: paper shadow at ask 0.68, fee included"
-        }
-      ],
-      "skipped": false,
-      "skipReason": null
-    },
-    {
       "id": "scalp-guard:KXWTI15M-26DEC181115-15",
       "family": "scalp",
       "variant": "scalp-guard",
@@ -9635,6 +9523,118 @@
           "role": "executor",
           "action": "shadow",
           "reason": "executor: paper shadow at ask 0.13, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "fair-guard:KXBTC15M-26DEC181115-15",
+      "family": "fair",
+      "variant": "fair-guard",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXBTC15M-26DEC181115-15",
+      "series": "KXBTC15M",
+      "title": "BTC price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.004,
+      "contracts": 500,
+      "sizeUsd": 2,
+      "fee": 0.14,
+      "openedAt": "2026-12-18T16:13:25.376Z",
+      "closeTime": "2026-12-18T16:15:00Z",
+      "exit": null,
+      "price": 0.004,
+      "secondsLeft": 95,
+      "spread": 0.001,
+      "momentum": -0.061,
+      "volatility": 0.25327916087458385,
+      "strategy": "fair-guard",
+      "market": "KXBTC15M",
+      "pEst": 0.027706012542717873,
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXBTC15M-26DEC181115-15 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.004 with 95s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.004, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "fair-guard:KXSOL15M-26DEC181115-15",
+      "family": "fair",
+      "variant": "fair-guard",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC181115-15",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.025,
+      "contracts": 80,
+      "sizeUsd": 2,
+      "fee": 0.14,
+      "openedAt": "2026-12-18T16:13:25.376Z",
+      "closeTime": "2026-12-18T16:15:00Z",
+      "exit": null,
+      "price": 0.025,
+      "secondsLeft": 95,
+      "spread": 0.001,
+      "momentum": -0.021,
+      "volatility": 0.22223936045024367,
+      "strategy": "fair-guard",
+      "market": "KXSOL15M",
+      "pEst": 0.05952527507467775,
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC181115-15 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.025 with 95s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.025, fee included"
         }
       ],
       "skipped": false,
