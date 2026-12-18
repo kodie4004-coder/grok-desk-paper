@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T05:53:25.571Z",
+  "updatedAt": "2026-12-18T05:58:28.172Z",
   "entries": [
     {
       "id": "flip:KXCRYPTOLEAD15M-26DEC132000-BTC",
@@ -8720,8 +8720,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.18,
       "roles": [
         {
@@ -9452,8 +9452,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.26,
       "roles": [
         {
@@ -9480,6 +9480,62 @@
           "role": "executor",
           "action": "shadow",
           "reason": "executor: paper shadow at ask 0.26, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "fair-guard:KXSOL15M-26DEC180100-00",
+      "family": "fair",
+      "variant": "fair-guard",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC180100-00",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.073,
+      "contracts": 27,
+      "sizeUsd": 2,
+      "fee": 0.13,
+      "openedAt": "2026-12-18T05:58:28.172Z",
+      "closeTime": "2026-12-18T06:00:00Z",
+      "exit": null,
+      "price": 0.073,
+      "secondsLeft": 92,
+      "spread": 0.001,
+      "momentum": -0.117,
+      "volatility": 0.22064979794537165,
+      "strategy": "fair-guard",
+      "market": "KXSOL15M",
+      "pEst": 0.23370303203693088,
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC180100-00 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.073 with 92s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.073, fee included"
         }
       ],
       "skipped": false,
