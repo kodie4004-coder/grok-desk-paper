@@ -53,9 +53,11 @@ export function cheapLateSkip(ask, secondsLeft) {
 // Momentum cheap-late pocket. Written down 2026-12-03 after data/lessons.json
 // (generated 2026-12-03T09:00Z, training days only) showed Momentum vs target
 // with an ask under 0.60 and 2 to 5 minutes left as the one family that made
-// money in that pocket. In-sample evidence only, so this is a $2 shadow at
-// weight 0 (pinZero). Only rows after this UTC day count (eligibleRows), and
-// the holdout cannot judge it before then. The mom champion is unchanged.
+// money in that pocket. In-sample evidence only, so pinZero holds a scored
+// weight at 0 until graduates() clears. The starter weight still applies
+// until it has 8 allocated rows, and a holdout win makes it the mom champion.
+// Only rows after this UTC day count (eligibleRows). The holdout cannot judge
+// it before then.
 export const MOM_CHEAP_ADDED_AT = '2026-12-04T00:00:00.000Z';
 
 export const VARIANTS = [
@@ -79,7 +81,8 @@ export const VARIANTS = [
   { id: 'flip', family: 'flip', label: 'Coin-flip control', role: 'control', kind: 'flip', minLeft: 600, maxLeft: 840 },
   { id: 'rest-maker', family: 'maker', label: 'Resting maker', role: 'challenger', kind: 'maker', minLeft: 120, maxLeft: 600 },
   { id: 'mom-settle', family: 'mom', label: 'Momentum, 60-second average', role: 'challenger', kind: 'settle', minLeft: 120, maxLeft: 600 },
-  // Weight is pinned at 0 until graduates() clears on its own forward rows.
+  // Scored weight stays 0 until graduates() clears on its own forward rows.
+  // The starter weight (fewer than 8 allocated rows) is not pinned.
   { id: 'scalp-95', family: 'scalp95', label: 'Scalp, 95¢ pocket', role: 'challenger', kind: 'pocket', askAbove: 0.95, minLeft: 300, maxLeft: 600, pinZero: true, addedAt: SCALP95_ADDED_AT },
   { id: 'fair-spot', family: 'fair', label: 'Spot-implied fair value', role: 'challenger', kind: 'fair', minLeft: FAIR_MIN_LEFT, maxLeft: FAIR_MAX_LEFT, feeMargin: FAIR_MARGIN, pinZero: true, addedAt: FAIR_ADDED_AT },
   // Basis-corrected fair value, same venue on both sides. Rules are in engine/fair.js.
@@ -284,8 +287,9 @@ export function eligibleRows(variant, rows) {
   });
 }
 
-// A pinned challenger keeps weight 0 until graduates() clears on its own forward
-// rows after its added day. A backtest cannot clear this.
+// graduates() on a pinned bot's own forward rows after its added day. A backtest
+// cannot clear this. Clearing it lifts the scored-weight pin. It is not the
+// starter weight: fewer than 8 allocated rows stay at 0.25 either way.
 export function pinCleared(variant, rows) {
   if (!variant?.pinZero) return true;
   return gateProgress(eligibleRows(variant, rows).filter((row) => Number.isFinite(row.pnl) && row.skipped !== true)).graduated;
@@ -418,7 +422,7 @@ export function stepJournal({ markets, open = [], quotes = {}, brain, existingId
   const quiet = new Set([...(state.benched || []), ...risk.shadow, ...demoted.map((d) => d.id), ...controls()]);
   const weights = evidenceWeights(history, state, now, 40);
   for (const variant of VARIANTS) {
-    if (variant.retired || isFocusBenched(variant.id) || (variant.pinZero && !pinCleared(variant, history))) quiet.add(variant.id);
+    if (variant.retired || isFocusBenched(variant.id) || pinHoldsScoredWeight(variant, history, state)) quiet.add(variant.id);
   }
   for (const id of quiet) weights[id] = 0;
   const nextQuotes = {};
@@ -511,7 +515,10 @@ function dayPnlOf(rows, variantId, day) {
 function liveRole(variant, state, quietBot) {
   if (variant.role === 'control') return 'control';
   if (quietBot) return 'shadow';
-  if (state?.champions?.[variant.family] === variant.id) return 'champion';
+  // One champion per family. The holdout names it. The static role on the
+  // variant that used to hold the seat is not a second champion.
+  const named = state?.champions?.[variant.family];
+  if (named) return named === variant.id ? 'champion' : (variant.role === 'champion' ? 'challenger' : variant.role);
   return variant.role;
 }
 
@@ -611,9 +618,27 @@ function controls() {
 
 // reviewBrain benches again only on windows after benchReturned[id]. The same
 // cut applies to allocated evidence. Fewer than 8 such rows keeps the starter weight.
+const STARTER_WEIGHT = 0.25;
+const ALLOC_WEIGHT_MIN = 8;
+
 function afterBenchReturn(row, back) {
   if (!back) return true;
   return String(row.window || dayKey(row.closeTime) || '') > back;
+}
+
+function allocatedAfterReturn(rows, id, back) {
+  return (rows || []).filter((row) => row.allocated && row.variant === id && row.pnl != null && afterBenchReturn(row, back));
+}
+
+// pinZero holds the scored weight at 0 until graduates() clears. It does not
+// erase the starter weight, and it does not apply to the holdout champion.
+// That champion is scored by the same allocated-row rule as any other active bot.
+// Benched, focus-benched, retired and loss-shadow bots are quiet on their own.
+function pinHoldsScoredWeight(variant, rows, state) {
+  if (!variant?.pinZero || pinCleared(variant, rows)) return false;
+  if (state?.champions?.[variant.family] === variant.id) return false;
+  const n = allocatedAfterReturn(rows, variant.id, state?.benchReturned?.[variant.id] || null).length;
+  return n >= ALLOC_WEIGHT_MIN;
 }
 
 export function rollingDemote(rows, iters = 80, brain = null) {
@@ -654,9 +679,9 @@ export function evidenceWeights(rows, brain, now, iters = 40) {
   for (const variant of VARIANTS) {
     if (variant.role === 'control') { weights[variant.id] = 0; continue; }
     const back = returned[variant.id] || null;
-    const mine = (rows || []).filter((row) => row.allocated && row.variant === variant.id && row.pnl != null && afterBenchReturn(row, back)).slice(-30);
-    let weight = 0.25;
-    if (mine.length >= 8) {
+    const mine = allocatedAfterReturn(rows, variant.id, back).slice(-30);
+    let weight = STARTER_WEIGHT;
+    if (mine.length >= ALLOC_WEIGHT_MIN) {
       const stats = windowStats(mine, iters);
       weight = stats.lo > 0 ? Math.min(1, stats.lo / 0.5) : 0;
     }
@@ -792,6 +817,7 @@ export function reviewBrain(brain, rows, now, opts = {}) {
   const benchReturned = stepped.benchReturned;
   const backFromBench = stepped.backFromBench;
   const decisions = [];
+  const clampedMean = {};
   for (const variant of VARIANTS) {
     if (variant.role === 'control') {
       weights[variant.id] = 1;
@@ -805,6 +831,7 @@ export function reviewBrain(brain, rows, now, opts = {}) {
     if (losing && !benched.has(variant.id)) benchedSince[variant.id] = dayKey(now);
     if (losing) benched.add(variant.id);
     const mean = stats.mean == null ? 0 : Math.max(-0.1, Math.min(0.1, stats.mean));
+    clampedMean[variant.id] = mean;
     weights[variant.id] = variant.retired || benched.has(variant.id) || isFocusBenched(variant.id) || !pinCleared(variant, rows) ? 0 : Math.exp(mean / 0.02);
   }
   const champions = { ...base.champions };
@@ -844,6 +871,19 @@ export function reviewBrain(brain, rows, now, opts = {}) {
       }
     }
     if (holdout) base.judged.push(holdout);
+  }
+  // The promotion above is this review's champion. Feed it into the weights
+  // that were scored before it was known. A pinned bot with no allocated
+  // sample keeps the starter weight. The holdout champion is not pinned:
+  // once it has 8 allocated rows it uses the same scored weight as any
+  // other active bot. Benched, retired and focus-benched bots stay at 0.
+  for (const variant of VARIANTS) {
+    if (variant.role === 'control' || variant.retired || benched.has(variant.id) || isFocusBenched(variant.id)) continue;
+    if (!variant.pinZero || pinCleared(variant, rows)) continue;
+    const n = allocatedAfterReturn(rows, variant.id, benchReturned[variant.id]).length;
+    const champ = champions[variant.family] === variant.id;
+    if (n < ALLOC_WEIGHT_MIN) weights[variant.id] = STARTER_WEIGHT;
+    else if (champ) weights[variant.id] = Math.exp((clampedMean[variant.id] ?? 0) / 0.02);
   }
   return {
     ...base,

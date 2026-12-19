@@ -50,7 +50,7 @@ test('pairsPick buys the laggard in the leader\'s direction when the gap clears 
   assert.equal(pairsPick(small[1], { board: small, quotes }), null);
 });
 
-test('the journal opens pairs-lag as a $2 shadow line with weight 0', () => {
+test('the journal opens pairs-lag at $2 and the starter weight', () => {
   const board = [
     mkt('KXBTC15M', 'BTC1', 0.69, 0.70),
     mkt('KXETH15M', 'ETH1', 0.51, 0.52),
@@ -64,11 +64,11 @@ test('the journal opens pairs-lag as a $2 shadow line with weight 0', () => {
   const next = stepJournal({ markets: board, open: [], quotes, brain: defaultBrain(), existingIds: [], settledRows: [], now: T0 });
   const line = next.open.find((r) => r.variant === 'pairs-lag');
   assert.ok(line);
-  assert.equal(line.allocated, false);
+  assert.equal(line.allocated, true);
   assert.equal(line.sizeUsd, 2);
   assert.equal(line.side, 'yes');
   assert.ok(line.ticker === 'ETH1' || line.ticker === 'SOL1');
-  assert.equal(next.brain.weights['pairs-lag'], 0);
+  assert.equal(next.brain.weights['pairs-lag'], 0.25);
   assert.equal(pinCleared(pairs, []), false);
 });
 
