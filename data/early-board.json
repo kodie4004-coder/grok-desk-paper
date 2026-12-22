@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-22T03:06:34.717Z",
+  "fetchedAt": "2026-12-22T03:07:27.647Z",
   "paper": true,
   "liveExecution": false,
   "sources": [
@@ -34,21 +34,41 @@
       "ca": "6WdhWsTfJpcjTUfWhwxbSKiY8Jg2RyVFHaVwacjvpump",
       "symbol": "PumpYear",
       "name": "PumpYear",
-      "priceUsd": 0.00001652,
-      "liq": 7251.52,
-      "ageMin": 6.21195,
+      "priceUsd": 0.0000155,
+      "liq": 7023.9,
+      "ageMin": 7.094116666666666,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/2kukckgyeutvtbkkypndckajeheekthxzfv7mfrilamc",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/TIMZIUhGcNzljBDD?width=800&height=800&quality=95&format=auto",
-      "h1": -34.08,
+      "h1": -38.14,
       "sources": [
         "dex"
       ],
       "checks": [
         {
+          "name": "top 10 holders",
+          "action": "kill",
+          "detail": "lookup failed: timed out"
+        },
+        {
+          "name": "mint authority",
+          "action": "ok",
+          "detail": "revoked"
+        },
+        {
+          "name": "freeze authority",
+          "action": "ok",
+          "detail": "revoked"
+        },
+        {
+          "name": "lp",
+          "action": "ok",
+          "detail": "locked 100.0%"
+        },
+        {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$7252"
+          "detail": "$7024"
         },
         {
           "name": "expectancy",
@@ -63,11 +83,11 @@
         {
           "name": "age",
           "action": "ok",
-          "detail": "6 min"
+          "detail": "7 min"
         }
       ],
-      "action": "pass",
-      "reason": "safety lookup did not finish"
+      "action": "kill",
+      "reason": "top 10 holders: lookup failed: timed out"
     },
     {
       "ca": "AzqTF59Hi2TsCFaqAbSNqefkzboEeqNrXBFKzFfLpump",
@@ -117,13 +137,13 @@
       "ca": "7ACq9bgHPCT33TWC6yaxLX5CfNQBbFachy9xKD7Spump",
       "symbol": "$XMAS",
       "name": "SENDMAS ($XMAS) is the Christmas memecoin that actually delivers. While everyone",
-      "priceUsd": 0.00004901,
-      "liq": 13967.73,
-      "ageMin": 46694.428616666664,
+      "priceUsd": 0.00004784,
+      "liq": 13787.61,
+      "ageMin": 46695.310783333334,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/a17d9vrouawb9xi6kt4mrq5zaptegcnqznjzlfivhivq",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/6NgW-3zALCr63Xp6?width=800&height=800&quality=95&format=auto",
-      "h1": -1.17,
+      "h1": -1.16,
       "sources": [
         "dex"
       ],
@@ -131,7 +151,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$13968"
+          "detail": "$13788"
         },
         {
           "name": "expectancy",
@@ -145,41 +165,51 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 46694 min"
+      "reason": "not early, 46695 min"
     },
     {
       "ca": "2WVthqDUqTfmKniBvXz2guGwCAJSNTHKGnebUeBvpump",
-      "symbol": "PILLY",
-      "name": "The Pumpfun Mascot",
-      "priceUsd": 0.000004968,
-      "liq": 4565.3,
-      "ageMin": 75304.17861666667,
-      "quote": "PUMP",
-      "dexUrl": "https://dexscreener.com/solana/fphewb6peneyembxstaod2yhofhusgvjpc2b5bfszwen",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/uvq-sAxfp0tUej0a?width=800&height=800&quality=95&format=auto",
-      "h1": -7.4,
+      "symbol": "?",
+      "name": "Unknown",
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/2WVthqDUqTfmKniBvXz2guGwCAJSNTHKGnebUeBvpump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
       "checks": [
         {
-          "name": "quote",
-          "action": "kill",
-          "detail": "PUMP"
-        },
-        {
           "name": "liquidity",
-          "action": "ok",
-          "detail": "$4565"
+          "action": "kill",
+          "detail": "missing"
         },
         {
           "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
+        },
+        {
+          "name": "quote",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "quote: PUMP"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "8th2zQafLRm6nF3GDBVN8xpJnL1q69uj4hhLyf9Lpump",
@@ -187,7 +217,7 @@
       "name": "Dev ran the original Farting Unicorn ($FU) to over $10M in market cap back in 20",
       "priceUsd": 0.00000224,
       "liq": 2013.44,
-      "ageMin": 203.76195,
+      "ageMin": 204.64411666666666,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/3k8pkwknwynwnjy2wixwzf2k2zb4fnw1dh4un6fytnbp",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/ul10EH-bdVXgyzfS?width=800&height=800&quality=95&format=auto",
@@ -213,7 +243,7 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 204 min"
+      "reason": "not early, 205 min"
     },
     {
       "ca": "BEQpYhrErmd7DkJ6mpQM3bqiqFk6bAinVDQvwZqVYBqR",
@@ -221,7 +251,7 @@
       "name": "A marketplace for intelligence",
       "priceUsd": 0.0006934,
       "liq": 56863.66,
-      "ageMin": 9000.395283333333,
+      "ageMin": 9001.27745,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/8mdkzjhmrtpwa5u1wfskkpfquw7gvozw4cwyecdzqenb",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/-8JGiZ_0g7CP2pGN?width=800&height=800&quality=95&format=auto",
@@ -247,19 +277,19 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 9000 min"
+      "reason": "not early, 9001 min"
     },
     {
       "ca": "61ZExsqwkQdbSBDjkPYya4UFHGvCtDCTAzz34iYuf4A4",
       "symbol": "ZOGE",
       "name": "$Doge went public. $Zoge went private.\nHold $Zoge. Earn $Zec.",
       "priceUsd": 0.0008896,
-      "liq": 56879.5,
-      "ageMin": 20435.528616666666,
+      "liq": 56879.6,
+      "ageMin": 20436.410783333333,
       "quote": "ZEC",
       "dexUrl": "https://dexscreener.com/solana/uqsejnkhstusxkz3a33g9zt5f3yfn4haug1ayzmkfye",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/2V5HYmGPrCbpL7h0?width=800&height=800&quality=95&format=auto",
-      "h1": -1.48,
+      "h1": -1.24,
       "sources": [
         "dex"
       ],
@@ -285,49 +315,15 @@
     },
     {
       "ca": "AoBLZcQbpTN8aowwyrcGxcfrxwoPjqrLsgro4853S53E",
-      "symbol": "HOTOT",
+      "symbol": "?",
       "name": "Hot Potato ($HOTOT) is the Solana meme coin where every pass costs you. A native",
-      "priceUsd": 0.000002918,
-      "liq": 2554.42,
-      "ageMin": 1797.8952833333333,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/7dnixi8kswdnehnngzxehvcy6dj37tx3qzvdmuxxzntm",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/yosZOP_bL6J6UDsB?width=800&height=800&quality=95&format=auto",
-      "h1": -6.72,
-      "sources": [
-        "dex"
-      ],
-      "checks": [
-        {
-          "name": "liquidity",
-          "action": "ok",
-          "detail": "$2554"
-        },
-        {
-          "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
-        },
-        {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
-        }
-      ],
-      "action": "pass",
-      "reason": "not early, 1798 min"
-    },
-    {
-      "ca": "BNag7xuKVoHHfethx353nTF2nyQFnxYAHETvEasorion",
-      "symbol": "DOUMBE",
-      "name": "DOUMBE is a Solana memecoin born around one fight: Cedric Doumbe vs Jake Paul, D",
-      "priceUsd": 6.754e-7,
-      "liq": 659.28,
-      "ageMin": 3736.745283333333,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/6yn6tkk3rfxlh8q7mgvg1lcsysqoqgwd8gyl41wjpujy",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/KbZW153a_aUVAF7i?width=800&height=800&quality=95&format=auto",
-      "h1": 7.03,
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/AoBLZcQbpTN8aowwyrcGxcfrxwoPjqrLsgro4853S53E",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -335,21 +331,75 @@
         {
           "name": "liquidity",
           "action": "kill",
-          "detail": "$659"
+          "detail": "missing"
         },
         {
           "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: $659"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
+    },
+    {
+      "ca": "BNag7xuKVoHHfethx353nTF2nyQFnxYAHETvEasorion",
+      "symbol": "?",
+      "name": "DOUMBE is a Solana memecoin born around one fight: Cedric Doumbe vs Jake Paul, D",
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/BNag7xuKVoHHfethx353nTF2nyQFnxYAHETvEasorion",
+      "imageUrl": null,
+      "h1": null,
+      "sources": [
+        "dex"
+      ],
+      "checks": [
+        {
+          "name": "liquidity",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "expectancy",
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
+        },
+        {
+          "name": "quote",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
+        }
+      ],
+      "action": "kill",
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "7eR4CH4zH8Sp8WBpqmgBhBmXetq3Ftr8HWNiYnTLn92z",
@@ -357,7 +407,7 @@
       "name": "$ORBITAS launches your memecoin with a market maker. It buys dips, sells rises a",
       "priceUsd": 0.000002293,
       "liq": 2046.62,
-      "ageMin": 905.6286166666666,
+      "ageMin": 906.5107833333333,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/bsoqtmpgkzmge98wysrx6jzoljup5lbbo9eph7hmydpa",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/eKILWAfl-wnzm6I6?width=800&height=800&quality=95&format=auto",
@@ -383,7 +433,7 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 906 min"
+      "reason": "not early, 907 min"
     },
     {
       "ca": "9BZAnpKoFDupGcKTXL8ktgrgzbCV66ox5RfVV9kkpump",
@@ -391,11 +441,11 @@
       "name": "The orange tabby with tiger bloodline who already won the comparison.",
       "priceUsd": 0.000001261,
       "liq": 1421.6,
-      "ageMin": 432.5786166666667,
+      "ageMin": 433.4607833333333,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/dqntzfy8dbcdkxyt9ql1bbomefx1dkbgg7d63hugzh1r",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/0VHS6ZVoMBLkgU7R?width=800&height=800&quality=95&format=auto",
-      "h1": -99.32,
+      "h1": -99.31,
       "sources": [
         "dex"
       ],
@@ -421,37 +471,47 @@
     },
     {
       "ca": "4DZXzvtWiSEeBSEWBzmp1v7DR6vZhVCJd8Y8d6rcpump",
-      "symbol": "YOBRO",
+      "symbol": "?",
       "name": "YoBro is a trading app on Solana. Play Edge for free: Ride or Fade the biggest w",
-      "priceUsd": 0.000001622,
-      "liq": 1557.24,
-      "ageMin": 435.01195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/chfqkhp6hjcd3skeaprc9b1egybgof8ngmcve4gy5k2",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/x442avTnbMs4Jbdo?width=800&height=800&quality=95&format=auto",
-      "h1": 0.49,
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/4DZXzvtWiSEeBSEWBzmp1v7DR6vZhVCJd8Y8d6rcpump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
       "checks": [
         {
           "name": "liquidity",
-          "action": "ok",
-          "detail": "$1557"
+          "action": "kill",
+          "detail": "missing"
         },
         {
           "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
-      "action": "pass",
-      "reason": "not early, 435 min"
+      "action": "kill",
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "v5MH52uQyNucWw5XATBfBJ3MEbFRcpDHa3eJHZnpump",
@@ -459,7 +519,7 @@
       "name": "Peer-to-peer options trading on Solana.\nTrade calls, puts and straddles with on-",
       "priceUsd": 0.000001547,
       "liq": 1497.66,
-      "ageMin": 466.16195,
+      "ageMin": 467.04411666666664,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/h7hmgtdpglnv4sdnvcac57utmy6nnyn7lcvsapdrzfjw",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/JdzrZ0-u1GyfAI_T?width=800&height=800&quality=95&format=auto",
@@ -485,7 +545,7 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 466 min"
+      "reason": "not early, 467 min"
     },
     {
       "ca": "AZPzLVaywFprxnHsv3hwafgsZTx3DFKAdsvEay53SnPM",
@@ -493,7 +553,7 @@
       "name": "Who Made Solami",
       "priceUsd": 0.00001368,
       "liq": 7398.04,
-      "ageMin": 469.11195,
+      "ageMin": 469.9941166666667,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/7wdpx7mljeygxzxnas6yv8skljz7w8y8pwtgwmgysmo4",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/1QcW6r7lveLulZmM?width=800&height=800&quality=95&format=auto",
@@ -519,17 +579,17 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 469 min"
+      "reason": "not early, 470 min"
     },
     {
       "ca": "ACTP91Zp8jw2rpA9SPnPSdQfpHd6oTZo4pCf5T8Kpump",
-      "symbol": "SHROUD",
-      "name": "Shroud",
-      "priceUsd": 0.000001761,
+      "symbol": "?",
+      "name": "Unknown",
+      "priceUsd": null,
       "liq": null,
-      "ageMin": 554.5786166666667,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/hycb4ffhkabrobugghdw8u249dpzwt42erwd3py8mxnu",
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/ACTP91Zp8jw2rpA9SPnPSdQfpHd6oTZo4pCf5T8Kpump",
       "imageUrl": null,
       "h1": null,
       "sources": [
@@ -548,24 +608,34 @@
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump",
       "symbol": "Jesus",
       "name": "This time of year reminds us of the greatest gift ever given: God came close to ",
-      "priceUsd": 0.000155,
-      "liq": 35419.25,
-      "ageMin": 25773.945283333334,
+      "priceUsd": 0.0001571,
+      "liq": 35657.47,
+      "ageMin": 25774.82745,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/6qbztrqjwfe5o57yvivdhbjizxowrv4pw5nz9icsgbby",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/kAN6Wse7Dp29Daj_?width=800&height=800&quality=95&format=auto",
-      "h1": -5.03,
+      "h1": 0.3,
       "sources": [
         "dex"
       ],
@@ -573,7 +643,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$35419"
+          "detail": "$35657"
         },
         {
           "name": "expectancy",
@@ -587,7 +657,7 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 25774 min"
+      "reason": "not early, 25775 min"
     },
     {
       "ca": "6v2wCqSrgJi4PjqWAcanq9g1CfJLxreMTP3JbUthpump",
@@ -595,7 +665,7 @@
       "name": "Novaris Pay",
       "priceUsd": 0.000007189,
       "liq": null,
-      "ageMin": 8782.31195,
+      "ageMin": 8783.194116666667,
       "quote": "USDC",
       "dexUrl": "https://dexscreener.com/solana/hmgg6sw5jm17jnyedzj2opr7bjk7pwgwm4cjqqtuphr4",
       "imageUrl": null,
@@ -629,7 +699,7 @@
       "name": "Love to eat, but cannot fly.",
       "priceUsd": 0.000008494,
       "liq": null,
-      "ageMin": 609.7952833333334,
+      "ageMin": 610.67745,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/eiogetg3w8hwlgfxqwemdqgbqvmq7pjzsdwelazhkkuw",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/VYBq5QP_gq5vZlom?width=800&height=800&quality=95&format=auto",
@@ -707,7 +777,7 @@
       "name": "The official Christmas coin for @Pumpfun",
       "priceUsd": 0.00007201,
       "liq": 18499.32,
-      "ageMin": 53646.61195,
+      "ageMin": 53647.49411666667,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/b1mjhdyip3t6uqyhoipj1hza1g3yxjbvfysnjucb5cgd",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/NrLWSy88ABwxxUPB?width=800&height=800&quality=95&format=auto",
@@ -741,7 +811,7 @@
       "name": "Shibmas",
       "priceUsd": 0.00001769,
       "liq": null,
-      "ageMin": 750.86195,
+      "ageMin": 751.7441166666666,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/9vhnyvb5vbe7jp4llawx2zpo3jbjajkncsxjja6wsqqv",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/AHsEmKgpzNk42iye?width=800&height=800&quality=95&format=auto",
@@ -775,7 +845,7 @@
       "name": "$testicle is a global movement and its rapid ascent towards ballhalla has made t",
       "priceUsd": 0.0005245,
       "liq": 149918.33,
-      "ageMin": 526513.61195,
+      "ageMin": 526514.4941166666,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/e616wshksjxnytocexylhnwxyyrafqs1rtqz1gz9zduk",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/ODb3mpNS5t6y6tg7?width=800&height=800&quality=95&format=auto",
@@ -809,7 +879,7 @@
       "name": "Memecoin lore, found first. Fact-checked. Checked on Solana.",
       "priceUsd": 0.000001911,
       "liq": null,
-      "ageMin": 1946.9952833333334,
+      "ageMin": 1947.87745,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/3mfofhytjx1utxvlkoocj7armxj31eg1s5sc7kgizzcf",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/bkChIYr_5HjhjMZI?width=800&height=800&quality=95&format=auto",
@@ -843,7 +913,7 @@
       "name": "Someone asked AI to build a game the entire crypto space would love. So it recre",
       "priceUsd": 0.002479,
       "liq": 181965.2,
-      "ageMin": 109956.69528333333,
+      "ageMin": 109957.57745,
       "quote": "USDC",
       "dexUrl": "https://dexscreener.com/solana/b4cp45pgifvm5faxfh6aev8qz3eunqnqgbw7kuc7mhnb",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/2bajn2a05AdQGV-4?width=800&height=800&quality=95&format=auto",
@@ -869,19 +939,19 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 109957 min"
+      "reason": "not early, 109958 min"
     },
     {
       "ca": "A18VntAwxRJnEoa4mgwoBxFrLcnBmL3WHZcpB5Zspump",
       "symbol": "BANTHROPIC",
       "name": "Red stamp ready. every appeal gets denied and every dip gets shredded",
-      "priceUsd": 0.002041,
-      "liq": 98751.17,
-      "ageMin": 1670.6452833333333,
+      "priceUsd": 0.00206,
+      "liq": 99209.26,
+      "ageMin": 1671.52745,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/h6r7sciasx8j79avcy3slk7pnwvjnsn889qzhvoqupqt",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/4z4XC11jNioPoKn1?width=800&height=800&quality=95&format=auto",
-      "h1": 50.38,
+      "h1": 51.76,
       "sources": [
         "dex"
       ],
@@ -889,7 +959,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$98751"
+          "detail": "$99209"
         },
         {
           "name": "expectancy",
@@ -903,7 +973,7 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 1671 min"
+      "reason": "not early, 1672 min"
     },
     {
       "ca": "GPQDTzYRoAWVCwEQKGc6MGVjUY2s1g1xASE1LvoEpump",
@@ -911,7 +981,7 @@
       "name": "SWEENY knows when you are sleeping. She knows when you're awake.",
       "priceUsd": 0.00023,
       "liq": 29679.6,
-      "ageMin": 13.56195,
+      "ageMin": 14.444116666666666,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/aybq4dkeyrtvrhmhpvktt2rmyrcnpg1hv3fq6xmz5f58",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/5WR232oydpDOQA7s?width=800&height=800&quality=95&format=auto",
@@ -948,13 +1018,13 @@
       "ca": "67fSUJzr6HZw9fYZYJBUSzYZbXYj3agjG4NG94Tpump",
       "symbol": "CANDLES",
       "name": "Candles",
-      "priceUsd": 0.00000714,
+      "priceUsd": 0.000006963,
       "liq": null,
-      "ageMin": 26.078616666666665,
+      "ageMin": 26.96078333333333,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/dfh9gedtlflmrdi9o4he58g6ojarth72myucvnxvaaut",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/Ni5O2kU91Wz6J3Kp?width=800&height=800&quality=95&format=auto",
-      "h1": 32.64,
+      "h1": 29.36,
       "sources": [
         "dex"
       ],
@@ -977,7 +1047,7 @@
         {
           "name": "age",
           "action": "ok",
-          "detail": "26 min"
+          "detail": "27 min"
         }
       ],
       "action": "kill",
@@ -985,49 +1055,59 @@
     },
     {
       "ca": "2fTWjWvpNTK5L81VLFcPEh9oZkyZFT5dtrciomBbpump",
-      "symbol": "PRINTER",
-      "name": "Printer",
-      "priceUsd": 0.000004711,
-      "liq": 3417.57,
-      "ageMin": 62.51195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/atymbeq9luwhry3j3g2tuzwkphkftv71twezc5chtmpe",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/P2DB8GBWSX1n0YbJ?width=800&height=800&quality=95&format=auto",
-      "h1": -80.7,
+      "symbol": "?",
+      "name": "Unknown",
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/2fTWjWvpNTK5L81VLFcPEh9oZkyZFT5dtrciomBbpump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
       "checks": [
         {
           "name": "liquidity",
-          "action": "ok",
-          "detail": "$3418"
+          "action": "kill",
+          "detail": "missing"
         },
         {
           "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
-      "action": "pass",
-      "reason": "not early, 63 min"
+      "action": "kill",
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "2bmzJWpUjxER84EFn1cCy56ZvUhjhvNVmppJnVZPpump",
       "symbol": "stan",
       "name": "stan",
-      "priceUsd": 0.00005489,
-      "liq": 14486.33,
-      "ageMin": 56.22861666666667,
+      "priceUsd": 0.00005436,
+      "liq": 14418.83,
+      "ageMin": 57.11078333333333,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/4ute4uxbq2ep9eweojeivkpxtcrev8z4pdha1qawx9ih",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/cTClT5fpm4sN7NtK?width=800&height=800&quality=95&format=auto",
-      "h1": 85.59,
+      "h1": 83.82,
       "sources": [
         "dex"
       ],
@@ -1035,7 +1115,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$14486"
+          "detail": "$14419"
         },
         {
           "name": "expectancy",
@@ -1049,7 +1129,7 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 56 min"
+      "reason": "not early, 57 min"
     },
     {
       "ca": "GUtW8xWkcDwh4bS8GM6chs6UsPhhFMWDtPkGfmdUpump",
@@ -1057,11 +1137,11 @@
       "name": "Santa Pill ($SANTAPILL) — the celebrated Christmas tonic. One capsule, two halve",
       "priceUsd": 0.00006771,
       "liq": 15899.21,
-      "ageMin": 79.92861666666667,
+      "ageMin": 80.81078333333333,
       "quote": "SOL",
       "dexUrl": "https://dexscreener.com/solana/2xojkvkw5zqkwgsdrnodchgspwsafiswwx38qp7e1skr",
       "imageUrl": "https://cdn.dexscreener.com/cms/images/cxKn861uxjkXc1yD?width=800&height=800&quality=95&format=auto",
-      "h1": 1.59,
+      "h1": 3.07,
       "sources": [
         "dex"
       ],
@@ -1083,92 +1163,107 @@
         }
       ],
       "action": "pass",
-      "reason": "not early, 80 min"
+      "reason": "not early, 81 min"
     },
     {
       "ca": "Huv9WKj7QjCtwHnbWV1Lw5xRpWw8n5qB7uxE3Pspump",
-      "symbol": "BLOXFORGE",
+      "symbol": "?",
       "name": "Forging high-quality Roblox games with a PumpFun flywheel.",
-      "priceUsd": 0.00001131,
-      "liq": 5772.51,
-      "ageMin": 23.578616666666665,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/5depqbd44pudwz4xqydjehps8aecaetepqftgic6tkw2",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/gltiuDV5UT0wCtUR?width=800&height=800&quality=95&format=auto",
-      "h1": -52.97,
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/Huv9WKj7QjCtwHnbWV1Lw5xRpWw8n5qB7uxE3Pspump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
       "checks": [
         {
           "name": "liquidity",
-          "action": "ok",
-          "detail": "$5773"
+          "action": "kill",
+          "detail": "missing"
         },
         {
           "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
         },
         {
           "name": "age",
-          "action": "ok",
-          "detail": "24 min"
+          "action": "kill",
+          "detail": "missing"
         }
       ],
-      "action": "pass",
-      "reason": "safety lookup did not finish"
+      "action": "kill",
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "CktmocpCDS5M95ySimtkdiDB2kWLLeJxqaTX1CtXhS9t",
-      "symbol": "GREEN",
+      "symbol": "?",
       "name": "GreenLifeGame (GLG): one token, GREEN, shared by a growing lineup of play-to-ear",
-      "priceUsd": 0.000006458,
-      "liq": 4959.51,
-      "ageMin": 3007.745283333333,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/brey83kh7bxt1njgo6yytv9maco9bjswyeftzqgbkmg9",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/1REzLkVWU7UuqtmN?width=800&height=800&quality=95&format=auto",
-      "h1": 0.55,
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/CktmocpCDS5M95ySimtkdiDB2kWLLeJxqaTX1CtXhS9t",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
       "checks": [
         {
           "name": "liquidity",
-          "action": "ok",
-          "detail": "$4960"
+          "action": "kill",
+          "detail": "missing"
         },
         {
           "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
-      "action": "pass",
-      "reason": "not early, 3008 min"
+      "action": "kill",
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "2pe4YWPN51AiARfUNwpriAau9hDjDH5CRbr8Gxzypump",
-      "symbol": "SI",
+      "symbol": "?",
       "name": "Official $SI Coin",
-      "priceUsd": 0.000001794,
+      "priceUsd": null,
       "liq": null,
-      "ageMin": 83.61195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/fka2k9tvrfzkhj3rgmvepxrkykp4clejyrwkwegt52av",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/50axUioyfiOPgequ?width=800&height=800&quality=95&format=auto",
-      "h1": -30.63,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/2pe4YWPN51AiARfUNwpriAau9hDjDH5CRbr8Gxzypump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -1185,58 +1280,78 @@
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "7MxvAbWGHEsqrP1uUCLydTkGaAjeRyVAZxNdyRS5pump",
-      "symbol": "fomo",
+      "symbol": "?",
       "name": "An electric-blue milk bar on Solana. Pull the lever, pour a mystery shake, and c",
-      "priceUsd": 0.00003937,
-      "liq": 11798.33,
-      "ageMin": 95.99528333333333,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/4ztyvjj88zk6g96zstmprabkgczechx4dxrheejzxg16",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/OJCA7zHSrKQghb1O?width=800&height=800&quality=95&format=auto",
-      "h1": 10,
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/7MxvAbWGHEsqrP1uUCLydTkGaAjeRyVAZxNdyRS5pump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
       "checks": [
         {
           "name": "liquidity",
-          "action": "ok",
-          "detail": "$11798"
+          "action": "kill",
+          "detail": "missing"
         },
         {
           "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
-      "action": "pass",
-      "reason": "not early, 96 min"
+      "action": "kill",
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "3Cg1xXq2uKLBJnn1PQBGAFApirrnkVViTSdc13hq1jfY",
-      "symbol": "FIRST",
+      "symbol": "?",
       "name": "The launchpad where the creator picks who buys first.",
-      "priceUsd": 0.00001041,
+      "priceUsd": null,
       "liq": null,
-      "ageMin": 166.52861666666666,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/8btkfsaftrzbtcfyovaut9k9n8fqwjf5s7grgbcunomg",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/vtYjzasBbMyEvXY1?width=800&height=800&quality=95&format=auto",
-      "h1": -32.12,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/3Cg1xXq2uKLBJnn1PQBGAFApirrnkVViTSdc13hq1jfY",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -1253,24 +1368,34 @@
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "8T3THtrGULm3kJRqMa4c7sfUpBKnfqMUw3w9o2k4drat",
-      "symbol": "RATTLED",
-      "name": "Rattled Pad",
-      "priceUsd": 0.000008017,
+      "symbol": "?",
+      "name": "Unknown",
+      "priceUsd": null,
       "liq": null,
-      "ageMin": 112.76195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/4zvawarkuf9j6d5yazc9tqvh7lomcmvsdmxu49yefh1g",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/hgFSZpVDPYrInJqp?width=800&height=800&quality=95&format=auto",
-      "h1": 35.67,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/8T3THtrGULm3kJRqMa4c7sfUpBKnfqMUw3w9o2k4drat",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -1287,12 +1412,22 @@
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "3nAB7pzJKWFbCdftayLFhyQK5ibb6CVG6cLzxgD5SixM",
@@ -1340,15 +1475,15 @@
     },
     {
       "ca": "CGwFCNxZ8Kzmm7FnZf9k3dFsYCDGRK7sP6NkKWWrpump",
-      "symbol": "PSTR",
-      "name": "Pump Strategy",
-      "priceUsd": 0.000001922,
+      "symbol": "?",
+      "name": "Unknown",
+      "priceUsd": null,
       "liq": null,
-      "ageMin": 120.86195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/gvdajspn4aktk3srvg5cgcxemlykfu3qrkmshrtbzhhg",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/cGn4fH1KE1c5jkzR?width=800&height=800&quality=95&format=auto",
-      "h1": -1.1,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/CGwFCNxZ8Kzmm7FnZf9k3dFsYCDGRK7sP6NkKWWrpump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -1365,24 +1500,34 @@
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "GU9EvorPXLJ1qRpKQ5NH94oDepvF78YCwTe3QU5Xpump",
-      "symbol": "SOLCOVE",
+      "symbol": "?",
       "name": "A privacy-first trading and treasury terminal for Solana Classic.",
-      "priceUsd": 0.000002317,
+      "priceUsd": null,
       "liq": null,
-      "ageMin": 131.72861666666665,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/3yqnuepypodgvwpsnzmngr4uhiukvj96emaukgeqvswb",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/nbHCbmPw2tGy1rVW?width=800&height=800&quality=95&format=auto",
-      "h1": -1.92,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/GU9EvorPXLJ1qRpKQ5NH94oDepvF78YCwTe3QU5Xpump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -1399,12 +1544,22 @@
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "4z2ZsJTzAbLq7i2YFWHd1oSKoL5zHaV9gjRLwbArRQXj",
@@ -1452,15 +1607,15 @@
     },
     {
       "ca": "HuqYFEManPUPQYXRmYrdg4pmnBQhXp4KQJCDd6Nkpump",
-      "symbol": "DONKEH",
+      "symbol": "?",
       "name": "Donkeh",
-      "priceUsd": 0.00001319,
+      "priceUsd": null,
       "liq": null,
-      "ageMin": 213.66195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/hzwtmuxwbt2vhqcekwegxnp9biqrcyk3otmkvdsma9tq",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/4Ycj7FdyHdzmBjrU?width=800&height=800&quality=95&format=auto",
-      "h1": -1.52,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/HuqYFEManPUPQYXRmYrdg4pmnBQhXp4KQJCDd6Nkpump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -1477,12 +1632,22 @@
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "6QVswA1PAMgAvNFtSKKmbW4azZDRPuaQvxWASUXZLBfj",
@@ -1530,15 +1695,15 @@
     },
     {
       "ca": "CkMdk3zPfM6fN5mmUDMdxtNS74KLDz9EpeFbatsppump",
-      "symbol": "Burp",
-      "name": "Burp",
-      "priceUsd": 0.000002174,
+      "symbol": "?",
+      "name": "Unknown",
+      "priceUsd": null,
       "liq": null,
-      "ageMin": 151.72861666666665,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/f6mnsp2ehinpbbrpbtrnjhnmt7tb3nyprw9awesm3wn8",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/BbxNgDGC8Y1iafbj?width=800&height=800&quality=95&format=auto",
-      "h1": -8.09,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/CkMdk3zPfM6fN5mmUDMdxtNS74KLDz9EpeFbatsppump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -1555,24 +1720,34 @@
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "vhebBzF552u97bfQXFfdvNVN8BPoBSiEsgYJXTrpump",
-      "symbol": "ALLCHY",
-      "name": "Allchy",
-      "priceUsd": 0.000001676,
+      "symbol": "?",
+      "name": "Unknown",
+      "priceUsd": null,
       "liq": null,
-      "ageMin": 144.17861666666667,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/hw1j3nrd78r9feyjg5ajaw6fpbawaqu8hlfkbhjhroha",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/OzQgMv4oQYlJX48q?width=800&height=800&quality=95&format=auto",
-      "h1": 0.05,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/vhebBzF552u97bfQXFfdvNVN8BPoBSiEsgYJXTrpump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -1589,58 +1764,78 @@
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "HEY9ZzGKYXoHmG4bgh3zuJNVqKT939FKNYN2VrMqsu2H",
-      "symbol": "Pilly",
+      "symbol": "?",
       "name": "This is the OG PILLY!",
-      "priceUsd": 0.000002826,
-      "liq": 2379.32,
-      "ageMin": 133.06195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/c5xhkafsk8xozpfcjipszrlkhji9fml2sqmae8um13ak",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/JW-bzyQSjj8xWbhl?width=800&height=800&quality=95&format=auto",
-      "h1": -40.69,
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/HEY9ZzGKYXoHmG4bgh3zuJNVqKT939FKNYN2VrMqsu2H",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
       "checks": [
         {
           "name": "liquidity",
-          "action": "ok",
-          "detail": "$2379"
+          "action": "kill",
+          "detail": "missing"
         },
         {
           "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
-      "action": "pass",
-      "reason": "not early, 133 min"
+      "action": "kill",
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "CpSYTM7JKS3DbwxdeRWJiEW5oTTBkQCoJN1xKzFMpump",
-      "symbol": "AgentCommons",
-      "name": "Agent Commons",
-      "priceUsd": 0.000001871,
+      "symbol": "?",
+      "name": "Unknown",
+      "priceUsd": null,
       "liq": null,
-      "ageMin": 152.56195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/elw4s2hfb51ust3wujtupzqcx9nstta9kfustk3ftsnd",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/G2YBbqKoNz6TaXlG?width=800&height=800&quality=95&format=auto",
-      "h1": 0.54,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/CpSYTM7JKS3DbwxdeRWJiEW5oTTBkQCoJN1xKzFMpump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -1657,58 +1852,78 @@
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "AcwSjJSVbCHaVfVxxkmBNFseE7dcg7jWQzxU7d3wpump",
-      "symbol": "Pilly",
-      "name": "Pilly",
-      "priceUsd": 0.000004897,
-      "liq": 4009.7,
-      "ageMin": 159.36195,
-      "quote": "PUMP",
-      "dexUrl": "https://dexscreener.com/solana/gnspxr51smqhmt2uybapryrp1auh4aregkprefnaegaq",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/xNsorku33oBdHeEM?width=800&height=800&quality=95&format=auto",
-      "h1": 18.65,
+      "symbol": "?",
+      "name": "Unknown",
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/AcwSjJSVbCHaVfVxxkmBNFseE7dcg7jWQzxU7d3wpump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
       "checks": [
         {
-          "name": "quote",
-          "action": "kill",
-          "detail": "PUMP"
-        },
-        {
           "name": "liquidity",
-          "action": "ok",
-          "detail": "$4010"
+          "action": "kill",
+          "detail": "missing"
         },
         {
           "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
+        },
+        {
+          "name": "quote",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "quote: PUMP"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "9hkJeU3pnfeK3J4cFac8U4ccMYGjGVdujSfndAwspump",
-      "symbol": "PILLY",
+      "symbol": "?",
       "name": "the pilly",
-      "priceUsd": 0.000002902,
+      "priceUsd": null,
       "liq": null,
       "ageMin": null,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/gkz5vysonnmizuumpz2xwxw3auxblmd2or9mcpqwg32t",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/k2s3Z_fQBu2uG35z?width=800&height=800&quality=95&format=auto",
-      "h1": -26.82,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/9hkJeU3pnfeK3J4cFac8U4ccMYGjGVdujSfndAwspump",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
@@ -1724,64 +1939,79 @@
           "detail": "no liquidity to model a $2 fill"
         },
         {
-          "name": "age",
+          "name": "quote",
           "action": "kill",
           "detail": "missing"
         },
         {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
       "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; age: missing"
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
       "ca": "HjMHHEiewoRJSj7VPBJzD8RuHPq64Q4XyT4Nf26BG1ba",
-      "symbol": "Pilly",
+      "symbol": "?",
       "name": "Og Pilly 3y old",
-      "priceUsd": 0.00001103,
-      "liq": 5933.87,
-      "ageMin": 172.71195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/2ixldekv9xlrvgyzuzf4o6hf18kswrtuypngvdsjqjdw",
-      "imageUrl": "https://cdn.dexscreener.com/cms/images/YJC6v_Z9OEPG-4Vb?width=800&height=800&quality=95&format=auto",
-      "h1": -17.83,
+      "priceUsd": null,
+      "liq": null,
+      "ageMin": null,
+      "quote": "",
+      "dexUrl": "https://dexscreener.com/solana/HjMHHEiewoRJSj7VPBJzD8RuHPq64Q4XyT4Nf26BG1ba",
+      "imageUrl": null,
+      "h1": null,
       "sources": [
         "dex"
       ],
       "checks": [
         {
           "name": "liquidity",
-          "action": "ok",
-          "detail": "$5934"
+          "action": "kill",
+          "detail": "missing"
         },
         {
           "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
+          "action": "kill",
+          "detail": "no liquidity to model a $2 fill"
         },
         {
           "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "price",
+          "action": "kill",
+          "detail": "missing"
+        },
+        {
+          "name": "age",
+          "action": "kill",
+          "detail": "missing"
         }
       ],
-      "action": "pass",
-      "reason": "not early, 173 min"
+      "action": "kill",
+      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill; quote: missing; price: missing; age: missing"
     },
     {
-      "ca": "5kaoMfMaLvbqfgDYZ8eHx3mfN9JErMt949ERw8a9pump",
-      "symbol": "TOAD",
-      "name": "TOAD",
-      "priceUsd": 9.512014404491585e-7,
+      "ca": "EsFs4TWRJkTnzvyVvzeohnDdMPvpPfqfM7EkFDGxBAGS",
+      "symbol": "LATEGOBLN",
+      "name": "LATEGOBLN",
+      "priceUsd": 0.0000016904430028681091,
       "liq": null,
-      "ageMin": 1.1286166666666666,
+      "ageMin": 0.7607833333333334,
       "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/3jegcj8tjernpq4hbrjf51vuwtmqbihtk6xxru2mbr4d",
+      "dexUrl": "https://dexscreener.com/solana/EsFs4TWRJkTnzvyVvzeohnDdMPvpPfqfM7EkFDGxBAGS",
       "imageUrl": null,
-      "h1": -41.874,
+      "h1": 0,
       "sources": [
         "gecko-new"
       ],
@@ -1811,16 +2041,16 @@
       "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
     },
     {
-      "ca": "CgWdBjSqCKh8tCh93Av2QdwxbKcCHYFdtxgEqizjpump",
-      "symbol": "SDOG",
-      "name": "SDOG",
-      "priceUsd": 0.0000016997325020165768,
+      "ca": "3bpZGE17ZRhAq4wG1VGfx45ox3tKfXqTwxHDq7vyMgpX",
+      "symbol": "J*B",
+      "name": "J*B",
+      "priceUsd": 0.00005497999460226911,
       "liq": null,
-      "ageMin": 1.1452833333333334,
+      "ageMin": 0.8107833333333333,
       "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/bcvq7u5ccdtpelgrwu2q9vd6comh2chfnbyttamjggxg",
+      "dexUrl": "https://dexscreener.com/solana/3bpZGE17ZRhAq4wG1VGfx45ox3tKfXqTwxHDq7vyMgpX",
       "imageUrl": null,
-      "h1": -5.48,
+      "h1": 1.336,
       "sources": [
         "gecko-new"
       ],
@@ -1850,53 +2080,14 @@
       "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
     },
     {
-      "ca": "3qU4h766h8kkgAqaC5GdCR6ZX5ymHEG1NCNVNBtEpump",
-      "symbol": "$MOON",
-      "name": "$MOON",
-      "priceUsd": 0.0000025353011719438948,
-      "liq": null,
-      "ageMin": 1.16195,
+      "ca": "6mxJs4iK1ki9m3LV6G5DQyFXC4k2YFrojtLPf3kTvcUF",
+      "symbol": "MONEYZ",
+      "name": "MONEYZ",
+      "priceUsd": 0.0000013660445838547017,
+      "liq": 624.034765604492,
+      "ageMin": 0.9107833333333333,
       "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/2bkcnvdnljzmf8ppqj3doprqj8duamg6yy1sxgzza2ze",
-      "imageUrl": null,
-      "h1": 44.243,
-      "sources": [
-        "gecko-new"
-      ],
-      "checks": [
-        {
-          "name": "liquidity",
-          "action": "kill",
-          "detail": "missing"
-        },
-        {
-          "name": "expectancy",
-          "action": "kill",
-          "detail": "no liquidity to model a $2 fill"
-        },
-        {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
-        },
-        {
-          "name": "age",
-          "action": "ok",
-          "detail": "1 min"
-        }
-      ],
-      "action": "kill",
-      "reason": "liquidity: missing; expectancy: no liquidity to model a $2 fill"
-    },
-    {
-      "ca": "742TZf2P5m849Wc14x3puQTNEo6RaCK5F38E9j7pjCpX",
-      "symbol": "NISEAI",
-      "name": "NISEAI",
-      "priceUsd": 0.000030373320986006108,
-      "liq": 10125.1612094938,
-      "ageMin": 1.1786166666666666,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/742TZf2P5m849Wc14x3puQTNEo6RaCK5F38E9j7pjCpX",
+      "dexUrl": "https://dexscreener.com/solana/6mxJs4iK1ki9m3LV6G5DQyFXC4k2YFrojtLPf3kTvcUF",
       "imageUrl": null,
       "h1": 0,
       "sources": [
@@ -1904,9 +2095,48 @@
       ],
       "checks": [
         {
+          "name": "liquidity",
+          "action": "kill",
+          "detail": "$624"
+        },
+        {
+          "name": "expectancy",
+          "action": "ok",
+          "detail": "slip 1.0%"
+        },
+        {
+          "name": "quote",
+          "action": "ok",
+          "detail": "SOL"
+        },
+        {
+          "name": "age",
+          "action": "ok",
+          "detail": "1 min"
+        }
+      ],
+      "action": "kill",
+      "reason": "liquidity: $624"
+    },
+    {
+      "ca": "9md6QjsgJW3Q35FVnpWG3aMc9nruyQshmQJbR8ASWeDb",
+      "symbol": "CRAB",
+      "name": "CRAB",
+      "priceUsd": 5.525752149770748e-7,
+      "liq": 1443.3726,
+      "ageMin": 0.9441166666666667,
+      "quote": "SOL",
+      "dexUrl": "https://dexscreener.com/solana/9md6QjsgJW3Q35FVnpWG3aMc9nruyQshmQJbR8ASWeDb",
+      "imageUrl": null,
+      "h1": -58.154,
+      "sources": [
+        "gecko-new"
+      ],
+      "checks": [
+        {
           "name": "top 10 holders",
           "action": "kill",
-          "detail": "lookup failed: HTTP 429"
+          "detail": "lookup failed: timed out"
         },
         {
           "name": "mint authority",
@@ -1926,7 +2156,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$10125"
+          "detail": "$1443"
         },
         {
           "name": "expectancy",
@@ -1945,19 +2175,19 @@
         }
       ],
       "action": "kill",
-      "reason": "top 10 holders: lookup failed: HTTP 429"
+      "reason": "top 10 holders: lookup failed: timed out"
     },
     {
-      "ca": "6pAWJo7fdJWVwwD16tS7RUcw9nZuMMaRzjJMUxofDVUf",
-      "symbol": "LIONV",
-      "name": "LIONV",
-      "priceUsd": 9.350062392410321e-7,
-      "liq": 336.8241,
-      "ageMin": 1.26195,
+      "ca": "2hCsFxuHtk3FC5mYfU6fNLGi6nfpeM4iyrQJR4Hgpump",
+      "symbol": "CHAROC",
+      "name": "CHAROC",
+      "priceUsd": 1.0832842565662306e-7,
+      "liq": 251.7453,
+      "ageMin": 0.9607833333333333,
       "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/gwguqxexudgczb41jjp1bqazp4yezkrhtgqek4t7rn6d",
+      "dexUrl": "https://dexscreener.com/solana/2hCsFxuHtk3FC5mYfU6fNLGi6nfpeM4iyrQJR4Hgpump",
       "imageUrl": null,
-      "h1": -35.286,
+      "h1": -93.355,
       "sources": [
         "gecko-new"
       ],
@@ -1965,12 +2195,12 @@
         {
           "name": "liquidity",
           "action": "kill",
-          "detail": "$337"
+          "detail": "$252"
         },
         {
           "name": "expectancy",
           "action": "ok",
-          "detail": "slip 1.2%"
+          "detail": "slip 1.6%"
         },
         {
           "name": "quote",
@@ -1984,17 +2214,17 @@
         }
       ],
       "action": "kill",
-      "reason": "liquidity: $337"
+      "reason": "liquidity: $252"
     },
     {
-      "ca": "FmPoEh7pehpVSEhZ6vAfT1EbZT68pqv3tzRKmydApump",
-      "symbol": "CRIPMAC",
-      "name": "CRIPMAC",
-      "priceUsd": 0.0000026618723270015594,
-      "liq": 2692.01482916785,
-      "ageMin": 1.26195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/FmPoEh7pehpVSEhZ6vAfT1EbZT68pqv3tzRKmydApump",
+      "ca": "De42rvmdtASSWf8cZJfPPXF2xbV9HjBQvMZGK8eopump",
+      "symbol": "Pilly",
+      "name": "Pilly",
+      "priceUsd": 0.000002529831716675077,
+      "liq": 2140.53932465034,
+      "ageMin": 0.97745,
+      "quote": "PILLY",
+      "dexUrl": "https://dexscreener.com/solana/De42rvmdtASSWf8cZJfPPXF2xbV9HjBQvMZGK8eopump",
       "imageUrl": null,
       "h1": 0,
       "sources": [
@@ -2002,9 +2232,87 @@
       ],
       "checks": [
         {
+          "name": "quote",
+          "action": "kill",
+          "detail": "PILLY"
+        },
+        {
+          "name": "liquidity",
+          "action": "ok",
+          "detail": "$2141"
+        },
+        {
+          "name": "expectancy",
+          "action": "ok",
+          "detail": "slip 1.0%"
+        },
+        {
+          "name": "age",
+          "action": "ok",
+          "detail": "1 min"
+        }
+      ],
+      "action": "kill",
+      "reason": "quote: PILLY"
+    },
+    {
+      "ca": "HtbPs6mWVpBnRythGi46vF1zg2hmxzk261Dq3QCjpump",
+      "symbol": "LMAO",
+      "name": "LMAO",
+      "priceUsd": 5.489117932149277e-7,
+      "liq": 392.7517,
+      "ageMin": 0.9941166666666666,
+      "quote": "SOL",
+      "dexUrl": "https://dexscreener.com/solana/HtbPs6mWVpBnRythGi46vF1zg2hmxzk261Dq3QCjpump",
+      "imageUrl": null,
+      "h1": -69.212,
+      "sources": [
+        "gecko-new"
+      ],
+      "checks": [
+        {
+          "name": "liquidity",
+          "action": "kill",
+          "detail": "$393"
+        },
+        {
+          "name": "expectancy",
+          "action": "ok",
+          "detail": "slip 1.0%"
+        },
+        {
+          "name": "quote",
+          "action": "ok",
+          "detail": "SOL"
+        },
+        {
+          "name": "age",
+          "action": "ok",
+          "detail": "1 min"
+        }
+      ],
+      "action": "kill",
+      "reason": "liquidity: $393"
+    },
+    {
+      "ca": "94sZ7VKG5Gst8sMaR1u1nthVj2Me1PKUykAiFo7epump",
+      "symbol": "Floyd",
+      "name": "Floyd",
+      "priceUsd": 0.000001699355222575484,
+      "liq": 1609.7862,
+      "ageMin": 1.0107833333333334,
+      "quote": "SOL",
+      "dexUrl": "https://dexscreener.com/solana/94sZ7VKG5Gst8sMaR1u1nthVj2Me1PKUykAiFo7epump",
+      "imageUrl": null,
+      "h1": -21.367,
+      "sources": [
+        "gecko-new"
+      ],
+      "checks": [
+        {
           "name": "top 10 holders",
           "action": "kill",
-          "detail": "lookup failed: HTTP 429"
+          "detail": "lookup failed: timed out"
         },
         {
           "name": "mint authority",
@@ -2024,7 +2332,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$2692"
+          "detail": "$1610"
         },
         {
           "name": "expectancy",
@@ -2043,19 +2351,97 @@
         }
       ],
       "action": "kill",
-      "reason": "top 10 holders: lookup failed: HTTP 429"
+      "reason": "top 10 holders: lookup failed: timed out"
     },
     {
-      "ca": "C99kscuL2Zj7cWpjkyo1txtKAGEWkMVJUmEJi1Nbpump",
-      "symbol": "Cascade",
-      "name": "Cascade",
-      "priceUsd": 0.000010067961312434299,
-      "liq": 3823.0219,
-      "ageMin": 1.31195,
+      "ca": "GiBTr4PczBtkYVa3ASemjmGDByWU3kvQTTgmSvPw5jYM",
+      "symbol": "NOVBOT",
+      "name": "NOVBOT",
+      "priceUsd": 0.000001151802533401676,
+      "liq": 405.5234,
+      "ageMin": 1.02745,
       "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/C99kscuL2Zj7cWpjkyo1txtKAGEWkMVJUmEJi1Nbpump",
+      "dexUrl": "https://dexscreener.com/solana/GiBTr4PczBtkYVa3ASemjmGDByWU3kvQTTgmSvPw5jYM",
       "imageUrl": null,
-      "h1": -12.807,
+      "h1": -40.264,
+      "sources": [
+        "gecko-new"
+      ],
+      "checks": [
+        {
+          "name": "liquidity",
+          "action": "kill",
+          "detail": "$406"
+        },
+        {
+          "name": "expectancy",
+          "action": "ok",
+          "detail": "slip 1.0%"
+        },
+        {
+          "name": "quote",
+          "action": "ok",
+          "detail": "SOL"
+        },
+        {
+          "name": "age",
+          "action": "ok",
+          "detail": "1 min"
+        }
+      ],
+      "action": "kill",
+      "reason": "liquidity: $406"
+    },
+    {
+      "ca": "81ULCbmsATKnpHPzQsSdCDwTaJDzhu4kwuYkJVWxuLN",
+      "symbol": "VOLSTA",
+      "name": "VOLSTA",
+      "priceUsd": 6.162028314917424e-7,
+      "liq": 402.6268,
+      "ageMin": 1.02745,
+      "quote": "SOL",
+      "dexUrl": "https://dexscreener.com/solana/81ULCbmsATKnpHPzQsSdCDwTaJDzhu4kwuYkJVWxuLN",
+      "imageUrl": null,
+      "h1": -64.91,
+      "sources": [
+        "gecko-new"
+      ],
+      "checks": [
+        {
+          "name": "liquidity",
+          "action": "kill",
+          "detail": "$403"
+        },
+        {
+          "name": "expectancy",
+          "action": "ok",
+          "detail": "slip 1.0%"
+        },
+        {
+          "name": "quote",
+          "action": "ok",
+          "detail": "SOL"
+        },
+        {
+          "name": "age",
+          "action": "ok",
+          "detail": "1 min"
+        }
+      ],
+      "action": "kill",
+      "reason": "liquidity: $403"
+    },
+    {
+      "ca": "5gCzyv14xAYYRT5BzKUYLmARN9Bd5NcGufqrqFMyhsd2",
+      "symbol": "ORBFOX",
+      "name": "ORBFOX",
+      "priceUsd": 0.00000350674098179548,
+      "liq": 2481.633,
+      "ageMin": 1.02745,
+      "quote": "SOL",
+      "dexUrl": "https://dexscreener.com/solana/5gCzyv14xAYYRT5BzKUYLmARN9Bd5NcGufqrqFMyhsd2",
+      "imageUrl": null,
+      "h1": 76.265,
       "sources": [
         "gecko-new"
       ],
@@ -2063,7 +2449,7 @@
         {
           "name": "top 10 holders",
           "action": "kill",
-          "detail": "lookup failed: HTTP 429"
+          "detail": "lookup failed: timed out"
         },
         {
           "name": "mint authority",
@@ -2083,7 +2469,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$3823"
+          "detail": "$2482"
         },
         {
           "name": "expectancy",
@@ -2102,47 +2488,27 @@
         }
       ],
       "action": "kill",
-      "reason": "top 10 holders: lookup failed: HTTP 429"
+      "reason": "top 10 holders: lookup failed: timed out"
     },
     {
-      "ca": "DbQfMwvgftxMA5Vp15HQK74ecZsVAApVRvGwUYzkdmt7",
-      "symbol": "CATMAS",
-      "name": "CATMAS",
-      "priceUsd": 0.00001730655427707823,
-      "liq": 33118.2515,
-      "ageMin": 1.31195,
+      "ca": "23Zpkqqd6FH3g2o4YnfNDFAzTmQV6phjjq17tgcPXn1m",
+      "symbol": "QUASTA",
+      "name": "QUASTA",
+      "priceUsd": 2.3334762866660215e-7,
+      "liq": 567.107,
+      "ageMin": 1.02745,
       "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/DbQfMwvgftxMA5Vp15HQK74ecZsVAApVRvGwUYzkdmt7",
+      "dexUrl": "https://dexscreener.com/solana/23Zpkqqd6FH3g2o4YnfNDFAzTmQV6phjjq17tgcPXn1m",
       "imageUrl": null,
-      "h1": 0.819,
+      "h1": -75.503,
       "sources": [
         "gecko-new"
       ],
       "checks": [
         {
-          "name": "top 10 holders",
-          "action": "kill",
-          "detail": "lookup failed: HTTP 429"
-        },
-        {
-          "name": "lp",
-          "action": "kill",
-          "detail": "locked 0.0%, not burned or locked"
-        },
-        {
-          "name": "mint authority",
-          "action": "ok",
-          "detail": "revoked"
-        },
-        {
-          "name": "freeze authority",
-          "action": "ok",
-          "detail": "revoked"
-        },
-        {
           "name": "liquidity",
-          "action": "ok",
-          "detail": "$33118"
+          "action": "kill",
+          "detail": "$567"
         },
         {
           "name": "expectancy",
@@ -2161,58 +2527,19 @@
         }
       ],
       "action": "kill",
-      "reason": "top 10 holders: lookup failed: HTTP 429; lp: locked 0.0%, not burned or locked"
+      "reason": "liquidity: $567"
     },
     {
-      "ca": "uogzxUmKqJ6AXP4f2Vy5CptNG4hi3T97Ao2crdvYyJu",
-      "symbol": "ladderzz",
-      "name": "ladderzz",
-      "priceUsd": 6.276556212538213e-7,
-      "liq": 286.4852,
-      "ageMin": 1.31195,
+      "ca": "3scNjingYcZ68TrNH8SPJ1rUKYerY5r2WMFs2C33LLG4",
+      "symbol": "ASTBOT",
+      "name": "ASTBOT",
+      "priceUsd": 0.0000024039112944715797,
+      "liq": 1494.3496,
+      "ageMin": 1.02745,
       "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/uogzxUmKqJ6AXP4f2Vy5CptNG4hi3T97Ao2crdvYyJu",
+      "dexUrl": "https://dexscreener.com/solana/3scNjingYcZ68TrNH8SPJ1rUKYerY5r2WMFs2C33LLG4",
       "imageUrl": null,
-      "h1": -73.356,
-      "sources": [
-        "gecko-new"
-      ],
-      "checks": [
-        {
-          "name": "liquidity",
-          "action": "kill",
-          "detail": "$286"
-        },
-        {
-          "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.4%"
-        },
-        {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
-        },
-        {
-          "name": "age",
-          "action": "ok",
-          "detail": "1 min"
-        }
-      ],
-      "action": "kill",
-      "reason": "liquidity: $286"
-    },
-    {
-      "ca": "6kCn7v2rkKgmKpDeVLikT4yyvTnNpqcUxkDPoqjepump",
-      "symbol": "B6CS:b300",
-      "name": "B6CS:b300",
-      "priceUsd": 0.0000016232931695977824,
-      "liq": 1287.433812808,
-      "ageMin": 1.36195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/6kCn7v2rkKgmKpDeVLikT4yyvTnNpqcUxkDPoqjepump",
-      "imageUrl": null,
-      "h1": 0,
+      "h1": 44.32,
       "sources": [
         "gecko-new"
       ],
@@ -2220,7 +2547,7 @@
         {
           "name": "top 10 holders",
           "action": "kill",
-          "detail": "lookup failed: HTTP 429"
+          "detail": "lookup failed: timed out"
         },
         {
           "name": "mint authority",
@@ -2240,7 +2567,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$1287"
+          "detail": "$1494"
         },
         {
           "name": "expectancy",
@@ -2259,19 +2586,19 @@
         }
       ],
       "action": "kill",
-      "reason": "top 10 holders: lookup failed: HTTP 429"
+      "reason": "top 10 holders: lookup failed: timed out"
     },
     {
-      "ca": "Fs42RQhuC9TGzKEsjfq3egmEUbdX929wDVLhe3SFzAHR",
-      "symbol": "PROC13",
-      "name": "PROC13",
-      "priceUsd": 9.112550037749991e-7,
-      "liq": 1043.892,
-      "ageMin": 1.3786166666666666,
+      "ca": "8WRWdL1FruiLYicrC122fKDr63jkEX4VFk9BiHTVeajo",
+      "symbol": "ASTPUM",
+      "name": "ASTPUM",
+      "priceUsd": 9.69683280619358e-7,
+      "liq": 1019.1046,
+      "ageMin": 1.0441166666666666,
       "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/Fs42RQhuC9TGzKEsjfq3egmEUbdX929wDVLhe3SFzAHR",
+      "dexUrl": "https://dexscreener.com/solana/8WRWdL1FruiLYicrC122fKDr63jkEX4VFk9BiHTVeajo",
       "imageUrl": null,
-      "h1": -36.106,
+      "h1": -50.903,
       "sources": [
         "gecko-new"
       ],
@@ -2279,7 +2606,7 @@
         {
           "name": "top 10 holders",
           "action": "kill",
-          "detail": "lookup failed: HTTP 429"
+          "detail": "lookup failed: timed out"
         },
         {
           "name": "mint authority",
@@ -2299,7 +2626,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$1044"
+          "detail": "$1019"
         },
         {
           "name": "expectancy",
@@ -2318,19 +2645,97 @@
         }
       ],
       "action": "kill",
-      "reason": "top 10 holders: lookup failed: HTTP 429"
+      "reason": "top 10 holders: lookup failed: timed out"
     },
     {
-      "ca": "G79xnzuzMY7KxXRZuZAwUrXHZudvu9KPPTBqBRKJpump",
-      "symbol": "PepeMas",
-      "name": "PepeMas",
-      "priceUsd": 0.000001665499300112995,
-      "liq": 1320.90749491962,
-      "ageMin": 1.3952833333333334,
+      "ca": "F5dz7WU4f2iMEquCNSoRhTadv35wU4QhS2L7fXznt5w2",
+      "symbol": "HYPMOO",
+      "name": "HYPMOO",
+      "priceUsd": 3.4493739621175527e-7,
+      "liq": 997.8067,
+      "ageMin": 1.0441166666666666,
       "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/G79xnzuzMY7KxXRZuZAwUrXHZudvu9KPPTBqBRKJpump",
+      "dexUrl": "https://dexscreener.com/solana/F5dz7WU4f2iMEquCNSoRhTadv35wU4QhS2L7fXznt5w2",
       "imageUrl": null,
-      "h1": 0,
+      "h1": -77.616,
+      "sources": [
+        "gecko-new"
+      ],
+      "checks": [
+        {
+          "name": "liquidity",
+          "action": "kill",
+          "detail": "$998"
+        },
+        {
+          "name": "expectancy",
+          "action": "ok",
+          "detail": "slip 1.0%"
+        },
+        {
+          "name": "quote",
+          "action": "ok",
+          "detail": "SOL"
+        },
+        {
+          "name": "age",
+          "action": "ok",
+          "detail": "1 min"
+        }
+      ],
+      "action": "kill",
+      "reason": "liquidity: $998"
+    },
+    {
+      "ca": "tYffZP9AHeMP5fs3UPgm6c8DzadJLt4wPyG5KoeHiVn",
+      "symbol": "VOLDOG",
+      "name": "VOLDOG",
+      "priceUsd": 0.0000010225440646194006,
+      "liq": 900.7133,
+      "ageMin": 1.0441166666666666,
+      "quote": "SOL",
+      "dexUrl": "https://dexscreener.com/solana/tYffZP9AHeMP5fs3UPgm6c8DzadJLt4wPyG5KoeHiVn",
+      "imageUrl": null,
+      "h1": -21.445,
+      "sources": [
+        "gecko-new"
+      ],
+      "checks": [
+        {
+          "name": "liquidity",
+          "action": "kill",
+          "detail": "$901"
+        },
+        {
+          "name": "expectancy",
+          "action": "ok",
+          "detail": "slip 1.0%"
+        },
+        {
+          "name": "quote",
+          "action": "ok",
+          "detail": "SOL"
+        },
+        {
+          "name": "age",
+          "action": "ok",
+          "detail": "1 min"
+        }
+      ],
+      "action": "kill",
+      "reason": "liquidity: $901"
+    },
+    {
+      "ca": "2X2VkVXbD46tJt2XKDFFwSD4MrdZdtfVtjZ72FDHLxVf",
+      "symbol": "ELEC63",
+      "name": "ELEC63",
+      "priceUsd": 0.000001689170968931863,
+      "liq": 1261.5434,
+      "ageMin": 1.0941166666666666,
+      "quote": "SOL",
+      "dexUrl": "https://dexscreener.com/solana/2X2VkVXbD46tJt2XKDFFwSD4MrdZdtfVtjZ72FDHLxVf",
+      "imageUrl": null,
+      "h1": 3.769,
       "sources": [
         "gecko-new"
       ],
@@ -2338,7 +2743,7 @@
         {
           "name": "top 10 holders",
           "action": "kill",
-          "detail": "lookup failed: HTTP 429"
+          "detail": "lookup failed: timed out"
         },
         {
           "name": "mint authority",
@@ -2358,7 +2763,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$1321"
+          "detail": "$1262"
         },
         {
           "name": "expectancy",
@@ -2377,19 +2782,19 @@
         }
       ],
       "action": "kill",
-      "reason": "top 10 holders: lookup failed: HTTP 429"
+      "reason": "top 10 holders: lookup failed: timed out"
     },
     {
-      "ca": "EN2i2TtXqfFGwBJpibp1jBwVrWUrtPv3j5W6SrGspump",
-      "symbol": "Billy",
-      "name": "Billy",
-      "priceUsd": 0.0000035054495671318913,
-      "liq": 2581.9451,
-      "ageMin": 1.4286166666666666,
+      "ca": "GfzUryvmayqeuvv4svs4aKFEez7woS2LmDXgxMtdpump",
+      "symbol": "DOGMAS",
+      "name": "DOGMAS",
+      "priceUsd": 0.000001765652532218175,
+      "liq": 1490.1868,
+      "ageMin": 1.12745,
       "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/EN2i2TtXqfFGwBJpibp1jBwVrWUrtPv3j5W6SrGspump",
+      "dexUrl": "https://dexscreener.com/solana/GfzUryvmayqeuvv4svs4aKFEez7woS2LmDXgxMtdpump",
       "imageUrl": null,
-      "h1": 108.5,
+      "h1": 6.516,
       "sources": [
         "gecko-new"
       ],
@@ -2397,7 +2802,7 @@
         {
           "name": "top 10 holders",
           "action": "kill",
-          "detail": "lookup failed: HTTP 429"
+          "detail": "lookup failed: timed out"
         },
         {
           "name": "mint authority",
@@ -2417,7 +2822,7 @@
         {
           "name": "liquidity",
           "action": "ok",
-          "detail": "$2582"
+          "detail": "$1490"
         },
         {
           "name": "expectancy",
@@ -2436,37 +2841,37 @@
         }
       ],
       "action": "kill",
-      "reason": "top 10 holders: lookup failed: HTTP 429"
+      "reason": "top 10 holders: lookup failed: timed out"
     },
     {
-      "ca": "CCEKsLnKwf6462KLFQWknjd1K5zSQ4MqETPA22nbpump",
-      "symbol": "RRR",
-      "name": "RRR",
-      "priceUsd": 0.0000011930831179620292,
-      "liq": 613.0673,
-      "ageMin": 1.4452833333333333,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/CCEKsLnKwf6462KLFQWknjd1K5zSQ4MqETPA22nbpump",
+      "ca": "4GJN5tGVFnEvbnyMWpPiLPwURkcppksqpckFdaD3pump",
+      "symbol": "OA",
+      "name": "OA",
+      "priceUsd": 0.000003281597470294023,
+      "liq": 2598.7334,
+      "ageMin": 1.1607833333333333,
+      "quote": "SPCX",
+      "dexUrl": "https://dexscreener.com/solana/4GJN5tGVFnEvbnyMWpPiLPwURkcppksqpckFdaD3pump",
       "imageUrl": null,
-      "h1": -47.26,
+      "h1": 4.084,
       "sources": [
         "gecko-new"
       ],
       "checks": [
         {
-          "name": "liquidity",
+          "name": "quote",
           "action": "kill",
-          "detail": "$613"
+          "detail": "SPCX"
+        },
+        {
+          "name": "liquidity",
+          "action": "ok",
+          "detail": "$2599"
         },
         {
           "name": "expectancy",
           "action": "ok",
           "detail": "slip 1.0%"
-        },
-        {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
         },
         {
           "name": "age",
@@ -2475,241 +2880,7 @@
         }
       ],
       "action": "kill",
-      "reason": "liquidity: $613"
-    },
-    {
-      "ca": "Df9bnJSGM3r42XutvfC8zw7dqxdXWtaPuXceGnPhkLjS",
-      "symbol": "truffle",
-      "name": "truffle",
-      "priceUsd": 0.0000014829494579677207,
-      "liq": 800.3145,
-      "ageMin": 1.4452833333333333,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/Df9bnJSGM3r42XutvfC8zw7dqxdXWtaPuXceGnPhkLjS",
-      "imageUrl": null,
-      "h1": -21.426,
-      "sources": [
-        "gecko-new"
-      ],
-      "checks": [
-        {
-          "name": "liquidity",
-          "action": "kill",
-          "detail": "$800"
-        },
-        {
-          "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
-        },
-        {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
-        },
-        {
-          "name": "age",
-          "action": "ok",
-          "detail": "1 min"
-        }
-      ],
-      "action": "kill",
-      "reason": "liquidity: $800"
-    },
-    {
-      "ca": "4EJe6CYMKf9hWVa3tH9Pke7NuHZo4tKEL3fstWX5moon",
-      "symbol": "Rnawiz",
-      "name": "Rnawiz",
-      "priceUsd": 0.00004156573595321397,
-      "liq": 75462.0398,
-      "ageMin": 1.51195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/4EJe6CYMKf9hWVa3tH9Pke7NuHZo4tKEL3fstWX5moon",
-      "imageUrl": null,
-      "h1": 8.832,
-      "sources": [
-        "gecko-new"
-      ],
-      "checks": [
-        {
-          "name": "liquidity",
-          "action": "ok",
-          "detail": "$75462"
-        },
-        {
-          "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
-        },
-        {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
-        },
-        {
-          "name": "age",
-          "action": "ok",
-          "detail": "2 min"
-        }
-      ],
-      "action": "pass",
-      "reason": "safety lookup did not finish"
-    },
-    {
-      "ca": "5u4QG4ZSYzYxDYqNrHWRfTQ7s9DJFNvaaSkZrXQapump",
-      "symbol": "PlanetZz",
-      "name": "PlanetZz",
-      "priceUsd": 6.138775891114982e-7,
-      "liq": 1064.3186,
-      "ageMin": 1.51195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/5u4QG4ZSYzYxDYqNrHWRfTQ7s9DJFNvaaSkZrXQapump",
-      "imageUrl": null,
-      "h1": -17.436,
-      "sources": [
-        "gecko-new"
-      ],
-      "checks": [
-        {
-          "name": "liquidity",
-          "action": "ok",
-          "detail": "$1064"
-        },
-        {
-          "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
-        },
-        {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
-        },
-        {
-          "name": "age",
-          "action": "ok",
-          "detail": "2 min"
-        }
-      ],
-      "action": "pass",
-      "reason": "safety lookup did not finish"
-    },
-    {
-      "ca": "3Mjj3f8U8TE684RbFdxazZHnTykYx8Mc7cjE2S5n54d9",
-      "symbol": "TOLY",
-      "name": "TOLY",
-      "priceUsd": 3.3223477286638285e-9,
-      "liq": 12.4273,
-      "ageMin": 1.5286166666666667,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/3Mjj3f8U8TE684RbFdxazZHnTykYx8Mc7cjE2S5n54d9",
-      "imageUrl": null,
-      "h1": -98.886,
-      "sources": [
-        "gecko-new"
-      ],
-      "checks": [
-        {
-          "name": "liquidity",
-          "action": "kill",
-          "detail": "$12"
-        },
-        {
-          "name": "expectancy",
-          "action": "kill",
-          "detail": "$2 slip 32.2% does not clear the take-profit"
-        },
-        {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
-        },
-        {
-          "name": "age",
-          "action": "ok",
-          "detail": "2 min"
-        }
-      ],
-      "action": "kill",
-      "reason": "liquidity: $12; expectancy: $2 slip 32.2% does not clear the take-profit"
-    },
-    {
-      "ca": "2CVVEcG7RBoguYHhJxyyfEaARehXM2MvbcFoiAUQpump",
-      "symbol": "song",
-      "name": "song",
-      "priceUsd": 4.14153211306915e-7,
-      "liq": 326.1651,
-      "ageMin": 1.66195,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/2CVVEcG7RBoguYHhJxyyfEaARehXM2MvbcFoiAUQpump",
-      "imageUrl": null,
-      "h1": -77.761,
-      "sources": [
-        "gecko-new"
-      ],
-      "checks": [
-        {
-          "name": "liquidity",
-          "action": "kill",
-          "detail": "$326"
-        },
-        {
-          "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.2%"
-        },
-        {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
-        },
-        {
-          "name": "age",
-          "action": "ok",
-          "detail": "2 min"
-        }
-      ],
-      "action": "kill",
-      "reason": "liquidity: $326"
-    },
-    {
-      "ca": "2MfmaTX6unB98ayiL3hQpEiufjZ7yyvyggVedrnBpump",
-      "symbol": "genwealth",
-      "name": "genwealth",
-      "priceUsd": 0.0000016260114723301646,
-      "liq": 1290.8738,
-      "ageMin": 1.7452833333333333,
-      "quote": "SOL",
-      "dexUrl": "https://dexscreener.com/solana/2MfmaTX6unB98ayiL3hQpEiufjZ7yyvyggVedrnBpump",
-      "imageUrl": null,
-      "h1": -0.07,
-      "sources": [
-        "gecko-new"
-      ],
-      "checks": [
-        {
-          "name": "liquidity",
-          "action": "ok",
-          "detail": "$1291"
-        },
-        {
-          "name": "expectancy",
-          "action": "ok",
-          "detail": "slip 1.0%"
-        },
-        {
-          "name": "quote",
-          "action": "ok",
-          "detail": "SOL"
-        },
-        {
-          "name": "age",
-          "action": "ok",
-          "detail": "2 min"
-        }
-      ],
-      "action": "pass",
-      "reason": "safety lookup did not finish"
+      "reason": "quote: SPCX"
     }
   ]
 }
