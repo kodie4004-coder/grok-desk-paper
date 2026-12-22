@@ -1,20 +1,20 @@
 {
   "schema": 1,
-  "asOf": "2026-12-21T09:00:00-05:00",
-  "session": "Fri Dec 18 close; Mon Dec 21 pre-market",
+  "asOf": "2026-12-22T08:55:00-05:00",
+  "session": "Mon Dec 21 close; Tue Dec 22 pre-market",
   "mood": {
-    "state": "normal",
-    "headline": "Futures higher into holiday week; Wed PCE ahead",
-    "note": "US stock futures are up 0.4% to 0.55% Monday after a 3-day rally pushed the Nasdaq up 5.5% last week and cooled the VIX to 17.32. Liquidity may thin ahead of Thursday's 1:00 PM ET early close, with Wednesday's November Core PCE and Q3 GDP prints as the main macro test alongside a 5.01% 10-year yield."
+    "state": "caution",
+    "headline": "Chip-curb selloff hits tech; Wed PCE & GDP ahead",
+    "note": "Nasdaq-100 futures are down 1.35% and S&P 500 futures are down 0.46% after Congress passed the Export Controls Modernization Act (331-0 House) and Commerce moved to close the China AI data-center loophole. VIX is up 4.2% to 17.71 with the 10-year yield at 5.02%, holiday liquidity thinning, and Core PCE plus Q3 GDP due Wednesday at 8:30 AM ET."
   },
   "pulse": [
     {
       "id": "sp500",
       "label": "S&P 500",
-      "value": "7,301.33",
-      "changePct": 1.46,
-      "note": "Up 3.3% last week on a 3-day rally. S&P futures +0.55% pre-market.",
-      "asOf": "Fri Dec 18, 4:00 PM ET close",
+      "value": "7,349.16",
+      "changePct": 0.66,
+      "note": "Closed +0.66% Monday; S&P 500 futures down 0.46% pre-market (7,381).",
+      "asOf": "Mon Dec 21, 4:00 PM ET close",
       "source": {
         "name": "Yahoo Finance ^GSPC",
         "url": "https://finance.yahoo.com/quote/%5EGSPC"
@@ -23,10 +23,10 @@
     {
       "id": "nasdaq",
       "label": "Nasdaq",
-      "value": "24,888.18",
-      "changePct": 1.92,
-      "note": "Jumped 5.5% last week; still ~10% below 52-week high. Nasdaq-100 futures +0.40%.",
-      "asOf": "Fri Dec 18, 4:00 PM ET close",
+      "value": "25,017.28",
+      "changePct": 0.52,
+      "note": "Closed +0.52% Monday; Nasdaq-100 futures down 1.35% pre-market on chip curbs.",
+      "asOf": "Mon Dec 21, 4:00 PM ET close",
       "source": {
         "name": "Yahoo Finance ^IXIC",
         "url": "https://finance.yahoo.com/quote/%5EIXIC"
@@ -35,10 +35,10 @@
     {
       "id": "dow",
       "label": "Dow",
-      "value": "49,574.63",
-      "changePct": 1.23,
-      "note": "Gained 1.2% last week to move back near 50,000. Dow futures +0.50% pre-market.",
-      "asOf": "Fri Dec 18, 4:00 PM ET close",
+      "value": "49,799.83",
+      "changePct": 0.45,
+      "note": "Closed +0.45% Monday near 50,000; Dow futures flat (+0.05%) pre-market.",
+      "asOf": "Mon Dec 21, 4:00 PM ET close",
       "source": {
         "name": "Yahoo Finance ^DJI",
         "url": "https://finance.yahoo.com/quote/%5EDJI"
@@ -47,34 +47,46 @@
     {
       "id": "vix",
       "label": "VIX",
-      "value": "17.32",
-      "changePct": -0.4,
-      "note": "Pre-market reading vs Friday's 17.39 close, down from Thursday's 20.38.",
-      "asOf": "Mon Dec 21, 8:37 AM ET",
+      "value": "17.71",
+      "changePct": 4.18,
+      "note": "Pre-market reading up from Monday's 17.00 close as tech futures slide.",
+      "asOf": "Tue Dec 22, 8:50 AM ET",
       "source": {
         "name": "Yahoo Finance ^VIX",
         "url": "https://finance.yahoo.com/quote/%5EVIX"
       }
     },
     {
+      "id": "us10y",
+      "label": "10Y Treasury",
+      "value": "5.02%",
+      "changePct": 0.24,
+      "note": "Holding above 5.0% ahead of today's $13B 20-year auction and Wed Core PCE.",
+      "asOf": "Tue Dec 22, 8:50 AM ET",
+      "source": {
+        "name": "Yahoo Finance ^TNX",
+        "url": "https://finance.yahoo.com/quote/%5ETNX"
+      }
+    },
+    {
       "id": "btc",
       "label": "Bitcoin",
-      "value": "$45,029",
-      "changePct": -2.97,
-      "note": "Change vs Sunday's $46,406 daily close as crypto lags equity futures.",
-      "asOf": "Mon Dec 21, 8:52 AM ET",
+      "value": "$45,126",
+      "changePct": 0.12,
+      "note": "Flat over 24 hours (+0.12% CoinGecko; $45,106 Yahoo Finance) as crypto sentiment stays weak.",
+      "asOf": "Tue Dec 22, 8:50 AM ET",
       "source": {
-        "name": "Yahoo Finance BTC-USD",
-        "url": "https://finance.yahoo.com/quote/BTC-USD"
+        "name": "CoinGecko Bitcoin",
+        "url": "https://www.coingecko.com/en/coins/bitcoin"
       }
     },
     {
       "id": "fng",
       "label": "Crypto Fear & Greed",
-      "value": "14 / 100",
+      "value": "12 / 100",
       "changePct": null,
-      "note": "Extreme Fear, up slightly from 13 yesterday.",
-      "asOf": "Mon Dec 21, 2026",
+      "note": "Extreme Fear, slipping from 14 yesterday.",
+      "asOf": "Tue Dec 22, 2026",
       "source": {
         "name": "Alternative.me Fear & Greed",
         "url": "https://alternative.me/crypto/fear-and-greed-index/"
@@ -83,31 +95,31 @@
   ],
   "macro": [
     {
-      "date": "2026-12-21",
-      "time": "8:30 AM ET",
-      "title": "Chicago Fed National Activity Index",
-      "note": "Printed -0.15 vs -0.06 prior. No Fed Board speeches scheduled this week.",
+      "date": "2026-12-22",
+      "time": "8:15 AM ET",
+      "title": "ADP Employment Change (4-Week Avg)",
+      "note": "Printed 5K vs 1K prior. No Fed Board speeches scheduled this week.",
       "url": "https://helious.io/calendar"
     },
     {
       "date": "2026-12-22",
       "time": "10:00 AM ET",
-      "title": "CB Consumer Confidence (December)",
-      "note": "Forecast 101.6 vs 103.3 prior. $13B 20-Year Treasury bond auction follows at 1:00 PM ET.",
+      "title": "CB Consumer Confidence & Richmond Fed Mfg",
+      "note": "Consumer Confidence forecast 101.6 vs 103.3 prior; Richmond Fed Mfg forecast 4 vs 3 prior.",
+      "url": "https://helious.io/calendar"
+    },
+    {
+      "date": "2026-12-22",
+      "time": "1:00 PM ET",
+      "title": "20-Year Treasury Bond Auction ($13B)",
+      "note": "Key duration demand test with the 10-year Treasury yield sitting above 5.0%.",
       "url": "https://helious.io/calendar"
     },
     {
       "date": "2026-12-23",
       "time": "8:30 AM ET",
-      "title": "Core PCE Price Index (November)",
-      "note": "Fed's preferred inflation gauge; forecast +0.2% MoM vs +0.3% prior. Key test for Jan rate-hike odds (~83%).",
-      "url": "https://helious.io/calendar"
-    },
-    {
-      "date": "2026-12-23",
-      "time": "8:30 AM ET",
-      "title": "Q3 2026 GDP (Third Estimate) & Durable Goods",
-      "note": "GDP forecast 4.3% annualized (prior 4.3%); Durable Goods forecast -0.5% vs +0.2% prior.",
+      "title": "Core PCE Price Index & Q3 GDP (Annualized)",
+      "note": "Core PCE forecast +0.2% MoM (vs +0.3% prior); GDP forecast 4.3% (prior 4.3%), plus Durable Goods (-0.5% est).",
       "url": "https://helious.io/calendar"
     },
     {
@@ -115,143 +127,177 @@
       "time": "1:00 PM ET",
       "title": "US Stock Market Early Close (Christmas Eve)",
       "note": "NYSE and Nasdaq close at 1:00 PM ET Thursday and remain closed Friday, Dec 25 for Christmas Day.",
-      "url": "https://www.marketcatalysts.net/next-week/"
+      "url": "https://helious.io/calendar"
     }
   ],
   "ideas": [
     {
       "ticker": "NVDA",
       "name": "Nvidia",
-      "kind": "momentum",
+      "kind": "event",
       "badge": "AI Chips",
-      "price": "$141.22",
-      "changePct": 2.5,
-      "asOf": "Fri Dec 18 close; +~3% pre-market",
-      "thesis": "Up nearly 3% pre-market, building on a 3-day advance and heavy 381M-share volume Friday after reports that Anthropic is exploring $17B in debt financing (structured by Apollo and Goldman Sachs) to expand Nvidia compute capacity.",
-      "setup": "Watch whether early buyers hold gains above Friday's $141.22 close through the first 30 minutes as chip momentum tests follow-through.",
-      "risk": "Reports indicate Nvidia could backstop up to 25% of losses on the $17B loan, keeping customer-financing risk in focus alongside 5% Treasury yields.",
+      "price": "$141.44",
+      "changePct": 0.16,
+      "asOf": "Mon Dec 21 close; -5.3% pre-market",
+      "thesis": "Down ~5.3% pre-market after Congress unanimously passed the Export Controls Modernization Act (331-0 House, Senate Sunday) to tighten China's access to advanced AI chips. Evercore ISI reiterated In Line today, estimating Nvidia retains >65% AI compute revenue share through 2028.",
+      "setup": "Wait for the opening gap to settle in the first 30 minutes rather than catching a falling knife; watch whether buyers defend the low-$130s support zone.",
+      "risk": "White House signing outlook, potential Beijing retaliation, and Commerce's data-center loophole crackdown could extend multiple compression.",
       "url": "https://finance.yahoo.com/quote/NVDA",
       "sources": [
         {
-          "name": "CNBC: Premarket movers Dec 21",
-          "url": "https://www.cnbc.com/2026/12/21/stocks-with-big-moves-premarket-monday-coreweave-anthropic-nike-more.html"
+          "name": "CNBC: Premarket movers Dec 22",
+          "url": "https://www.cnbc.com/2026/12/22/stocks-making-the-biggest-moves-premarket-tuesday-nvidia-amd-qualcomm-fmc-amrize.html"
         },
         {
-          "name": "TIKR: Anthropic $17B Nvidia chip loan",
-          "url": "https://www.tikr.com/blog/nvidia-could-cover-up-to-25-of-losses-on-anthropics-17-billion-chip-loan-its-financing-role-isnt-over"
+          "name": "BBC: US Congress passes AI chip curbs",
+          "url": "https://www.bbc.co.uk/news/articles/ckq66r34m9z0o"
+        },
+        {
+          "name": "CNBC: Tuesday Wall Street calls",
+          "url": "https://www.cnbc.com/2026/12/22/big-tuesday-analyst-calls-on-wall-street-like-anthropic.html"
         }
       ]
     },
     {
-      "ticker": "DAL",
-      "name": "Delta Air Lines",
+      "ticker": "AMD",
+      "name": "Advanced Micro Devices",
+      "kind": "sector",
+      "badge": "Semis",
+      "price": "$504.94",
+      "changePct": -1.54,
+      "asOf": "Mon Dec 21 close; -5.5% pre-market",
+      "thesis": "Sliding ~5.5% pre-market alongside Marvell (-6%) and Broadcom (-4%) as the Export Controls Modernization Act and Washington's move to shut the China AI data-center loophole spark broad semiconductor de-risking.",
+      "setup": "Watch relative strength against NVDA and SMH after the open; a failed bounce back toward $500 could signal institutional distribution into year-end.",
+      "risk": "High-beta chip names face outsized swings on thin pre-holiday volume and any fresh export-control headlines.",
+      "url": "https://finance.yahoo.com/quote/AMD",
+      "sources": [
+        {
+          "name": "CNBC: Premarket movers Dec 22",
+          "url": "https://www.cnbc.com/2026/12/22/stocks-making-the-biggest-moves-premarket-tuesday-nvidia-amd-qualcomm-fmc-amrize.html"
+        },
+        {
+          "name": "Bloomberg: New US chip curbs & China",
+          "url": "https://www.bloomberg.com/news/articles/2026-12-22/new-us-chip-curbs-undercut-trade-truce-daring-china-to-hit-back"
+        }
+      ]
+    },
+    {
+      "ticker": "LRCX",
+      "name": "Lam Research",
+      "kind": "sector",
+      "badge": "Semi Equip",
+      "price": "$191.13",
+      "changePct": -3.07,
+      "asOf": "Mon Dec 21 close; -6.3% pre-market",
+      "thesis": "Down ~6.3% pre-market as Commerce Secretary Howard Lutnick signaled action to close the loophole letting Chinese firms access U.S. AI data centers, hitting semi-cap and optical peers (Coherent -8%, Eaton -4%).",
+      "setup": "Already down 3.1% Monday before today's gap; watch whether heavy opening volume marks capitulation or triggers a breakdown below recent December lows.",
+      "risk": "Wafer-fab equipment names are directly exposed to tighter China export licensing and potential retaliatory trade measures.",
+      "url": "https://finance.yahoo.com/quote/LRCX",
+      "sources": [
+        {
+          "name": "CNBC: Premarket movers Dec 22",
+          "url": "https://www.cnbc.com/2026/12/22/stocks-making-the-biggest-moves-premarket-tuesday-nvidia-amd-qualcomm-fmc-amrize.html"
+        },
+        {
+          "name": "Reuters: Senate passes export-control bill",
+          "url": "https://www.reuters.com/legal/government/us-senate-passes-export-control-legislation-amid-nvidia-concerns-2026-12-20/"
+        }
+      ]
+    },
+    {
+      "ticker": "AMRZ",
+      "name": "Amrize",
       "kind": "event",
-      "badge": "10% Stake",
-      "price": "$81.65",
-      "changePct": 1.92,
-      "asOf": "Fri Dec 18 close; +>2% pre-market",
-      "thesis": "Advanced more than 2% pre-market after Berkshire Hathaway disclosed buying ~3.8M additional shares over three sessions last week at $78.77-$82.20, lifting its holding to ~69.3M shares (10.6%).",
-      "setup": "Observe if the stock holds above the $82 top of Berkshire's disclosed buy range at the open as it works back toward its $95.68 52-week high.",
-      "risk": "Filing-driven gap-ups often fade if broader indices stall or holiday travel and fuel-cost headlines weigh on airlines.",
-      "url": "https://finance.yahoo.com/quote/DAL",
+      "badge": "Activist",
+      "price": "$43.34",
+      "changePct": 1.71,
+      "asOf": "Mon Dec 21 close; +~6% pre-market",
+      "thesis": "Jumping nearly 6% pre-market after activist investor Elliott Investment Management disclosed a 3.26% stake in the building-materials and cement maker, saying shares are undervalued and it plans to engage with the board.",
+      "setup": "Non-tech counterweight on a red Nasdaq morning; watch if buyers hold the opening gap above $45 on sustained volume rather than fading the activist pop.",
+      "risk": "Activist gap-ups often retrace partially on day one, and 5%+ Treasury yields remain a macro headwind for construction-linked cyclicals.",
+      "url": "https://finance.yahoo.com/quote/AMRZ",
       "sources": [
         {
-          "name": "CNBC: Berkshire Delta stake >10%",
-          "url": "https://www.cnbc.com/2026/12/21/stocks-with-big-moves-premarket-monday-coreweave-anthropic-nike-more.html"
+          "name": "Reuters: Elliott discloses 3.26% Amrize stake",
+          "url": "https://www.reuters.com/legal/legalindustry/elliott-engage-with-amrizes-board-says-shares-undervalued-2026-12-22/"
         },
         {
-          "name": "Seeking Alpha: Berkshire lifts DAL to 10.6%",
-          "url": "https://seekingalpha.com/news/4684900-berkshire-boosts-stake-in-delta-air-lines?feed_item_type=news"
+          "name": "PR Newswire: Elliott statement on Amrize",
+          "url": "https://www.prnewswire.com/news-releases/elliott-management-statement-on-amrize-ltd-302973406.html"
+        },
+        {
+          "name": "CNBC: Premarket movers Dec 22",
+          "url": "https://www.cnbc.com/2026/12/22/stocks-making-the-biggest-moves-premarket-tuesday-nvidia-amd-qualcomm-fmc-amrize.html"
         }
       ]
     },
     {
-      "ticker": "ORCL",
-      "name": "Oracle",
-      "kind": "momentum",
-      "badge": "AI Cloud",
-      "price": "$120.46",
-      "changePct": 0.37,
-      "asOf": "Fri Dec 18 close; +>4% pre-market",
-      "thesis": "Climbed more than 4% pre-market, aiming for a 7th straight positive session after Evercore ISI reiterated it as a top 2027 Outperform idea and traders looked past a 3-month delay (to May 2027) on the Energy Transfer gas pipeline for the Oracle-OpenAI New Mexico data center.",
-      "setup": "Watch whether pre-market strength holds above $125 or invites profit-taking back toward Friday's $120.46 close after six consecutive green days.",
-      "risk": "A stretched short-term win streak into holiday volume raises pullback risk, and any further data-center infrastructure delays could revive capex worries.",
-      "url": "https://finance.yahoo.com/quote/ORCL",
-      "sources": [
-        {
-          "name": "CNBC: Oracle climbs premarket",
-          "url": "https://www.cnbc.com/2026/12/21/stocks-with-big-moves-premarket-monday-coreweave-anthropic-nike-more.html"
-        },
-        {
-          "name": "CNBC: Evercore ISI top 2027 calls",
-          "url": "https://www.cnbc.com/2026/12/21/monday-big-wall-street-calls-from-stocks-like-nvidia.html"
-        },
-        {
-          "name": "24/7 Wall St.: Project Jupiter pipeline delay",
-          "url": "https://247wallst.com/investing/2026/12/20/oracle-and-openais-project-jupiter-gas-pipeline-is-delayed-again-to-may-2027/"
-        }
-      ]
-    },
-    {
-      "ticker": "NKE",
-      "name": "Nike",
+      "ticker": "COIN",
+      "name": "Coinbase",
       "kind": "event",
       "badge": "Downgrade",
-      "price": "$31.75",
-      "changePct": -6.65,
-      "asOf": "Fri Dec 18 close; ->1% pre-market",
-      "thesis": "Slipped more than 1% pre-market after Williams Trading downgraded the stock to Sell from Hold and cut its price target 25% to $21 (from $28), citing tariffs, input-cost inflation, FX headwinds, and North American shipping delays following last week's Q2 earnings miss.",
-      "setup": "Sitting right on its $31.71 52-week low; watch whether $31.71 breaks on heavy volume after the open or attracts oversold dip-buyers.",
-      "risk": "Post-earnings downgrades can extend institutional selling for multiple sessions, while sharp dead-cat bounces can whip short-term bears.",
-      "url": "https://finance.yahoo.com/quote/NKE",
+      "price": "$96.83",
+      "changePct": 3.37,
+      "asOf": "Mon Dec 21 close",
+      "thesis": "KBW downgraded Coinbase to Market Perform from Outperform on valuation while upgrading peer Bullish (BLSH) to Outperform as a more defensive play, with Bitcoin flat near $45.1K and Crypto Fear & Greed at 12 (Extreme Fear).",
+      "setup": "Watch whether Monday's +3.4% gain gives back ground under the downgrade; clean levels near $93–$94 (Friday's close) could act as a pivot.",
+      "risk": "Crypto-linked equities track intraday Bitcoin swings closely and can whip sharply in low-liquidity holiday sessions.",
+      "url": "https://finance.yahoo.com/quote/COIN",
       "sources": [
         {
-          "name": "CNBC: Nike slips on Williams downgrade",
-          "url": "https://www.cnbc.com/2026/12/21/stocks-with-big-moves-premarket-monday-coreweave-anthropic-nike-more.html"
+          "name": "CNBC: Tuesday Wall Street calls",
+          "url": "https://www.cnbc.com/2026/12/22/big-tuesday-analyst-calls-on-wall-street-like-anthropic.html"
         },
         {
-          "name": "Investing.com: Williams Trading cuts NKE to Sell",
-          "url": "https://www.investing.com/news/analyst-ratings/williams-trading-cuts-nike-stock-rating-to-sell-on-headwinds-slashes-price-target-to-21-93CH-5097559"
+          "name": "Barron's: Upgrades and Downgrades",
+          "url": "https://www.barrons.com/market-data/stocks/us/upgrades-downgrades"
         }
       ]
     }
   ],
   "more": [
     {
-      "id": "tech-rates",
-      "title": "Tech rebound meets 5% yields and Jan Fed odds",
-      "body": "Tech led last week's 3-day rebound (Nasdaq +5.5%, XLK +1.69% Friday), but the index is still ~10% off its 52-week high while the 10-year yield hovers near 5.01% and Fed funds futures price an ~83% chance of a 25 bps January rate hike. Wednesday's Core PCE is the week's main macro catalyst.",
+      "id": "chip-curbs-rotation",
+      "title": "Chip-curb shock hits AI; Dow holds flat",
+      "body": "Congress's unanimous Export Controls Modernization Act and Commerce's move to close the China AI data-center loophole are hitting semis, semi-cap, and optical names (NVDA, AMD, LRCX, COHR, ETN), dragging Nasdaq-100 futures down ~1.35% while Dow futures hold flat. Watch whether capital rotates into industrials/cyclicals or stays defensive ahead of Wednesday's inflation data.",
       "tickers": [
-        "XLK",
         "NVDA",
-        "ORCL"
+        "AMD",
+        "LRCX",
+        "ETN"
       ],
-      "url": "https://www.cnbc.com/2026/12/20/stock-market-today-live-updates.html",
-      "asOf": "Mon Dec 21, 8:55 AM ET"
+      "url": "https://www.cnbc.com/2026/12/22/stocks-making-the-biggest-moves-premarket-tuesday-nvidia-amd-qualcomm-fmc-amrize.html",
+      "asOf": "Tue Dec 22, 8:50 AM ET"
     },
     {
-      "id": "neocloud-ndx",
-      "title": "Neocloud analyst calls & Nasdaq-100 shakeup",
-      "body": "Anthropic officially enters the Nasdaq-100 before Monday's open, replacing CoreWeave (CRWV). Even with the index removal, Cantor Fitzgerald named CoreWeave and four compute peers Overweight top picks for 2027, arguing the pullback since June offers a reset amid tight data-center capacity.",
+      "id": "yields-holiday-tape",
+      "title": "5% 10-year yield meets holiday-thinned tape",
+      "body": "The 10-year Treasury yield sits at 5.02% ahead of today's $13B 20-year bond auction (1:00 PM ET) and tomorrow's 8:30 AM ET Core PCE and Q3 GDP prints. With NYSE and Nasdaq closing at 1:00 PM ET Thursday and closed Friday for Christmas, thinner volume can amplify swings in high-multiple tech and crypto (Fear & Greed at 12).",
       "tickers": [
-        "CRWV"
+        "SPY",
+        "QQQ",
+        "TLT"
       ],
-      "url": "https://www.cnbc.com/2026/12/21/stocks-with-big-moves-premarket-monday-coreweave-anthropic-nike-more.html",
-      "asOf": "Mon Dec 21, 8:35 AM ET"
+      "url": "https://helious.io/calendar",
+      "asOf": "Tue Dec 22, 8:50 AM ET"
     }
   ],
   "sources": [
     {
-      "name": "CNBC: Stock market live updates Dec 21",
-      "url": "https://www.cnbc.com/2026/12/20/stock-market-today-live-updates.html"
+      "name": "CNBC: Premarket movers Dec 22",
+      "url": "https://www.cnbc.com/2026/12/22/stocks-making-the-biggest-moves-premarket-tuesday-nvidia-amd-qualcomm-fmc-amrize.html"
     },
     {
-      "name": "CNBC: Premarket movers Dec 21",
-      "url": "https://www.cnbc.com/2026/12/21/stocks-with-big-moves-premarket-monday-coreweave-anthropic-nike-more.html"
+      "name": "CNBC: Tuesday Wall Street calls Dec 22",
+      "url": "https://www.cnbc.com/2026/12/22/big-tuesday-analyst-calls-on-wall-street-like-anthropic.html"
     },
     {
-      "name": "CNBC: Monday Wall Street calls Dec 21",
-      "url": "https://www.cnbc.com/2026/12/21/monday-big-wall-street-calls-from-stocks-like-nvidia.html"
+      "name": "BBC: US Congress passes AI chip export curbs",
+      "url": "https://www.bbc.co.uk/news/articles/ckq66r34m9z0o"
+    },
+    {
+      "name": "Reuters: Elliott discloses 3.26% stake in Amrize",
+      "url": "https://www.reuters.com/legal/legalindustry/elliott-engage-with-amrizes-board-says-shares-undervalued-2026-12-22/"
     },
     {
       "name": "Helious: US Economic Calendar Dec 21-25",
@@ -260,6 +306,10 @@
     {
       "name": "Alternative.me: Crypto Fear & Greed",
       "url": "https://alternative.me/crypto/fear-and-greed-index/"
+    },
+    {
+      "name": "CoinGecko: Bitcoin",
+      "url": "https://www.coingecko.com/en/coins/bitcoin"
     },
     {
       "name": "Yahoo Finance: Market Quotes",
