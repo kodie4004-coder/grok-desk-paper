@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T07:36:19.096Z",
+  "updatedAt": "2026-12-23T07:41:59.441Z",
   "entries": [
     {
       "id": "revert:KXAUDUSD15M-26DEC230245-30",
@@ -1028,8 +1028,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.33,
       "roles": [
         {
@@ -1698,8 +1698,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.32,
       "roles": [
         {
@@ -2861,62 +2861,6 @@
       "skipReason": null
     },
     {
-      "id": "scalp-time:KXUSDJPY15M-26DEC230245-30",
-      "family": "scalp",
-      "variant": "scalp-time",
-      "role": "shadow",
-      "allocated": false,
-      "ticker": "KXUSDJPY15M-26DEC230245-30",
-      "series": "KXUSDJPY15M",
-      "title": "USD/JPY price up in next 15 mins?",
-      "side": "yes",
-      "ask": 0.94,
-      "contracts": 2,
-      "sizeUsd": 2,
-      "fee": 0.01,
-      "openedAt": "2026-12-23T07:36:19.096Z",
-      "closeTime": "2026-12-23T07:45:00Z",
-      "exit": "time",
-      "price": 0.94,
-      "secondsLeft": 521,
-      "spread": 0.01,
-      "momentum": 0.28,
-      "volatility": null,
-      "strategy": "scalp-time",
-      "market": "KXUSDJPY15M",
-      "paper": true,
-      "benchShadow": true,
-      "roles": [
-        {
-          "role": "scanner",
-          "action": "pass",
-          "reason": "scanner: KXUSDJPY15M-26DEC230245-30 is still open"
-        },
-        {
-          "role": "analyst",
-          "action": "score",
-          "reason": "analyst: ask 0.94 with 521s left"
-        },
-        {
-          "role": "brain",
-          "action": "shadow",
-          "reason": "brain: $0 shadow. Size is not raised."
-        },
-        {
-          "role": "risk",
-          "action": "pass",
-          "reason": "risk: no veto"
-        },
-        {
-          "role": "executor",
-          "action": "shadow",
-          "reason": "executor: paper shadow at ask 0.94, fee included"
-        }
-      ],
-      "skipped": false,
-      "skipReason": null
-    },
-    {
       "id": "scalp-guard:KXUSDJPY15M-26DEC230245-30",
       "family": "scalp",
       "variant": "scalp-guard",
@@ -3135,6 +3079,5775 @@
           "role": "executor",
           "action": "shadow",
           "reason": "executor: paper shadow at ask 0.47, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXAUDUSD15M-26DEC230245-30",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXAUDUSD15M-26DEC230245-30",
+      "series": "KXAUDUSD15M",
+      "title": "AUD/USD price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.82,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.82,
+      "secondsLeft": 181,
+      "spread": 0.04,
+      "momentum": 0.05,
+      "volatility": 0.2064784088793144,
+      "strategy": "late-loose",
+      "market": "KXAUDUSD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXAUDUSD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.82 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.82, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXBNB15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXBNB15M-26DEC230245-45",
+      "series": "KXBNB15M",
+      "title": "BNB price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.996,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.996,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.047,
+      "volatility": 0.25023255849975506,
+      "strategy": "late",
+      "market": "KXBNB15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXBNB15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.996 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.996, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXBNB15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXBNB15M-26DEC230245-45",
+      "series": "KXBNB15M",
+      "title": "BNB price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.996,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.996,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.047,
+      "volatility": 0.25023255849975506,
+      "strategy": "late-loose",
+      "market": "KXBNB15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXBNB15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.996 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.996, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXBNB15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXBNB15M-26DEC230245-45",
+      "series": "KXBNB15M",
+      "title": "BNB price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.996,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.996,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.047,
+      "volatility": 0.25023255849975506,
+      "strategy": "late-tight",
+      "market": "KXBNB15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXBNB15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.996 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.996, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXBRENT15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXBRENT15M-26DEC230245-45",
+      "series": "KXBRENT15M",
+      "title": "Brent Crude Oil price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.97,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.97,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.16,
+      "volatility": 0.26633312473917575,
+      "strategy": "late",
+      "market": "KXBRENT15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXBRENT15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.97 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.97, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXBRENT15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXBRENT15M-26DEC230245-45",
+      "series": "KXBRENT15M",
+      "title": "Brent Crude Oil price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.97,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.97,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.16,
+      "volatility": 0.26633312473917575,
+      "strategy": "late-loose",
+      "market": "KXBRENT15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXBRENT15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.97 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.97, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXBRENT15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXBRENT15M-26DEC230245-45",
+      "series": "KXBRENT15M",
+      "title": "Brent Crude Oil price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.97,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.97,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.16,
+      "volatility": 0.26633312473917575,
+      "strategy": "late-tight",
+      "market": "KXBRENT15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXBRENT15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.97 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.97, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXBTC15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXBTC15M-26DEC230245-45",
+      "series": "KXBTC15M",
+      "title": "BTC price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.992,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.992,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.101,
+      "volatility": 0.2706233544984616,
+      "strategy": "late",
+      "market": "KXBTC15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXBTC15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.992 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.992, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXBTC15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXBTC15M-26DEC230245-45",
+      "series": "KXBTC15M",
+      "title": "BTC price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.992,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.992,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.101,
+      "volatility": 0.2706233544984616,
+      "strategy": "late-loose",
+      "market": "KXBTC15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXBTC15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.992 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.992, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXBTC15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXBTC15M-26DEC230245-45",
+      "series": "KXBTC15M",
+      "title": "BTC price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.992,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.992,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.101,
+      "volatility": 0.2706233544984616,
+      "strategy": "late-tight",
+      "market": "KXBTC15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXBTC15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.992 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.992, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXCOPPER15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCOPPER15M-26DEC230245-45",
+      "series": "KXCOPPER15M",
+      "title": "Copper price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.94,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.94,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.01,
+      "volatility": 0.30315012782448236,
+      "strategy": "late",
+      "market": "KXCOPPER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCOPPER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.94 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.94, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXCOPPER15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCOPPER15M-26DEC230245-45",
+      "series": "KXCOPPER15M",
+      "title": "Copper price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.94,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.94,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.01,
+      "volatility": 0.30315012782448236,
+      "strategy": "late-loose",
+      "market": "KXCOPPER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCOPPER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.94 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.94, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXCOPPER15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCOPPER15M-26DEC230245-45",
+      "series": "KXCOPPER15M",
+      "title": "Copper price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.94,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.94,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.01,
+      "volatility": 0.30315012782448236,
+      "strategy": "late-tight",
+      "market": "KXCOPPER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCOPPER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.94 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.94, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXCRYPTOLEAD15M-26DEC230245-HYPE",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCRYPTOLEAD15M-26DEC230245-HYPE",
+      "series": "KXCRYPTOLEAD15M",
+      "title": "Which of these cryptocurrencies will have the highest return from Dec 23 - 2:30AM EST to 2:45AM EST?",
+      "side": "no",
+      "ask": 0.96,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.96,
+      "secondsLeft": 181,
+      "spread": 0.05,
+      "momentum": null,
+      "volatility": null,
+      "strategy": "late",
+      "market": "KXCRYPTOLEAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCRYPTOLEAD15M-26DEC230245-HYPE is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.96 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.96, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXCRYPTOLEAD15M-26DEC230245-HYPE",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCRYPTOLEAD15M-26DEC230245-HYPE",
+      "series": "KXCRYPTOLEAD15M",
+      "title": "Which of these cryptocurrencies will have the highest return from Dec 23 - 2:30AM EST to 2:45AM EST?",
+      "side": "no",
+      "ask": 0.96,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.96,
+      "secondsLeft": 181,
+      "spread": 0.05,
+      "momentum": null,
+      "volatility": null,
+      "strategy": "late-loose",
+      "market": "KXCRYPTOLEAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCRYPTOLEAD15M-26DEC230245-HYPE is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.96 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.96, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXCRYPTOLEAD15M-26DEC230245-HYPE",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCRYPTOLEAD15M-26DEC230245-HYPE",
+      "series": "KXCRYPTOLEAD15M",
+      "title": "Which of these cryptocurrencies will have the highest return from Dec 23 - 2:30AM EST to 2:45AM EST?",
+      "side": "no",
+      "ask": 0.96,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.96,
+      "secondsLeft": 181,
+      "spread": 0.05,
+      "momentum": null,
+      "volatility": null,
+      "strategy": "late-tight",
+      "market": "KXCRYPTOLEAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCRYPTOLEAD15M-26DEC230245-HYPE is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.96 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.96, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXCRYPTOLEAD15M-26DEC230245-SOL",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCRYPTOLEAD15M-26DEC230245-SOL",
+      "series": "KXCRYPTOLEAD15M",
+      "title": "Which of these cryptocurrencies will have the highest return from Dec 23 - 2:30AM EST to 2:45AM EST?",
+      "side": "no",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.03,
+      "momentum": null,
+      "volatility": null,
+      "strategy": "late",
+      "market": "KXCRYPTOLEAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCRYPTOLEAD15M-26DEC230245-SOL is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXCRYPTOLEAD15M-26DEC230245-SOL",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCRYPTOLEAD15M-26DEC230245-SOL",
+      "series": "KXCRYPTOLEAD15M",
+      "title": "Which of these cryptocurrencies will have the highest return from Dec 23 - 2:30AM EST to 2:45AM EST?",
+      "side": "no",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.03,
+      "momentum": null,
+      "volatility": null,
+      "strategy": "late-loose",
+      "market": "KXCRYPTOLEAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCRYPTOLEAD15M-26DEC230245-SOL is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXCRYPTOLEAD15M-26DEC230245-SOL",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCRYPTOLEAD15M-26DEC230245-SOL",
+      "series": "KXCRYPTOLEAD15M",
+      "title": "Which of these cryptocurrencies will have the highest return from Dec 23 - 2:30AM EST to 2:45AM EST?",
+      "side": "no",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.03,
+      "momentum": null,
+      "volatility": null,
+      "strategy": "late-tight",
+      "market": "KXCRYPTOLEAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCRYPTOLEAD15M-26DEC230245-SOL is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXCRYPTOLEAD15M-26DEC230245-XRP",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCRYPTOLEAD15M-26DEC230245-XRP",
+      "series": "KXCRYPTOLEAD15M",
+      "title": "Which of these cryptocurrencies will have the highest return from Dec 23 - 2:30AM EST to 2:45AM EST?",
+      "side": "yes",
+      "ask": 0.87,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.87,
+      "secondsLeft": 181,
+      "spread": 0.04,
+      "momentum": null,
+      "volatility": null,
+      "strategy": "late",
+      "market": "KXCRYPTOLEAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCRYPTOLEAD15M-26DEC230245-XRP is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.87 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.87, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXCRYPTOLEAD15M-26DEC230245-XRP",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXCRYPTOLEAD15M-26DEC230245-XRP",
+      "series": "KXCRYPTOLEAD15M",
+      "title": "Which of these cryptocurrencies will have the highest return from Dec 23 - 2:30AM EST to 2:45AM EST?",
+      "side": "yes",
+      "ask": 0.87,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.87,
+      "secondsLeft": 181,
+      "spread": 0.04,
+      "momentum": null,
+      "volatility": null,
+      "strategy": "late-loose",
+      "market": "KXCRYPTOLEAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXCRYPTOLEAD15M-26DEC230245-XRP is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.87 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.87, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXDOGE15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXDOGE15M-26DEC230245-45",
+      "series": "KXDOGE15M",
+      "title": "DOGE price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.917,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.917,
+      "secondsLeft": 181,
+      "spread": 0.007,
+      "momentum": -0.25,
+      "volatility": 0.22546248764114474,
+      "strategy": "late",
+      "market": "KXDOGE15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXDOGE15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.917 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.917, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXDOGE15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXDOGE15M-26DEC230245-45",
+      "series": "KXDOGE15M",
+      "title": "DOGE price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.917,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.917,
+      "secondsLeft": 181,
+      "spread": 0.007,
+      "momentum": -0.25,
+      "volatility": 0.22546248764114474,
+      "strategy": "late-loose",
+      "market": "KXDOGE15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXDOGE15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.917 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.917, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXDOGE15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXDOGE15M-26DEC230245-45",
+      "series": "KXDOGE15M",
+      "title": "DOGE price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.917,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.917,
+      "secondsLeft": 181,
+      "spread": 0.007,
+      "momentum": -0.25,
+      "volatility": 0.22546248764114474,
+      "strategy": "late-tight",
+      "market": "KXDOGE15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXDOGE15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.917 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.917, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXETH15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXETH15M-26DEC230245-45",
+      "series": "KXETH15M",
+      "title": "ETH price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.955,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.955,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.045,
+      "volatility": 0.2789032090170352,
+      "strategy": "late",
+      "market": "KXETH15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXETH15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.955 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.955, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXETH15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXETH15M-26DEC230245-45",
+      "series": "KXETH15M",
+      "title": "ETH price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.955,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.955,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.045,
+      "volatility": 0.2789032090170352,
+      "strategy": "late-loose",
+      "market": "KXETH15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXETH15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.955 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.955, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXETH15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXETH15M-26DEC230245-45",
+      "series": "KXETH15M",
+      "title": "ETH price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.955,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.955,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.045,
+      "volatility": 0.2789032090170352,
+      "strategy": "late-tight",
+      "market": "KXETH15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXETH15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.955 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.955, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "fair-spot:KXETH15M-26DEC230245-45",
+      "family": "fair",
+      "variant": "fair-spot",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXETH15M-26DEC230245-45",
+      "series": "KXETH15M",
+      "title": "ETH price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.046,
+      "contracts": 43,
+      "sizeUsd": 2,
+      "fee": 0.14,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.046,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.045,
+      "volatility": 0.2789032090170352,
+      "strategy": "fair-spot",
+      "market": "KXETH15M",
+      "pEst": 0.07966246902010643,
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXETH15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.046 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.046, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "fair-spot-v2:KXETH15M-26DEC230245-45",
+      "family": "fair",
+      "variant": "fair-spot-v2",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXETH15M-26DEC230245-45",
+      "series": "KXETH15M",
+      "title": "ETH price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.046,
+      "contracts": 43,
+      "sizeUsd": 2,
+      "fee": 0.14,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.046,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.045,
+      "volatility": 0.2789032090170352,
+      "strategy": "fair-spot-v2",
+      "market": "KXETH15M",
+      "pEst": 0.09960065111645877,
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXETH15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.046 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.046, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXEURUSD15M-26DEC230245-30",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXEURUSD15M-26DEC230245-30",
+      "series": "KXEURUSD15M",
+      "title": "EUR/USD price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.97,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.97,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.18,
+      "volatility": 0.25324559884296777,
+      "strategy": "late",
+      "market": "KXEURUSD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXEURUSD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.97 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.97, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXEURUSD15M-26DEC230245-30",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXEURUSD15M-26DEC230245-30",
+      "series": "KXEURUSD15M",
+      "title": "EUR/USD price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.97,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.97,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.18,
+      "volatility": 0.25324559884296777,
+      "strategy": "late-loose",
+      "market": "KXEURUSD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXEURUSD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.97 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.97, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXEURUSD15M-26DEC230245-30",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXEURUSD15M-26DEC230245-30",
+      "series": "KXEURUSD15M",
+      "title": "EUR/USD price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.97,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.97,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.18,
+      "volatility": 0.25324559884296777,
+      "strategy": "late-tight",
+      "market": "KXEURUSD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXEURUSD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.97 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.97, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXGOLD15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXGOLD15M-26DEC230245-45",
+      "series": "KXGOLD15M",
+      "title": "Gold price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.981,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.981,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": 0.491,
+      "volatility": 0.270204243736721,
+      "strategy": "late",
+      "market": "KXGOLD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXGOLD15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.981 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.981, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXGOLD15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXGOLD15M-26DEC230245-45",
+      "series": "KXGOLD15M",
+      "title": "Gold price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.981,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.981,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": 0.491,
+      "volatility": 0.270204243736721,
+      "strategy": "late-loose",
+      "market": "KXGOLD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXGOLD15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.981 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.981, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXGOLD15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXGOLD15M-26DEC230245-45",
+      "series": "KXGOLD15M",
+      "title": "Gold price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.981,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.981,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": 0.491,
+      "volatility": 0.270204243736721,
+      "strategy": "late-tight",
+      "market": "KXGOLD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXGOLD15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.981 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.981, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp:KXGOLD15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXGOLD15M-26DEC230245-45",
+      "series": "KXGOLD15M",
+      "title": "Gold price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.981,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.981,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": 0.491,
+      "volatility": 0.270204243736721,
+      "strategy": "scalp",
+      "market": "KXGOLD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXGOLD15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.981 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.981, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tight:KXGOLD15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXGOLD15M-26DEC230245-45",
+      "series": "KXGOLD15M",
+      "title": "Gold price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.981,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.981,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": 0.491,
+      "volatility": 0.270204243736721,
+      "strategy": "scalp-tight",
+      "market": "KXGOLD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXGOLD15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.981 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.981, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tp:KXGOLD15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXGOLD15M-26DEC230245-45",
+      "series": "KXGOLD15M",
+      "title": "Gold price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.981,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "tp",
+      "price": 0.981,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": 0.491,
+      "volatility": 0.270204243736721,
+      "strategy": "scalp-tp",
+      "market": "KXGOLD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXGOLD15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.981 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.981, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-stop:KXGOLD15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-stop",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXGOLD15M-26DEC230245-45",
+      "series": "KXGOLD15M",
+      "title": "Gold price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.981,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "stop",
+      "price": 0.981,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": 0.491,
+      "volatility": 0.270204243736721,
+      "strategy": "scalp-stop",
+      "market": "KXGOLD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXGOLD15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.981 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.981, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-time:KXGOLD15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-time",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXGOLD15M-26DEC230245-45",
+      "series": "KXGOLD15M",
+      "title": "Gold price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.981,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "time",
+      "price": 0.981,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": 0.491,
+      "volatility": 0.270204243736721,
+      "strategy": "scalp-time",
+      "market": "KXGOLD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXGOLD15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.981 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.981, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-guard:KXGOLD15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-guard",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXGOLD15M-26DEC230245-45",
+      "series": "KXGOLD15M",
+      "title": "Gold price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.981,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.981,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": 0.491,
+      "volatility": 0.270204243736721,
+      "strategy": "scalp-guard",
+      "market": "KXGOLD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXGOLD15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.981 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.981, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "mom-strict:KXNEAR15M-26DEC230245-45",
+      "family": "mom",
+      "variant": "mom-strict",
+      "role": "challenger",
+      "allocated": false,
+      "ticker": "KXNEAR15M-26DEC230245-45",
+      "series": "KXNEAR15M",
+      "title": "NEAR price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.6,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.06,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.6,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.12,
+      "volatility": 0.060277137733417085,
+      "strategy": "mom-strict",
+      "market": "KXNEAR15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXNEAR15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.6 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.6, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "mom-settle:KXNEAR15M-26DEC230245-45",
+      "family": "mom",
+      "variant": "mom-settle",
+      "role": "challenger",
+      "allocated": false,
+      "ticker": "KXNEAR15M-26DEC230245-45",
+      "series": "KXNEAR15M",
+      "title": "NEAR price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.6,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.06,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.6,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.12,
+      "volatility": 0.060277137733417085,
+      "strategy": "mom-settle",
+      "market": "KXNEAR15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXNEAR15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.6 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.6, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp:KXNEAR15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXNEAR15M-26DEC230245-45",
+      "series": "KXNEAR15M",
+      "title": "NEAR price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.6,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.06,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.6,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.12,
+      "volatility": 0.060277137733417085,
+      "strategy": "scalp",
+      "market": "KXNEAR15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXNEAR15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.6 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.6, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tight:KXNEAR15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXNEAR15M-26DEC230245-45",
+      "series": "KXNEAR15M",
+      "title": "NEAR price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.6,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.06,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.6,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.12,
+      "volatility": 0.060277137733417085,
+      "strategy": "scalp-tight",
+      "market": "KXNEAR15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXNEAR15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.6 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.6, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tp:KXNEAR15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXNEAR15M-26DEC230245-45",
+      "series": "KXNEAR15M",
+      "title": "NEAR price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.6,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.06,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "tp",
+      "price": 0.6,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.12,
+      "volatility": 0.060277137733417085,
+      "strategy": "scalp-tp",
+      "market": "KXNEAR15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXNEAR15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.6 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.6, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-stop:KXNEAR15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-stop",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXNEAR15M-26DEC230245-45",
+      "series": "KXNEAR15M",
+      "title": "NEAR price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.6,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.06,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "stop",
+      "price": 0.6,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.12,
+      "volatility": 0.060277137733417085,
+      "strategy": "scalp-stop",
+      "market": "KXNEAR15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXNEAR15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.6 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.6, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-time:KXNEAR15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-time",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXNEAR15M-26DEC230245-45",
+      "series": "KXNEAR15M",
+      "title": "NEAR price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.6,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.06,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "time",
+      "price": 0.6,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.12,
+      "volatility": 0.060277137733417085,
+      "strategy": "scalp-time",
+      "market": "KXNEAR15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXNEAR15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.6 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.6, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-guard:KXNEAR15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-guard",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXNEAR15M-26DEC230245-45",
+      "series": "KXNEAR15M",
+      "title": "NEAR price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.6,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.06,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.6,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.12,
+      "volatility": 0.060277137733417085,
+      "strategy": "scalp-guard",
+      "market": "KXNEAR15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXNEAR15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.6 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.6, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp:KXPALLADIUM15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXPALLADIUM15M-26DEC230245-45",
+      "series": "KXPALLADIUM15M",
+      "title": "Palladium price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.65,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.05,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.65,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.22,
+      "volatility": null,
+      "strategy": "scalp",
+      "market": "KXPALLADIUM15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXPALLADIUM15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.65 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.65, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tight:KXPALLADIUM15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXPALLADIUM15M-26DEC230245-45",
+      "series": "KXPALLADIUM15M",
+      "title": "Palladium price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.65,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.05,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.65,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.22,
+      "volatility": null,
+      "strategy": "scalp-tight",
+      "market": "KXPALLADIUM15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXPALLADIUM15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.65 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.65, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tp:KXPALLADIUM15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXPALLADIUM15M-26DEC230245-45",
+      "series": "KXPALLADIUM15M",
+      "title": "Palladium price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.65,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.05,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "tp",
+      "price": 0.65,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.22,
+      "volatility": null,
+      "strategy": "scalp-tp",
+      "market": "KXPALLADIUM15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXPALLADIUM15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.65 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.65, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-stop:KXPALLADIUM15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-stop",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXPALLADIUM15M-26DEC230245-45",
+      "series": "KXPALLADIUM15M",
+      "title": "Palladium price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.65,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.05,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "stop",
+      "price": 0.65,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.22,
+      "volatility": null,
+      "strategy": "scalp-stop",
+      "market": "KXPALLADIUM15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXPALLADIUM15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.65 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.65, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-time:KXPALLADIUM15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-time",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXPALLADIUM15M-26DEC230245-45",
+      "series": "KXPALLADIUM15M",
+      "title": "Palladium price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.65,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.05,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "time",
+      "price": 0.65,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.22,
+      "volatility": null,
+      "strategy": "scalp-time",
+      "market": "KXPALLADIUM15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXPALLADIUM15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.65 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.65, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-guard:KXPALLADIUM15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-guard",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXPALLADIUM15M-26DEC230245-45",
+      "series": "KXPALLADIUM15M",
+      "title": "Palladium price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.65,
+      "contracts": 3,
+      "sizeUsd": 2,
+      "fee": 0.05,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.65,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.22,
+      "volatility": null,
+      "strategy": "scalp-guard",
+      "market": "KXPALLADIUM15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXPALLADIUM15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.65 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.65, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXPLATINUM15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXPLATINUM15M-26DEC230245-45",
+      "series": "KXPLATINUM15M",
+      "title": "Platinum price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.85,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.85,
+      "secondsLeft": 181,
+      "spread": 0.03,
+      "momentum": 0.5,
+      "volatility": 0.2542308662089113,
+      "strategy": "late",
+      "market": "KXPLATINUM15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXPLATINUM15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.85 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.85, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXPLATINUM15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXPLATINUM15M-26DEC230245-45",
+      "series": "KXPLATINUM15M",
+      "title": "Platinum price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.85,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.85,
+      "secondsLeft": 181,
+      "spread": 0.03,
+      "momentum": 0.5,
+      "volatility": 0.2542308662089113,
+      "strategy": "late-loose",
+      "market": "KXPLATINUM15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXPLATINUM15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.85 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.85, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXSILVER15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSILVER15M-26DEC230245-45",
+      "series": "KXSILVER15M",
+      "title": "Silver price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.953,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.953,
+      "secondsLeft": 181,
+      "spread": 0.002,
+      "momentum": 0.503,
+      "volatility": 0.26443587754564113,
+      "strategy": "late",
+      "market": "KXSILVER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSILVER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.953 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.953, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXSILVER15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSILVER15M-26DEC230245-45",
+      "series": "KXSILVER15M",
+      "title": "Silver price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.953,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.953,
+      "secondsLeft": 181,
+      "spread": 0.002,
+      "momentum": 0.503,
+      "volatility": 0.26443587754564113,
+      "strategy": "late-loose",
+      "market": "KXSILVER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSILVER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.953 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.953, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXSILVER15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSILVER15M-26DEC230245-45",
+      "series": "KXSILVER15M",
+      "title": "Silver price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.953,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.953,
+      "secondsLeft": 181,
+      "spread": 0.002,
+      "momentum": 0.503,
+      "volatility": 0.26443587754564113,
+      "strategy": "late-tight",
+      "market": "KXSILVER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSILVER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.953 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.953, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp:KXSILVER15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSILVER15M-26DEC230245-45",
+      "series": "KXSILVER15M",
+      "title": "Silver price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.953,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.953,
+      "secondsLeft": 181,
+      "spread": 0.002,
+      "momentum": 0.503,
+      "volatility": 0.26443587754564113,
+      "strategy": "scalp",
+      "market": "KXSILVER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSILVER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.953 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.953, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tight:KXSILVER15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSILVER15M-26DEC230245-45",
+      "series": "KXSILVER15M",
+      "title": "Silver price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.953,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.953,
+      "secondsLeft": 181,
+      "spread": 0.002,
+      "momentum": 0.503,
+      "volatility": 0.26443587754564113,
+      "strategy": "scalp-tight",
+      "market": "KXSILVER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSILVER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.953 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.953, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tp:KXSILVER15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSILVER15M-26DEC230245-45",
+      "series": "KXSILVER15M",
+      "title": "Silver price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.953,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "tp",
+      "price": 0.953,
+      "secondsLeft": 181,
+      "spread": 0.002,
+      "momentum": 0.503,
+      "volatility": 0.26443587754564113,
+      "strategy": "scalp-tp",
+      "market": "KXSILVER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSILVER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.953 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.953, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-stop:KXSILVER15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-stop",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSILVER15M-26DEC230245-45",
+      "series": "KXSILVER15M",
+      "title": "Silver price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.953,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "stop",
+      "price": 0.953,
+      "secondsLeft": 181,
+      "spread": 0.002,
+      "momentum": 0.503,
+      "volatility": 0.26443587754564113,
+      "strategy": "scalp-stop",
+      "market": "KXSILVER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSILVER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.953 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.953, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-time:KXSILVER15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-time",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSILVER15M-26DEC230245-45",
+      "series": "KXSILVER15M",
+      "title": "Silver price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.953,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "time",
+      "price": 0.953,
+      "secondsLeft": 181,
+      "spread": 0.002,
+      "momentum": 0.503,
+      "volatility": 0.26443587754564113,
+      "strategy": "scalp-time",
+      "market": "KXSILVER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSILVER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.953 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.953, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-guard:KXSILVER15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-guard",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSILVER15M-26DEC230245-45",
+      "series": "KXSILVER15M",
+      "title": "Silver price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.953,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.953,
+      "secondsLeft": 181,
+      "spread": 0.002,
+      "momentum": 0.503,
+      "volatility": 0.26443587754564113,
+      "strategy": "scalp-guard",
+      "market": "KXSILVER15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSILVER15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.953 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.953, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "mom:KXSOL15M-26DEC230245-45",
+      "family": "mom",
+      "variant": "mom",
+      "role": "champion",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC230245-45",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.69,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.69,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.15,
+      "volatility": 0.19139836293274123,
+      "strategy": "mom",
+      "market": "KXSOL15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.69 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.69, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "mom-settle:KXSOL15M-26DEC230245-45",
+      "family": "mom",
+      "variant": "mom-settle",
+      "role": "challenger",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC230245-45",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.69,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.69,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.15,
+      "volatility": 0.19139836293274123,
+      "strategy": "mom-settle",
+      "market": "KXSOL15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.69 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.69, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp:KXSOL15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC230245-45",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.32,
+      "contracts": 6,
+      "sizeUsd": 2,
+      "fee": 0.1,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.32,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.15,
+      "volatility": 0.19139836293274123,
+      "strategy": "scalp",
+      "market": "KXSOL15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.32 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.32, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tight:KXSOL15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC230245-45",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.32,
+      "contracts": 6,
+      "sizeUsd": 2,
+      "fee": 0.1,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.32,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.15,
+      "volatility": 0.19139836293274123,
+      "strategy": "scalp-tight",
+      "market": "KXSOL15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.32 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.32, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tp:KXSOL15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC230245-45",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.32,
+      "contracts": 6,
+      "sizeUsd": 2,
+      "fee": 0.1,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "tp",
+      "price": 0.32,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.15,
+      "volatility": 0.19139836293274123,
+      "strategy": "scalp-tp",
+      "market": "KXSOL15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.32 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.32, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-stop:KXSOL15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-stop",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC230245-45",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.32,
+      "contracts": 6,
+      "sizeUsd": 2,
+      "fee": 0.1,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "stop",
+      "price": 0.32,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.15,
+      "volatility": 0.19139836293274123,
+      "strategy": "scalp-stop",
+      "market": "KXSOL15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.32 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.32, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-time:KXSOL15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-time",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC230245-45",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.32,
+      "contracts": 6,
+      "sizeUsd": 2,
+      "fee": 0.1,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "time",
+      "price": 0.32,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.15,
+      "volatility": 0.19139836293274123,
+      "strategy": "scalp-time",
+      "market": "KXSOL15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.32 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.32, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXUSDCAD15M-26DEC230245-30",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDCAD15M-26DEC230245-30",
+      "series": "KXUSDCAD15M",
+      "title": "USD/CAD price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.02,
+      "momentum": 0.16,
+      "volatility": 0.17521415467935236,
+      "strategy": "late",
+      "market": "KXUSDCAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDCAD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXUSDCAD15M-26DEC230245-30",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDCAD15M-26DEC230245-30",
+      "series": "KXUSDCAD15M",
+      "title": "USD/CAD price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.02,
+      "momentum": 0.16,
+      "volatility": 0.17521415467935236,
+      "strategy": "late-loose",
+      "market": "KXUSDCAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDCAD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXUSDCAD15M-26DEC230245-30",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDCAD15M-26DEC230245-30",
+      "series": "KXUSDCAD15M",
+      "title": "USD/CAD price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.02,
+      "momentum": 0.16,
+      "volatility": 0.17521415467935236,
+      "strategy": "late-tight",
+      "market": "KXUSDCAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDCAD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp:KXUSDCAD15M-26DEC230245-30",
+      "family": "scalp",
+      "variant": "scalp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDCAD15M-26DEC230245-30",
+      "series": "KXUSDCAD15M",
+      "title": "USD/CAD price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.02,
+      "momentum": 0.16,
+      "volatility": 0.17521415467935236,
+      "strategy": "scalp",
+      "market": "KXUSDCAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDCAD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tp:KXUSDCAD15M-26DEC230245-30",
+      "family": "scalp",
+      "variant": "scalp-tp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDCAD15M-26DEC230245-30",
+      "series": "KXUSDCAD15M",
+      "title": "USD/CAD price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "tp",
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.02,
+      "momentum": 0.16,
+      "volatility": 0.17521415467935236,
+      "strategy": "scalp-tp",
+      "market": "KXUSDCAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDCAD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-stop:KXUSDCAD15M-26DEC230245-30",
+      "family": "scalp",
+      "variant": "scalp-stop",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDCAD15M-26DEC230245-30",
+      "series": "KXUSDCAD15M",
+      "title": "USD/CAD price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "stop",
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.02,
+      "momentum": 0.16,
+      "volatility": 0.17521415467935236,
+      "strategy": "scalp-stop",
+      "market": "KXUSDCAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDCAD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-time:KXUSDCAD15M-26DEC230245-30",
+      "family": "scalp",
+      "variant": "scalp-time",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDCAD15M-26DEC230245-30",
+      "series": "KXUSDCAD15M",
+      "title": "USD/CAD price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "time",
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.02,
+      "momentum": 0.16,
+      "volatility": 0.17521415467935236,
+      "strategy": "scalp-time",
+      "market": "KXUSDCAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDCAD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-guard:KXUSDCAD15M-26DEC230245-30",
+      "family": "scalp",
+      "variant": "scalp-guard",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDCAD15M-26DEC230245-30",
+      "series": "KXUSDCAD15M",
+      "title": "USD/CAD price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.93,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.93,
+      "secondsLeft": 181,
+      "spread": 0.02,
+      "momentum": 0.16,
+      "volatility": 0.17521415467935236,
+      "strategy": "scalp-guard",
+      "market": "KXUSDCAD15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDCAD15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.93 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.93, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXUSDJPY15M-26DEC230245-30",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDJPY15M-26DEC230245-30",
+      "series": "KXUSDJPY15M",
+      "title": "USD/JPY price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.92,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.92,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.02,
+      "volatility": 0.15620499351813305,
+      "strategy": "late",
+      "market": "KXUSDJPY15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDJPY15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.92 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.92, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXUSDJPY15M-26DEC230245-30",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDJPY15M-26DEC230245-30",
+      "series": "KXUSDJPY15M",
+      "title": "USD/JPY price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.92,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.92,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.02,
+      "volatility": 0.15620499351813305,
+      "strategy": "late-loose",
+      "market": "KXUSDJPY15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDJPY15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.92 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.92, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXUSDJPY15M-26DEC230245-30",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXUSDJPY15M-26DEC230245-30",
+      "series": "KXUSDJPY15M",
+      "title": "USD/JPY price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.92,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.92,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": -0.02,
+      "volatility": 0.15620499351813305,
+      "strategy": "late-tight",
+      "market": "KXUSDJPY15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXUSDJPY15M-26DEC230245-30 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.92 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.92, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXWTI15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXWTI15M-26DEC230245-45",
+      "series": "KXWTI15M",
+      "title": "WTI Oil price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.97,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.97,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.149,
+      "volatility": 0.2616874726335469,
+      "strategy": "late",
+      "market": "KXWTI15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXWTI15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.97 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.97, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXWTI15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXWTI15M-26DEC230245-45",
+      "series": "KXWTI15M",
+      "title": "WTI Oil price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.97,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.97,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.149,
+      "volatility": 0.2616874726335469,
+      "strategy": "late-loose",
+      "market": "KXWTI15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXWTI15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.97 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.97, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXWTI15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXWTI15M-26DEC230245-45",
+      "series": "KXWTI15M",
+      "title": "WTI Oil price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.97,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.97,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.149,
+      "volatility": 0.2616874726335469,
+      "strategy": "late-tight",
+      "market": "KXWTI15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXWTI15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.97 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.97, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "mom:KXXRP15M-26DEC230245-45",
+      "family": "mom",
+      "variant": "mom",
+      "role": "champion",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC230245-45",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.75,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.75,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.28,
+      "volatility": 0.1493318452306808,
+      "strategy": "mom",
+      "market": "KXXRP15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.75 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.75, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "mom-settle:KXXRP15M-26DEC230245-45",
+      "family": "mom",
+      "variant": "mom-settle",
+      "role": "challenger",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC230245-45",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.75,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.75,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.28,
+      "volatility": 0.1493318452306808,
+      "strategy": "mom-settle",
+      "market": "KXXRP15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.75 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.75, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp:KXXRP15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC230245-45",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.75,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.75,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.28,
+      "volatility": 0.1493318452306808,
+      "strategy": "scalp",
+      "market": "KXXRP15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.75 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.75, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tight:KXXRP15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC230245-45",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.75,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.75,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.28,
+      "volatility": 0.1493318452306808,
+      "strategy": "scalp-tight",
+      "market": "KXXRP15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.75 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.75, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-tp:KXXRP15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-tp",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC230245-45",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.75,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "tp",
+      "price": 0.75,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.28,
+      "volatility": 0.1493318452306808,
+      "strategy": "scalp-tp",
+      "market": "KXXRP15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.75 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.75, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-stop:KXXRP15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-stop",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC230245-45",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.75,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "stop",
+      "price": 0.75,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.28,
+      "volatility": 0.1493318452306808,
+      "strategy": "scalp-stop",
+      "market": "KXXRP15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.75 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.75, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-time:KXXRP15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-time",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC230245-45",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.75,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": "time",
+      "price": 0.75,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.28,
+      "volatility": 0.1493318452306808,
+      "strategy": "scalp-time",
+      "market": "KXXRP15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.75 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.75, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "scalp-guard:KXXRP15M-26DEC230245-45",
+      "family": "scalp",
+      "variant": "scalp-guard",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC230245-45",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.75,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.03,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.75,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.28,
+      "volatility": 0.1493318452306808,
+      "strategy": "scalp-guard",
+      "market": "KXXRP15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.75 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.75, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "rest-maker:KXXRP15M-26DEC230245-45",
+      "family": "maker",
+      "variant": "rest-maker",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC230245-45",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.74,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.74,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.28,
+      "volatility": 0.1493318452306808,
+      "strategy": "rest-maker",
+      "market": "KXXRP15M",
+      "paper": true,
+      "benchShadow": true,
+      "maker": true,
+      "resting": true,
+      "filled": false,
+      "limit": 0.74,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.74 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.74, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "maker-guard:KXXRP15M-26DEC230245-45",
+      "family": "maker",
+      "variant": "maker-guard",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC230245-45",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.74,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.74,
+      "secondsLeft": 181,
+      "spread": 0.01,
+      "momentum": 0.28,
+      "volatility": 0.1493318452306808,
+      "strategy": "maker-guard",
+      "market": "KXXRP15M",
+      "paper": true,
+      "benchShadow": true,
+      "maker": true,
+      "resting": true,
+      "filled": false,
+      "limit": 0.74,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.74 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.74, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late:KXZEC15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXZEC15M-26DEC230245-45",
+      "series": "KXZEC15M",
+      "title": "ZEC price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.997,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.997,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.048,
+      "volatility": 0.29082182403205803,
+      "strategy": "late",
+      "market": "KXZEC15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXZEC15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.997 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.997, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-loose:KXZEC15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-loose",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXZEC15M-26DEC230245-45",
+      "series": "KXZEC15M",
+      "title": "ZEC price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.997,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.997,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.048,
+      "volatility": 0.29082182403205803,
+      "strategy": "late-loose",
+      "market": "KXZEC15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXZEC15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.997 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.997, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "late-tight:KXZEC15M-26DEC230245-45",
+      "family": "late",
+      "variant": "late-tight",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXZEC15M-26DEC230245-45",
+      "series": "KXZEC15M",
+      "title": "ZEC price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.997,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.997,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.048,
+      "volatility": 0.29082182403205803,
+      "strategy": "late-tight",
+      "market": "KXZEC15M",
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXZEC15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.997 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.997, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "mom:KXZEC15M-26DEC230245-45",
+      "family": "mom",
+      "variant": "mom",
+      "role": "champion",
+      "allocated": false,
+      "ticker": "KXZEC15M-26DEC230245-45",
+      "series": "KXZEC15M",
+      "title": "ZEC price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.997,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.997,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.048,
+      "volatility": 0.29082182403205803,
+      "strategy": "mom",
+      "market": "KXZEC15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXZEC15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.997 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.997, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "mom-strict:KXZEC15M-26DEC230245-45",
+      "family": "mom",
+      "variant": "mom-strict",
+      "role": "challenger",
+      "allocated": false,
+      "ticker": "KXZEC15M-26DEC230245-45",
+      "series": "KXZEC15M",
+      "title": "ZEC price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.997,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.997,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.048,
+      "volatility": 0.29082182403205803,
+      "strategy": "mom-strict",
+      "market": "KXZEC15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXZEC15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.997 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.997, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "mom-settle:KXZEC15M-26DEC230245-45",
+      "family": "mom",
+      "variant": "mom-settle",
+      "role": "challenger",
+      "allocated": false,
+      "ticker": "KXZEC15M-26DEC230245-45",
+      "series": "KXZEC15M",
+      "title": "ZEC price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.997,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-23T07:41:59.441Z",
+      "closeTime": "2026-12-23T07:45:00Z",
+      "exit": null,
+      "price": 0.997,
+      "secondsLeft": 181,
+      "spread": 0.001,
+      "momentum": -0.048,
+      "volatility": 0.29082182403205803,
+      "strategy": "mom-settle",
+      "market": "KXZEC15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXZEC15M-26DEC230245-45 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.997 with 181s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.997, fee included"
         }
       ],
       "skipped": false,
