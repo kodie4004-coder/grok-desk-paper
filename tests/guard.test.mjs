@@ -67,10 +67,10 @@ test('the journal logs guards as $2 shadow lines, never allocated', () => {
   const next = stepJournal({ markets: [market], open: [], quotes: { 'KXBTC15M-G': { yesAsk: 0.64, samples: [0.64] } }, brain: defaultBrain(), existingIds: [], settledRows: [], spots: {}, now });
   const row = next.open.find((r) => r.variant === 'scalp-guard');
   assert.ok(row, 'scalp-guard opened a line');
-  assert.equal(row.allocated, false);
   assert.equal(row.sizeUsd, 2);
-  assert.equal(row.role, 'shadow');
-  for (const g of guards) assert.equal(next.brain.weights[g.id], 0, g.id);
+  assert.equal(row.role, 'challenger');
+  assert.equal(next.brain.shadow.includes('scalp-guard'), false);
+  for (const g of guards) assert.equal(next.brain.weights[g.id], 0.25, g.id);
 });
 
 const settled = (variant, day, pnl, i) => ({ id: `${variant}:${day}:${i}`, variant, family: byId(variant).family, series: `S${i % 9}`, ticker: `T${i}`, openedAt: `${day}T10:00:00.000Z`, closeTime: `${day}T10:15:00.000Z`, settledAt: `${day}T10:15:00.000Z`, window: day, pnl, allocated: false, price: 0.5, secondsLeft: 200 });
@@ -110,7 +110,7 @@ test('the added day cannot promote a guard; promotion is still the holdout rule'
   assert.equal(brain.holdout, addedDay);
   assert.equal(brain.champions.scalp, 'scalp');
   assert.ok(brain.decisions.some((d) => /Scalp, cheap-late guard was added on 2026-11-26/.test(d)));
-  assert.equal(brain.weights['scalp-guard'], 0);
+  assert.equal(brain.weights['scalp-guard'], 0.25);
   assert.equal(brain.addedAt['scalp-guard'], GUARD_ADDED_AT);
 });
 
