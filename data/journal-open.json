@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T01:05:33.248Z",
+  "updatedAt": "2026-12-26T01:12:00.518Z",
   "entries": [
     {
       "id": "revert-wide:KXCRYPTOLEAD15M-26DEC231030-HYPE",
@@ -1250,8 +1250,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.32,
       "roles": [
         {
@@ -1757,8 +1757,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.27,
       "roles": [
         {
@@ -2094,8 +2094,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.31,
       "roles": [
         {
@@ -2545,8 +2545,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.5,
       "roles": [
         {
@@ -2938,8 +2938,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.38,
       "roles": [
         {
@@ -3275,8 +3275,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.32,
       "roles": [
         {
@@ -3669,8 +3669,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.62,
       "roles": [
         {
@@ -3729,8 +3729,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.62,
       "roles": [
         {
@@ -3955,8 +3955,8 @@
       "paper": true,
       "benchShadow": true,
       "maker": true,
-      "resting": true,
-      "filled": false,
+      "resting": false,
+      "filled": true,
       "limit": 0.45,
       "roles": [
         {
@@ -3987,6 +3987,230 @@
       ],
       "skipped": false,
       "skipReason": null
+    },
+    {
+      "id": "fair-spot:KXSOL15M-26DEC252015-15",
+      "family": "fair",
+      "variant": "fair-spot",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC252015-15",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "yes",
+      "ask": 0.16,
+      "contracts": 12,
+      "sizeUsd": 2,
+      "fee": 0.12,
+      "openedAt": "2026-12-26T01:12:00.518Z",
+      "closeTime": "2026-12-26T01:15:00Z",
+      "exit": null,
+      "price": 0.16,
+      "secondsLeft": 179,
+      "spread": 0.01,
+      "momentum": -0.17,
+      "volatility": null,
+      "strategy": "fair-spot",
+      "market": "KXSOL15M",
+      "pEst": 0.1948044305801544,
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC252015-15 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.16 with 179s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.16, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "pairs-lag:KXSOL15M-26DEC252015-15",
+      "family": "pairs",
+      "variant": "pairs-lag",
+      "role": "shadow",
+      "allocated": false,
+      "ticker": "KXSOL15M-26DEC252015-15",
+      "series": "KXSOL15M",
+      "title": "SOL price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.85,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-26T01:12:00.518Z",
+      "closeTime": "2026-12-26T01:15:00Z",
+      "exit": null,
+      "price": 0.85,
+      "secondsLeft": 179,
+      "spread": 0.01,
+      "momentum": -0.17,
+      "volatility": null,
+      "strategy": "pairs-lag",
+      "market": "KXSOL15M",
+      "pEst": 0.9845,
+      "paper": true,
+      "benchShadow": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXSOL15M-26DEC252015-15 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.85 with 179s left"
+        },
+        {
+          "role": "brain",
+          "action": "shadow",
+          "reason": "brain: $0 shadow. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "pass",
+          "reason": "risk: no veto"
+        },
+        {
+          "role": "executor",
+          "action": "shadow",
+          "reason": "executor: paper shadow at ask 0.85, fee included"
+        }
+      ],
+      "skipped": false,
+      "skipReason": null
+    },
+    {
+      "id": "mom-strict:KXXRP15M-26DEC252015-15",
+      "family": "mom",
+      "variant": "mom-strict",
+      "role": "challenger",
+      "allocated": false,
+      "ticker": "KXXRP15M-26DEC252015-15",
+      "series": "KXXRP15M",
+      "title": "XRP price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.85,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.02,
+      "openedAt": "2026-12-26T01:12:00.518Z",
+      "closeTime": "2026-12-26T01:15:00Z",
+      "exit": null,
+      "price": 0.85,
+      "secondsLeft": 179,
+      "spread": 0.01,
+      "momentum": -0.47,
+      "volatility": null,
+      "strategy": "mom-strict",
+      "market": "KXXRP15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXXRP15M-26DEC252015-15 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.85 with 179s left"
+        },
+        {
+          "role": "brain",
+          "action": "allocate",
+          "reason": "brain: $2 paper. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "veto",
+          "reason": "risk: shadow mean -0.28 does not clear fee 0.02 plus half-spread 0.01"
+        },
+        {
+          "role": "executor",
+          "action": "skip",
+          "reason": "executor: no fill"
+        }
+      ],
+      "skipped": true,
+      "skipReason": "risk: shadow mean -0.28 does not clear fee 0.02 plus half-spread 0.01"
+    },
+    {
+      "id": "mom-strict:KXZEC15M-26DEC252015-15",
+      "family": "mom",
+      "variant": "mom-strict",
+      "role": "challenger",
+      "allocated": false,
+      "ticker": "KXZEC15M-26DEC252015-15",
+      "series": "KXZEC15M",
+      "title": "ZEC price up in next 15 mins?",
+      "side": "no",
+      "ask": 0.958,
+      "contracts": 2,
+      "sizeUsd": 2,
+      "fee": 0.01,
+      "openedAt": "2026-12-26T01:12:00.518Z",
+      "closeTime": "2026-12-26T01:15:00Z",
+      "exit": null,
+      "price": 0.958,
+      "secondsLeft": 179,
+      "spread": 0.003,
+      "momentum": -0.415,
+      "volatility": null,
+      "strategy": "mom-strict",
+      "market": "KXZEC15M",
+      "paper": true,
+      "roles": [
+        {
+          "role": "scanner",
+          "action": "pass",
+          "reason": "scanner: KXZEC15M-26DEC252015-15 is still open"
+        },
+        {
+          "role": "analyst",
+          "action": "score",
+          "reason": "analyst: ask 0.958 with 179s left"
+        },
+        {
+          "role": "brain",
+          "action": "allocate",
+          "reason": "brain: $2 paper. Size is not raised."
+        },
+        {
+          "role": "risk",
+          "action": "veto",
+          "reason": "risk: shadow mean -0.28 does not clear fee 0.01 plus half-spread 0.00"
+        },
+        {
+          "role": "executor",
+          "action": "skip",
+          "reason": "executor: no fill"
+        }
+      ],
+      "skipped": true,
+      "skipReason": "risk: shadow mean -0.28 does not clear fee 0.01 plus half-spread 0.00"
     }
   ]
 }
