@@ -2,7 +2,7 @@
   "paper": true,
   "liveExecution": false,
   "day": "2026-12-31",
-  "generatedAt": "2026-12-31T13:41:19.620Z",
+  "generatedAt": "2026-12-31T13:42:58.163Z",
   "kalshiFetchedAt": "2026-12-31T13:37:59.896Z",
   "memeFetchedAt": "2026-12-31T13:38:16.645Z",
   "allocated": {
@@ -11,15 +11,15 @@
     "fees": 0
   },
   "shadow": {
-    "n": 7313,
-    "pnl": -869.89,
-    "fees": 337.63
+    "n": 7315,
+    "pnl": -870.8,
+    "fees": 337.72
   },
   "repair": {
     "pass": true,
-    "n": 497,
+    "n": 499,
     "need": 20,
-    "mean": 0.6446896529496149,
+    "mean": 0.6402829537882796,
     "wins": 207,
     "sizeUsd": 2,
     "benched": false,
@@ -107,7 +107,7 @@
       "text": "pairs-lag's prices were less accurate than Kalshi's own (Brier 0.282 vs 0.207). It expected 1779.8 wins, Kalshi's asks implied 1271.4, and it won 1249 of 2311. Mean -$0.09 per $2 line after fees. Lower Brier is better."
     }
   ],
-  "calibrationAt": "2026-12-31T13:41:19.620Z",
+  "calibrationAt": "2026-12-31T13:42:58.163Z",
   "decay": [
     {
       "id": "mom-settle",
@@ -527,13 +527,54 @@
       "id": "meme-safety",
       "book": "meme",
       "family": "meme",
-      "n": 249,
-      "net": 160.79,
-      "mean": 0.65,
+      "n": 250,
+      "net": 160.34,
+      "mean": 0.64,
       "recentN": 100,
-      "recentNet": 177.02,
+      "recentNet": 176.53,
       "recentMean": 1.77,
-      "recentWinRate": 0.46,
+      "recentWinRate": 0.45,
+      "recentFrom": "2026-12-27T00:27:48.801Z",
+      "beforeN": 150,
+      "beforeMean": -0.11,
+      "small": false,
+      "brier": null,
+      "spark": [
+        1.76,
+        1.58,
+        2.18,
+        2.51,
+        4.52,
+        2.89,
+        1.59,
+        2.09,
+        -0.68,
+        -1.11,
+        -1.85,
+        -2.02,
+        -0.64,
+        -1.85,
+        178.58,
+        179.71,
+        177.75,
+        177.33,
+        176.79,
+        176.53
+      ],
+      "flag": "improving",
+      "text": "meme-safety: last 100 trades +$1.77 a trade after fees, win rate 45%, vs -$0.11 on the 150 trades before. All-time +$0.64 a trade on 250. Flagged as improving."
+    },
+    {
+      "id": "lonely-entry",
+      "book": "meme",
+      "family": "meme",
+      "n": 249,
+      "net": 159.16,
+      "mean": 0.64,
+      "recentN": 100,
+      "recentNet": 175.39,
+      "recentMean": 1.75,
+      "recentWinRate": 0.45,
       "recentFrom": "2026-12-26T23:40:01.707Z",
       "beforeN": 149,
       "beforeMean": -0.11,
@@ -554,56 +595,15 @@
         -2.4,
         -0.76,
         -1.15,
-        179.11,
-        179.3,
-        178.48,
-        176.95,
-        177.23,
-        177.02
+        178.98,
+        179.17,
+        178.35,
+        176.82,
+        177.1,
+        175.39
       ],
       "flag": "improving",
-      "text": "meme-safety: last 100 trades +$1.77 a trade after fees, win rate 46%, vs -$0.11 on the 149 trades before. All-time +$0.65 a trade on 249. Flagged as improving."
-    },
-    {
-      "id": "lonely-entry",
-      "book": "meme",
-      "family": "meme",
-      "n": 248,
-      "net": 159.62,
-      "mean": 0.64,
-      "recentN": 100,
-      "recentNet": 175.45,
-      "recentMean": 1.75,
-      "recentWinRate": 0.45,
-      "recentFrom": "2026-12-26T23:28:53.633Z",
-      "beforeN": 148,
-      "beforeMean": -0.11,
-      "small": false,
-      "brier": null,
-      "spark": [
-        0.1,
-        2.08,
-        1.72,
-        1.75,
-        1.87,
-        3.35,
-        2.21,
-        0.87,
-        -0.88,
-        -1.41,
-        -1.17,
-        -2.34,
-        -1.74,
-        -1.1,
-        -2.73,
-        178.63,
-        177.94,
-        176,
-        176.14,
-        175.45
-      ],
-      "flag": "improving",
-      "text": "lonely-entry: last 100 trades +$1.75 a trade after fees, win rate 45%, vs -$0.11 on the 148 trades before. All-time +$0.64 a trade on 248. Flagged as improving."
+      "text": "lonely-entry: last 100 trades +$1.75 a trade after fees, win rate 45%, vs -$0.11 on the 149 trades before. All-time +$0.64 a trade on 249. Flagged as improving."
     },
     {
       "id": "revert-wide",
@@ -1274,7 +1274,7 @@
       "text": "late-fair: all 83 trades +$0.10 a trade after fees, win rate 95%. No earlier trades to compare yet. Recent Brier 0.044 vs Kalshi's ask 0.047, lower is better."
     }
   ],
-  "decayAt": "2026-12-31T13:41:19.620Z",
+  "decayAt": "2026-12-31T13:42:58.163Z",
   "benchRepair": [
     {
       "id": "revert",
@@ -2033,5 +2033,5 @@
       ]
     }
   ],
-  "benchRepairAt": "2026-12-31T13:41:19.620Z"
+  "benchRepairAt": "2026-12-31T13:42:58.163Z"
 }
