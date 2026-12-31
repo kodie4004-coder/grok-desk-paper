@@ -6,7 +6,7 @@
     "late": "late-loose",
     "mom": "mom-cheap-late",
     "revert": "revert-no-longshot",
-    "scalp": "scalp-stop",
+    "scalp": "scalp-guard",
     "flip": "flip"
   },
   "benched": [
@@ -49,11 +49,7 @@
     "revert-no-longshot",
     "late-tight",
     "late-fee",
-    "scalp-fee",
-    "scalp-95",
-    "late-fair",
-    "fair-guard",
-    "mom-cheap-late"
+    "scalp-fee"
   ],
   "shadowSince": {},
   "experimentSince": "2026-11-19T04:20:29.490Z",
@@ -98,7 +94,8 @@
     "2026-12-26",
     "2026-12-27",
     "2026-12-28",
-    "2026-12-29"
+    "2026-12-29",
+    "2026-12-30"
   ],
   "addedAt": {
     "late-fee": "2026-11-20T23:20:00.000Z",
@@ -119,8 +116,8 @@
     "late-tight": 0,
     "late-early": 0,
     "late-fee": 0,
-    "mom": 0,
-    "mom-strict": 0,
+    "mom": 1.2472960268776112,
+    "mom-strict": 2.89587498026881,
     "revert": 0,
     "revert-wide": 0,
     "revert-no-longshot": 0,
@@ -130,9 +127,9 @@
     "scalp-stop": 0,
     "scalp-time": 0,
     "scalp-fee": 0,
-    "flip": 0,
+    "flip": 1,
     "rest-maker": 0,
-    "mom-settle": 0,
+    "mom-settle": 18.56887303994872,
     "scalp-95": 0,
     "fair-spot": 0,
     "fair-spot-v2": 0,
@@ -144,17 +141,21 @@
     "mom-cheap-late": 0
   },
   "decisions": [
-    "Holdout 2026-12-29 was already judged. It was not used to retune.",
+    "Late favorite keeps late-loose. The 2026-12-30 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Momentum vs target keeps mom-cheap-late. The 2026-12-30 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Mean revert keeps revert-no-longshot. The 2026-12-30 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Scalp, cheap-late guard replaces scalp-stop on the 2026-12-30 holdout. n 706, mean +$0.05 after fees, against the champion's −$0.04.",
+    "Resting maker has no champion. A challenger stays at the starter weight until the holdout can compare it.",
     "20 bots are in shadow after their own paper losses: revert, revert-wide, scalp, scalp-tight, scalp-tp, scalp-stop, scalp-time, rest-maker, pairs-lag, fair-spot, fair-spot-v2, maker-guard, late-loose, scalp-guard, late, late-early, revert-no-longshot, late-tight, late-fee, scalp-fee. Other bots keep the $2 bets (mom, mom-strict, mom-settle). They can come back on a later train day."
   ],
-  "holdout": "2026-12-29",
-  "reviewedAt": "2026-12-30T15:06:27.364Z",
+  "holdout": "2026-12-30",
+  "reviewedAt": "2026-12-31T00:04:13.064Z",
   "lessons": [],
   "shadowReturned": {
     "revert-wide": "2026-11-19",
     "scalp-stop": "2026-11-19",
     "late-early": "2026-12-14",
-    "late-fair": "2026-12-29",
+    "late-fair": "2026-12-30",
     "mom-settle": "2026-12-06",
     "mom-cheap-late": "2026-12-14",
     "late-loose": "2026-12-14",
