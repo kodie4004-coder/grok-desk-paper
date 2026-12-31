@@ -144,19 +144,22 @@ test('a backtest cannot lift the pin: only forward rows after the added day thro
   const forward = [...day('2026-11-22'), ...day('2026-11-23'), ...day('2026-11-24')];
   assert.equal(pinCleared(scalp95, forward), true);
   const brain = reviewBrain(defaultBrain(), sameDay, Date.parse('2026-11-25T00:00:00Z'), { iters: 20 });
-  assert.equal(brain.weights['scalp-95'], 0);
+  assert.equal(pinCleared(scalp95, sameDay), false);
+  assert.equal(brain.weights['scalp-95'], 0.25);
 });
 
-test('the journal opens scalp-95 as a $2 shadow line with weight 0', () => {
+test('the journal opens scalp-95 at $2 and the starter weight', () => {
   const now = Date.parse('2026-11-22T12:00:00Z');
   const market = { ticker: 'KXBTC15M-P', series: 'KXBTC15M', title: 'BTC', yesAsk: 0.97, noAsk: 0.04, yesBid: 0.96, noBid: 0.03, closeTime: new Date(now + 420000).toISOString(), floorStrike: 100, result: '' };
   const next = stepJournal({ markets: [market], open: [], quotes: {}, brain: defaultBrain(), existingIds: [], settledRows: [], now });
   const line = next.open.find((r) => r.variant === 'scalp-95');
   assert.ok(line);
-  assert.equal(line.allocated, false);
+  assert.equal(line.allocated, true);
   assert.equal(line.sizeUsd, 2);
   assert.equal(line.side, 'yes');
-  assert.equal(next.brain.weights['scalp-95'], 0);
+  assert.equal(line.role, 'challenger');
+  assert.equal(next.brain.weights['scalp-95'], 0.25);
+  assert.equal(pinCleared(scalp95, []), false);
 });
 
 test('graduates() and live execution are untouched by the backtester', () => {

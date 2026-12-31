@@ -50,7 +50,7 @@ test('a bot with no bench return still goes to weight 0 on old allocated losses'
   assert.equal(next.brain.weights.late, 0);
 });
 
-test('focus-benched and pinZero bots stay at weight 0 after a bench return', () => {
+test('a focus-benched bot stays at weight 0 after a bench return; a pinned bot with no new allocated rows keeps the starter', () => {
   const rows = [
     ...allocated('late-tight', '2026-11-19', -0.3, 10, 'tight'),
     ...allocated('scalp-95', '2026-11-19', -0.3, 10, 'pocket'),
@@ -64,7 +64,7 @@ test('focus-benched and pinZero bots stay at weight 0 after a bench return', () 
   };
   const next = stepJournal({ markets: [], open: [], quotes: {}, brain, settledRows: rows, now });
   assert.equal(next.brain.weights['late-tight'], 0);
-  assert.equal(next.brain.weights['scalp-95'], 0);
+  assert.equal(next.brain.weights['scalp-95'], 0.25);
   assert.equal(next.brain.weights.flip, 0);
 });
 
