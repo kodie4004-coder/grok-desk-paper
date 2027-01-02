@@ -3,7 +3,7 @@
   "paper": true,
   "note": "Paper only. The newest finished UTC day is the holdout and is judged once. The edge gate is not changed here. A loss does not raise size.",
   "champions": {
-    "late": "late-loose",
+    "late": "late-tight",
     "mom": "mom-cheap-late",
     "revert": "revert-no-longshot",
     "scalp": "scalp-guard",
@@ -49,11 +49,7 @@
     "revert-no-longshot",
     "late-tight",
     "late-fee",
-    "scalp-fee",
-    "scalp-95",
-    "late-fair",
-    "fair-guard",
-    "mom-cheap-late"
+    "scalp-fee"
   ],
   "shadowSince": {},
   "experimentSince": "2026-11-19T04:20:29.490Z",
@@ -100,7 +96,8 @@
     "2026-12-28",
     "2026-12-29",
     "2026-12-30",
-    "2026-12-31"
+    "2026-12-31",
+    "2027-01-01"
   ],
   "addedAt": {
     "late-fee": "2026-11-20T23:20:00.000Z",
@@ -121,8 +118,8 @@
     "late-tight": 0,
     "late-early": 0,
     "late-fee": 0,
-    "mom": 0,
-    "mom-strict": 0,
+    "mom": 1.8051162605723874,
+    "mom-strict": 2.7116668024365604,
     "revert": 0,
     "revert-wide": 0,
     "revert-no-longshot": 0,
@@ -132,9 +129,9 @@
     "scalp-stop": 0,
     "scalp-time": 0,
     "scalp-fee": 0,
-    "flip": 0,
+    "flip": 1,
     "rest-maker": 0,
-    "mom-settle": 0,
+    "mom-settle": 8.772474607987663,
     "scalp-95": 0,
     "fair-spot": 0,
     "fair-spot-v2": 0,
@@ -146,17 +143,21 @@
     "mom-cheap-late": 0
   },
   "decisions": [
-    "Holdout 2026-12-31 was already judged. It was not used to retune.",
+    "Late favorite, tighter ask replaces late-loose on the 2027-01-01 holdout. n 302, mean +$0.01 after fees, against the champion's −$0.06.",
+    "Momentum vs target keeps mom-cheap-late. The 2027-01-01 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Mean revert keeps revert-no-longshot. The 2027-01-01 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Intra-window scalp keeps scalp-guard. The 2027-01-01 holdout did not clear n 20 for both bots with a higher after-fee mean.",
+    "Resting maker has no champion. A challenger stays at the starter weight until the holdout can compare it.",
     "20 bots are in shadow after their own paper losses: revert, revert-wide, scalp, scalp-tight, scalp-tp, scalp-stop, scalp-time, rest-maker, pairs-lag, fair-spot, fair-spot-v2, maker-guard, late-loose, scalp-guard, late, late-early, revert-no-longshot, late-tight, late-fee, scalp-fee. Other bots keep the $2 bets (mom, mom-strict, mom-settle). They can come back on a later train day."
   ],
-  "holdout": "2026-12-31",
-  "reviewedAt": "2027-01-01T15:49:50.066Z",
+  "holdout": "2027-01-01",
+  "reviewedAt": "2027-01-02T00:08:05.761Z",
   "lessons": [],
   "shadowReturned": {
     "revert-wide": "2026-11-19",
     "scalp-stop": "2026-11-19",
     "late-early": "2026-12-14",
-    "late-fair": "2026-12-31",
+    "late-fair": "2027-01-01",
     "mom-settle": "2026-12-06",
     "mom-cheap-late": "2026-12-14",
     "late-loose": "2026-12-14",
